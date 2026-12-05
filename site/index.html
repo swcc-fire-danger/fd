@@ -923,12 +923,12 @@ table.cc.fa-t td.few{background-image:repeating-linear-gradient(135deg,transpare
 .fa-days-h p.fa-ex1{margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--cc-sec);color:var(--cc-secink);font-size:12.5px;display:inline-block}
 .fa-tt dd small{font-weight:500;color:#a9bcd8}
 .fa-view span{padding:6px 14px}
-.fa-grid{display:grid;grid-template-columns:76px repeat(var(--w),minmax(44px,1fr));gap:4px;margin:6px 0 4px;overflow-x:auto}
+.fa-grid{display:grid;grid-template-columns:72px repeat(var(--w),minmax(36px,1fr));gap:4px;margin:6px 0 4px;overflow-x:auto;overflow-y:hidden}
 .fa-grid .gh{font-size:11.5px;color:var(--ink-3);text-align:center;padding-bottom:2px;white-space:nowrap}
 .fa-grid .gd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
 .fa-grid .gd .tt-line{display:inline-block;width:14px;height:4px;border-radius:2px}
-.fa-grid .gc{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1b1a17;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:default;transition:transform .12s}
-.fa-grid .gc:hover{transform:scale(1.08);box-shadow:inset 0 0 0 2px var(--ink)}
+.fa-grid .gc{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1b1a17;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:default;transition:box-shadow .12s}
+.fa-grid .gc:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 .fa-grid .gc.nd{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px);box-shadow:inset 0 0 0 1px var(--line)}
 .fa-tt{width:300px}
 .fa-tt .tt-n{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(133,183,235,.16);color:#fff;font-size:12.5px;font-weight:600}
@@ -946,6 +946,7 @@ h3.sub.zsec .avg-sw{margin:0 0 0 auto;font-size:12.5px;font-weight:400}
 h3.sub.zsec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--cc-pri)}
 h3.sub.zsec small{font-size:12.5px;font-weight:500;color:var(--ink-3)}
 .legend + h3.sub.zsec{margin-top:10px}
+.fa-var .cc-seg span{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
 /* keep the page behind a Climate Card from scrolling */
 html.modal-open,html.modal-open body{overflow:hidden}
 #printArea{display:none}
@@ -2575,7 +2576,7 @@ function pctCsv(all) {
 }
 // ---- Forecast Accuracy page (opened from a zone): how close the FEMS forecasts were to what was observed ----
 let FACC = null, faccLoading = null, FAW = null;
-const faOv = {zone: "", day: 0, rows: "all", chartVar: "erc", period: "all", target: "", lines: [0, 2, 6], timeView: "chart", fm: "own"};   // per user, in memory only
+const faOv = {zone: "", day: 0, rows: "all", chartVar: "erc", period: "all", target: "", lines: [0, 2, 6], timeView: "chart", fm: "own", span: "12"};   // per user, in memory only
 const FA_LINE = ["#0a2a55", "#0072b2", "#009e73", "#e69f00", "#cc79a7", "#d55e00", "#7b3fa0"];   // Day 1 .. Day 7: well-separated colors
 // percent error classes: upper limit, color, range, word
 const FA_BINS = [[5, "#6cc17d", "0–5%", "Very close"], [10, "#bfe5c4", "5–10%", "Close"], [15, "#ffe98a", "10–15%", "Moderate"],
@@ -2817,10 +2818,14 @@ function faTimeHtml(Z) {
   if (!T.some(t => t.k === faOv.target)) faOv.target = T[0].k;
   const tg = T.find(t => t.k === faOv.target);
   const v = faVar(faOv.chartVar) || FACC.vars[0], sk = v.group === "Fire Danger" && faFmOk() ? faOv.target.replace(/^(st:[^:]+):.*$/, "$1") + ":" + faOv.fm : faOv.target,
-    S0 = (FAW.series[sk] || {})[v.k];
+    isM = faOv.span === "month" && !!FAW.mseries, S0 = ((isM ? FAW.mseries : FAW.series)[sk] || {})[v.k];
+  // columns: weeks (each ends on the date shown) or calendar months
+  const allCols = isM ? FAW.months.map(([a, b]) => ({lab: new Date(a + "T12:00:00").toLocaleDateString("en-US", {month: "short", year: "numeric"}), tip: `${faFmtDate(a)} – ${faFmtDate(b)}`, end: b}))
+    : FAW.weeks.map(d => ({lab: faFmtDate(d), tip: `week of ${faFmtDate(faAddDays(d, -6))} – ${faFmtDate(d)}`, end: d}));
   // start at the first week that has any value
-  const first = S0 ? Math.max(0, FAW.weeks.findIndex((_, j) => S0.some(l => l && l[j] != null))) : 0;
-  const weeks = FAW.weeks.slice(first), nW = weeks.length, S = S0 && S0.map(l => (l || []).slice(first));
+  let first = S0 ? Math.max(0, allCols.findIndex((_, j) => S0.some(l => l && l[j] != null))) : 0;
+  if (!isM && faOv.span === "12") first = Math.max(first, allCols.length - 12);   // the last 12 weeks
+  const weeks = allCols.slice(first), nW = weeks.length, S = S0 && S0.map(l => (l || []).slice(first));
   const W = 1100, H = 280, L = 44, R = 70, T0 = 14, B = 34, shown = faOv.lines.slice().sort((a, b) => a - b);
   const vals = S ? shown.flatMap(i => S[i].filter(x => x != null)) : [];
   const top = Math.max(20, Math.ceil(Math.max(0, ...vals) / 10) * 10);
@@ -2829,9 +2834,10 @@ function faTimeHtml(Z) {
   let grid = ""; for (let t = 0; t <= top; t += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
   const bands = FA_BINS.map((b, i) => { const lo = i ? FA_BINS[i - 1][0] : 0, hi = Math.min(b[0], top); if (lo >= top) return "";
     return `<rect x="${L}" y="${y(hi)}" width="${W - L - R}" height="${y(lo) - y(hi)}" fill="${b[1]}" opacity=".22"/>`; }).join("");
-  const xl = weeks.map((d, i) => (i % 2 === (nW - 1) % 2) ? `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${esc(faFmtDate(d))}</text>` : "").join("");
+  const every = Math.max(1, Math.ceil(nW / 13));
+  const xl = weeks.map((c, i) => ((nW - 1 - i) % every === 0) ? `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${esc(c.lab)}</text>` : "").join("");
   // hover: a small table for the week, one row per day shown
-  const wTip = j => faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, week of ${esc(faFmtDate(faAddDays(weeks[j], -6)))} – ${esc(faFmtDate(weeks[j]))}</div>
+  const wTip = j => faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${esc(weeks[j].tip)}</div>
     <table class="tt-t"><thead><tr><th>Forecast day</th><th>Percent error</th></tr></thead><tbody>${shown.map(i => { const p = S[i][j];
       return `<tr><td><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</td><td>${p == null ? `<span class="tt-nd">No data</span>` : `<span class="tt-chip sm" style="background:${faColor(p)}">${p.toFixed(1)}%</span>`}</td></tr>`; }).join("")}</tbody></table>`);
   // day name at the end of each line, pushed apart so they do not overlap
@@ -2848,23 +2854,26 @@ function faTimeHtml(Z) {
   const cw = (W - L - R) / Math.max(1, nW - 1);
   const hits = !S ? "" : weeks.map((_, j) => `<rect class="hit" x="${x(j) - cw / 2}" y="${T0}" width="${cw}" height="${H - T0 - B}" data-tip="${wTip(j)}"/>`).join("");
   // grid view: one row per day, one column per week, colored like the tables
-  const grid2 = !S ? "" : `<div class="fa-grid" style="--w:${nW}"><div class="gh"></div>${weeks.map(d => `<div class="gh">${esc(faFmtDate(d))}</div>`).join("")}${
+  const grid2 = !S ? "" : `<div class="fa-grid" style="--w:${nW}"><div class="gh"></div>${weeks.map(c => `<div class="gh">${esc(c.lab)}</div>`).join("")}${
     Array.from({length: FACC.leads}, (_, i) => `<div class="gd"><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</div>${S[i].map((p, j) => p == null
-      ? `<div class="gc nd" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, week of ${esc(faFmtDate(faAddDays(weeks[j], -6)))} – ${esc(faFmtDate(weeks[j]))}</div><div class="tt-nd" style="margin-top:6px">No data</div>`)}"></div>`
-      : `<div class="gc" style="background:${faColor(p)}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, week of ${esc(faFmtDate(faAddDays(weeks[j], -6)))} – ${esc(faFmtDate(weeks[j]))}</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}">${p.toFixed(0)}</div>`).join("")}`).join("")}</div>`;
+      ? `<div class="gc nd" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)}</div><div class="tt-nd" style="margin-top:6px">No data</div>`)}"></div>`
+      : `<div class="gc" style="background:${faColor(p)}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)}</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}">${p.toFixed(0)}</div>`).join("")}`).join("")}</div>`;
   const isGrid = faOv.timeView === "grid";
   const groups = [...new Set(T.filter(t => t.grp).map(t => t.grp))];
   const opt = t => `<option value="${esc(t.k)}"${t.k === faOv.target ? " selected" : ""}>${esc(t.lab)}</option>`;
-  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>Week by week, all saved data${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
+  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>${isM ? "Month by month" : "Week by week"}, all saved data${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
       <div class="fa-ctl"><div class="fa-var"><span>View</span><div class="cc-seg fa-view" role="radiogroup" aria-label="View">
         <label><input type="radio" name="faView" value="chart"${isGrid ? "" : " checked"}><span>Chart</span></label>
         <label><input type="radio" name="faView" value="grid"${isGrid ? " checked" : ""}><span>Table</span></label></div></div>
+      <div class="fa-var"><span>Show</span><div class="cc-seg fa-view" role="radiogroup" aria-label="Show">${[["12", "Last 12 weeks"], ["month", "By month"], ["all", "All weeks"]].map(([k, lab]) =>
+        `<label><input type="radio" name="faSpan" value="${k}"${faOv.span === k ? " checked" : ""}><span>${lab}</span></label>`).join("")}</div></div>
       <label class="fa-var"><span>Value</span>${faVarSelect("faTimeVar", v)}</label>
       <label class="fa-var"><span>Show for</span><select id="faTarget" class="wide">${opt(T[0])}${groups.map(g => `<optgroup label="${esc(g)}">${T.filter(t => t.grp === g).map(opt).join("")}</optgroup>`).join("")}</select></label></div></div>
     ${isGrid ? "" : `<div class="fa-lines" role="group" aria-label="Forecast days shown"><span class="fa-lines-l">Days shown</span>${Array.from({length: FACC.leads}, (_, i) =>
       `<label class="${faOv.lines.includes(i) ? "on" : ""}" data-ln="${i}"><input type="checkbox" name="faLine" value="${i}"${faOv.lines.includes(i) ? " checked" : ""}><i style="background:${FA_LINE[i]}"></i>${faDayName(i)}</label>`).join("")}</div>`}
     <div class="fa-chart">${!S ? "" : isGrid ? grid2 : ""}${S && !isGrid ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${tg.lab}`)}">${bands}${grid}${xl}${lines}${hits}</svg>` : !S ? `<div class="muted">No data for this selection.</div>` : ""}
-    <div class="cap">${isGrid ? "Each column is one week" : "Each point is one week"}, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1]))}, the last day with complete observed values (today is not over yet). ${isGrid ? "Each box is the percent error for one day of the forecast in one week. Hover over a box for details." : "Hover over the graph to see the values for that week, or over a day button to bring its line forward."}</div></div></div>`;
+    <div class="cap">${isM ? `${isGrid ? "Each column" : "Each point"} is one month. The newest month runs through ${esc(faLong(weeks[nW - 1].end))}`
+      : `${isGrid ? "Each column" : "Each point"} is one week, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1].end))}`}, the last day with complete observed values (today is not over yet). ${isGrid ? `Each box is the percent error for one day of the forecast in one ${isM ? "month" : "week"}. Hover over a box for details.` : `Hover over the graph to see the values for that ${isM ? "month" : "week"}, or over a day button to bring its line forward.`}</div></div></div>`;
 }
 function paintAcc() {
   if (!FACC) return;
@@ -2918,6 +2927,7 @@ function paintAcc() {
     l.onmouseleave = () => { svg.classList.remove("hl"); svg.querySelectorAll(".ln.on").forEach(g => g.classList.remove("on")); };
   });
   document.querySelectorAll('input[name="faFm"]').forEach(r => r.onchange = () => { faOv.fm = r.value; faPrevH = null; paintAcc(); });
+  document.querySelectorAll('input[name="faSpan"]').forEach(r => r.onchange = () => { faOv.span = r.value; paintAcc(); });
   document.querySelectorAll('input[name="faView"]').forEach(r => r.onchange = () => { faOv.timeView = r.value; paintAcc(); });
   if ($("#faTarget")) $("#faTarget").onchange = e => { faOv.target = e.target.value; paintAcc(); };
   if ($("#faTimeVar")) $("#faTimeVar").onchange = e => { faOv.chartVar = e.target.value; paintAcc(); };
