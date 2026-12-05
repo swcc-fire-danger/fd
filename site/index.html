@@ -940,6 +940,11 @@ table.cc.fa-t td.few{background-image:repeating-linear-gradient(135deg,transpare
 .fa-tt .tt-bar i.o{background:#dbe6f5}
 .fa-tt .tt-x{margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,.15);color:#eef3fb}
 .fa-tt .tt-x em{font-style:normal;font-weight:700;color:#FAC775}
+/* zone view sections */
+h3.sub.zsec{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:16px;margin:26px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+h3.sub.zsec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--cc-pri)}
+h3.sub.zsec small{font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.legend + h3.sub.zsec{margin-top:14px}
 /* keep the page behind a Climate Card from scrolling */
 html.modal-open,html.modal-open body{overflow:hidden}
 #printArea{display:none}
@@ -2098,9 +2103,10 @@ function renderView() {
     el.innerHTML = `<section class="panel"><div class="phead"><h2>${esc(zoneLabel(z))}</h2>
         <div class="rating-box"><span style="color:var(--ink-3)" title="Average of the FDRA ratings">Zone today · Forecast</span><span class="badge" style="background:${c ? c.color : "var(--surface-2)"}">${c ? esc(c.name) : "No data"}</span></div>
         <div class="pmeta">${withData.length ? `Summary of ${withData.length} FDRA${withData.length === 1 ? "" : "s"} (${withData.map(f => esc(f.name)).join(", ")})${note} · ${ids.length} stations` : `${BY_ZONE[z].length} FDRAs · no station data yet`}</div></div>
-        <h3 class="sub">FDRAs in this zone</h3>${outlookTable(BY_ZONE[z], {zoneRow: zr ? {...zr, zone: z} : null, detail: true})}
-        <h3 class="sub">Zone summary</h3>
-        ${zr ? legendHtml(zr) + reportTable(zr) + `<div class="footnote">Zone values and percentiles are the average of the zone's FDRAs; each percentile is calculated against its FDRA's own history. Zone fire danger is the average of the FDRA ratings (Low 1, Moderate 2, High 3, Very High 4, Extreme 5), with halves rounded up.</div>`
+        ${zr ? legendHtml(zr) : ""}
+        <h3 class="sub zsec">FDRAs in this zone</h3>${outlookTable(BY_ZONE[z], {zoneRow: zr ? {...zr, zone: z} : null, detail: true})}
+        <h3 class="sub zsec">Zone summary<small>Values and percentiles for the whole zone, averaged across its FDRAs</small></h3>
+        ${zr ? reportTable(zr) + `<div class="footnote">Zone values and percentiles are the average of the zone's FDRAs; each percentile is calculated against its FDRA's own history. Zone fire danger is the average of the FDRA ratings (Low 1, Moderate 2, High 3, Very High 4, Extreme 5), with halves rounded up.</div>`
              : `<div class="nodata"><b>No station data yet for this zone.</b><br>The zone summary will be available once station data is added for its FDRAs.</div>`}</section>
       ${canUseData() ? `<section class="panel ccx"><div class="phead"><h2>Forecast Accuracy</h2>
           <div class="pmeta">How close the FEMS forecasts were to what was observed, Day 1 to Day 7, for every station in this zone.</div></div>
