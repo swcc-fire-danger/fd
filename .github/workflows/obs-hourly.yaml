@@ -29,10 +29,9 @@ jobs:
         with:
           code-key: ${{ secrets.CODE_DEPLOY_KEY }}
 
-      - name: Download existing history from release
-        run: |
-          gh release download obs-history -p history_hourly_weather.csv -D data || echo "history_hourly_weather.csv not in release yet (first run)"
-          gh release download obs-history -p history_hourly_nfdr.csv -D data || echo "history_hourly_nfdr.csv not in release yet (first run)"
+      # Only the month (or two) the 7-day re-check touches; older months are never downloaded here
+      - name: Get this month's hourly files from the archive
+        run: python scripts/archive.py get obs_hourly --days 8
 
       - name: Run obs hourly pull
         env:
@@ -40,9 +39,8 @@ jobs:
           FEMS_API_KEY: ${{ secrets.FEMS_API_KEY }}
         run: python scripts/obs_hourly.py
 
-      - name: Upload history to release
-        run: |
-          gh release upload obs-history data/history_hourly_weather.csv data/history_hourly_nfdr.csv --clobber
+      - name: Save to the archive (kept forever)
+        run: python scripts/archive.py put obs_hourly
 
       - name: Refresh the website
         run: gh workflow run website.yaml

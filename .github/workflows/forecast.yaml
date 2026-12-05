@@ -29,12 +29,9 @@ jobs:
         with:
           code-key: ${{ secrets.CODE_DEPLOY_KEY }}
 
-      - name: Download existing forecast files from release
-        run: |
-          gh release download forecast-data -p 30days_forecast_hourly_weather.csv -D data || echo "30days_forecast_hourly_weather.csv not in release yet (first run)"
-          gh release download forecast-data -p 30days_forecast_hourly_nfdr.csv -D data || echo "30days_forecast_hourly_nfdr.csv not in release yet (first run)"
-          gh release download forecast-data -p history_forecast_daily_weather.csv -D data || echo "history_forecast_daily_weather.csv not in release yet (first run)"
-          gh release download forecast-data -p history_forecast_daily_nfdr.csv -D data || echo "history_forecast_daily_nfdr.csv not in release yet (first run)"
+      # Only the archive files this run adds to: this year (daily) and this month and next (hourly)
+      - name: Get this period's forecast files from the archive
+        run: python scripts/archive.py get forecast_daily forecast_hourly --days 1 --ahead 8
 
       - name: Run forecast hourly pull
         env:
@@ -48,9 +45,8 @@ jobs:
           FEMS_API_KEY: ${{ secrets.FEMS_API_KEY }}
         run: python scripts/forecast_daily.py
 
-      - name: Upload forecast files to release
-        run: |
-          gh release upload forecast-data data/30days_forecast_hourly_weather.csv data/30days_forecast_hourly_nfdr.csv data/history_forecast_daily_weather.csv data/history_forecast_daily_nfdr.csv --clobber
+      - name: Save to the archive (kept forever)
+        run: python scripts/archive.py put forecast_daily forecast_hourly
 
       - name: Refresh the website
         run: gh workflow run website.yaml
