@@ -768,54 +768,144 @@ table.cc.rk td.rt{font-weight:700;border-right:2px solid var(--line-strong)}
 .fa-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fa-open .note{font-size:12.5px;color:var(--ink-2)}
 .fa .acc-tabs{flex-wrap:wrap}
-.fa-tools{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.fa-tools .hp-f small{font-size:11.5px;color:var(--ink-3);margin-top:1px}
-.fa-tools select{font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);height:33px}
-.fa-seg span{padding:6px 11px}
-.fa-read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin:0 0 14px}
-@media (max-width:900px){.fa-read{grid-template-columns:1fr}}
-.fa-card{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px 14px}
-.fa-card h4{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
-.fa-ex{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink);line-height:1.45}
-.fa-ex .cell{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:6px 12px;border-radius:6px;border:1px solid var(--line-strong);background:#bfe5c4;color:#1b1a17;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+#faTitle{display:flex;align-items:center;gap:10px}
+.fa-zb{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--cc-pri);color:#fff;font-size:.62em;font-weight:700;letter-spacing:.04em;vertical-align:middle}
+.fa .sid{display:inline-block;margin-left:7px;padding:0 6px;border-radius:4px;background:var(--cc-sec);color:var(--cc-secink);font-size:11px;font-weight:650;line-height:17px;font-variant-numeric:tabular-nums;letter-spacing:.02em;vertical-align:1px}
+/* one-row toolbar */
+.fa-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin:4px 0 14px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.fa-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fa-f .hp-l{margin:0}
+.fa-dt{font-size:12.5px;color:var(--ink-3)}
+.fa-count{margin-left:auto;display:flex;align-items:baseline;gap:5px;font-size:12.5px;color:var(--ink-3)}
+.fa-count b{font-size:15px;color:var(--ink);margin-left:8px}
+.fa-count b:first-child{margin-left:0}
+/* cards */
+.fa-card{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:16px 18px;margin:0 0 14px;box-shadow:var(--shadow)}
+.fa-card h3{margin:0;font-size:17px;color:var(--ink)}
+.fa-card h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.fa-days-h{display:flex;align-items:flex-start;gap:12px 18px;flex-wrap:wrap;margin-bottom:12px}
+.fa-days-h p{margin:3px 0 0;font-size:13px;color:var(--ink-3)}
+.fa-days-h>div:first-child{flex:1 1 280px}
+.fa-ctl{display:flex;gap:10px;flex-wrap:wrap}
+.fa-var{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.fa-var select{font:inherit;font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;padding:6px 30px 6px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);height:36px;min-width:150px}
+.fa-var select.wide{min-width:270px}
+/* Day 1 to Day 7: track and cards */
+.fa-track{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;height:34px;align-items:center;margin:4px 0 2px}
+.fa-track .ln,.fa-track .fill{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;left:calc((100% - 60px) / 14);right:calc((100% - 60px) / 14)}
+.fa-track .ln{background:var(--line)}
+.fa-track .fill{background:var(--cc-pri);right:auto;width:calc((100% - (100% - 60px) / 7) * var(--sel) / 6);transition:width .35s ease}
+.fa-dot{position:relative;justify-self:center;width:18px;height:18px;border-radius:50%;border:3px solid var(--line-strong);background:var(--surface);padding:0;cursor:pointer;transition:transform .2s,border-color .2s}
+.fa-dot:hover{transform:scale(1.15);border-color:var(--cc-pri)}
+.fa-dot.past{border-color:var(--cc-pri);background:var(--cc-pri)}
+.fa-dot.on{width:26px;height:26px;border:7px solid var(--cc-pri);background:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--cc-pri) 20%,transparent)}
+.fa-track-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin:0 0 10px}
+.fa-dcards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media (max-width:860px){.fa-dcards{grid-template-columns:repeat(4,minmax(0,1fr))}.fa-track,.fa-track-l{display:none}}
+.fa-dc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s,border-color .18s}
+.fa-dc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(10,42,85,.14);border-color:var(--line-strong)}
+.fa-dc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.fa-dc .dn{font-size:14px;font-weight:750}
+.fa-dc .dw{font-size:11px;color:var(--ink-3)}
+.fa-dc .dp{font-size:30px;font-weight:800;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fa-dc .dp small{font-size:17px;font-weight:700;margin-left:1px}
+.fa-dc .dbar{display:flex;align-items:flex-end;justify-content:center;width:100%;height:78px;padding:0 14%;border-bottom:1px solid var(--line)}
+.fa-dc .dbar i{display:block;width:100%;border-radius:7px 7px 2px 2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:height .55s cubic-bezier(.2,.8,.2,1)}
+.fa-dc .db{display:flex;align-items:baseline;gap:5px;margin-top:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.fa-dc .db small{font-size:11px;font-weight:600;color:var(--ink-3)}
+.fa-dc .dq{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:11.5px;color:var(--ink-2)}
+.fa-dc .dq i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.fa-dc.on{background:var(--cc-pri);border-color:var(--cc-pri);color:#fff;transform:translateY(-3px);box-shadow:0 10px 22px rgba(10,42,85,.28)}
+.fa-dc.on .dw,.fa-dc.on .db small,.fa-dc.on .dq{color:#c9d7ea}
+.fa-dc.on .dbar{border-color:rgba(255,255,255,.3)}
+.fa-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:14px 0 4px;font-size:12.5px;color:var(--ink-2)}
+.fa-legend span{display:inline-flex;align-items:center;gap:6px}
+.fa-legend i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.fa-legend em{font-style:normal;color:var(--ink-3)}
+.fa-cap{margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);text-align:center}
+/* overview tiles */
+.fa-ov-h{margin-bottom:12px}
+.fa-ov-h p{margin:3px 0 0;font-size:13px;color:var(--ink-3)}
+.fa-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;animation:faIn .3s ease}
+@keyframes faIn{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fa-tile{grid-column:span 3;display:flex;flex-direction:column;gap:3px;min-width:0;padding:13px 15px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.fa-tile.t4{grid-column:span 4}
+@media (max-width:960px){.fa-tile,.fa-tile.t4{grid-column:span 6}}
+@media (max-width:560px){.fa-tile,.fa-tile.t4{grid-column:span 12}}
+.fa-tile .ic{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--cc-sec);color:var(--cc-secink);margin-bottom:4px}
+.fa-tile .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fa-tile .tl{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.fa-tile .tv{font-size:30px;font-weight:800;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.fa-tile .tv small{font-size:.55em;font-weight:700;margin-left:2px}
+.fa-tile .tv.md{font-size:21px;padding:4px 0 3px}
+.fa-tile .tv.sm{font-size:17px;padding:6px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fa-tile .tv .vs{font-size:12px;font-weight:600;color:var(--ink-3);margin:0 8px}
+.fa-tile .ts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.fa .pc{display:inline-block;padding:1px 8px;border-radius:999px;color:#1b1a17;font-size:11.5px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.fa-tile.hero{border-left:6px solid var(--c)}
+.fa-tile.dir-up .ic{background:#fde4d8;color:#a23b12}
+.fa-tile.dir-down .ic{background:#dce8f8;color:#1b4682}
+.fa-tile.dir-flat .ic{background:#d9f0dd;color:#23703a}
+/* how to read */
+.fa-read{padding:12px 16px}
+.fa-ex{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink);line-height:1.45}
+.fa-ex .cell{flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:8px 14px;border-radius:8px;border:1px solid var(--line-strong);background:#bfe5c4;color:#1b1a17;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
 .fa-ex .cell small{font-size:13px;font-weight:600}
+.fa-ex>div{flex:1 1 300px}
+.fa-ex h4{margin:0 0 2px}
 .fa-ex ul{margin:0;padding-left:18px}
 .fa-ex li{margin:1px 0}
-.fa-key{display:flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;margin-top:10px}
-.fa-key span{flex:1 1 0;padding:5px 8px;color:#1b1a17;font-size:12px;line-height:1.25;border-right:1px solid rgba(255,255,255,.75);text-align:center}
-.fa-key span:last-child{border-right:0}
-.fa-key b{display:block;font-size:12.5px}
-.fa-chart-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.fa-chart-h h4{margin:0}
-.fa-chart-h select{margin-left:auto;font:inherit;font-size:12.5px;padding:3px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink)}
+/* time chart */
 .fa-chart svg{display:block;width:100%;height:auto}
-.fa-chart .bar{cursor:pointer}
-.fa-chart .bar:hover rect.b{stroke:var(--ink);stroke-width:1.5}
 .fa-chart text{font-family:inherit;fill:var(--ink-2);font-size:11px}
-.fa-chart text.v{fill:var(--ink);font-weight:700;font-size:12px}
-.fa-chart text.d{fill:var(--ink);font-weight:650}
+.fa-chart .hit{fill:transparent;cursor:crosshair}
+.fa-chart .hit:hover{fill:var(--cc-pri);fill-opacity:.06}
 .fa-chart .cap{font-size:12px;color:var(--ink-3);margin-top:4px}
-.fa-sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
-.fa-sec h3{margin:0;font-size:15px;color:var(--ink)}
+.fa-lines{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.fa-lines label{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;user-select:none;font-size:12.5px;font-weight:650;color:var(--ink-3);background:var(--surface);transition:background .15s,border-color .15s}
+.fa-lines label.on{border-color:var(--c);color:var(--ink);background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+.fa-lines input{position:absolute;opacity:0;pointer-events:none}
+.fa-lines label:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+.fa-lines i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--line-strong)}
+.fa-lines label.on i{background:var(--c)}
+/* tables */
+.fa-sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 8px}
+.fa-sec h3{margin:0;font-size:17px;color:var(--ink)}
 .fa-sec span{font-size:12.5px;color:var(--ink-3)}
+.fa-sec .fa-pill{padding:2px 10px;border-radius:999px;background:var(--cc-pri);color:#fff;font-size:12px;font-weight:700}
 .fa .cc-wrap{overflow-x:auto;background:var(--surface)}
-table.cc.fa-t td{line-height:1.15;padding:4px 7px;min-width:74px}
+table.cc.fa-t td{line-height:1.15;padding:5px 7px;min-width:74px;cursor:default}
+table.cc.fa-t td:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 table.cc.fa-t td b{font-weight:750}
 table.cc.fa-t td small{font-weight:600;opacity:.8;margin-left:3px}
-table.cc.fa-t tbody th{min-width:170px}
+table.cc.fa-t tbody th{min-width:190px}
 table.cc.fa-t tbody th .el{font-weight:500;font-size:11px;color:var(--ink-3);margin-left:6px}
 table.cc.fa-t tr.avg th{background:var(--cc-sec);color:var(--cc-secink)}
 table.cc.fa-t tr.avg td{font-weight:700;border-bottom:2px solid var(--line-strong)}
 table.cc.fa-t tr.st th{padding-left:26px;font-weight:600}
 table.cc.fa-t tr.grp th{background:var(--cc-h2);color:var(--cc-hink);text-align:left;font-size:12.5px;letter-spacing:.02em;padding:6px 12px;border-top:2px solid var(--line-strong)}
-table.cc.fa-t tr.grp th small{font-weight:500;color:var(--cc-hink2);margin-left:8px;letter-spacing:0}
+table.cc.fa-t tr.grp th small{font-weight:500;color:var(--cc-hink2);margin-left:10px;letter-spacing:0}
 table.cc.fa-t td.few{background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(0,0,0,.06) 5px 7px)}
-.fa-time{margin:0 0 14px}
-.fa-time .fa-chart-h select.wide{margin-left:0;min-width:260px}
-.fa-time .fa-chart-h select:first-of-type{margin-left:auto}
-.fa-lines{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 6px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
-.fa-lines label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
-.fa-lines i{display:inline-block;width:18px;height:4px;border-radius:2px}
+/* hover card */
+.fa-tt{position:fixed;z-index:9999;width:max-content;max-width:320px;padding:12px 14px;border-radius:10px;background:#0b1c33;color:#eef3fb;font-size:12.5px;line-height:1.4;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none}
+.fa-tt[hidden]{display:none}
+.fa-tt .tt-h{font-size:14.5px;font-weight:750;color:#fff}
+.fa-tt .tt-h .sid{display:inline-block;margin-left:7px;padding:0 6px;border-radius:4px;background:rgba(255,255,255,.16);color:#dbe6f5;font-size:11px;font-weight:650;line-height:17px;vertical-align:1px}
+.fa-tt .tt-s{color:#a9bcd8;font-size:12px;margin-top:1px}
+.fa-tt .tt-p{display:flex;align-items:center;gap:10px;margin:10px 0 8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.07)}
+.fa-tt .tt-p span:last-child{display:flex;flex-direction:column;font-size:11.5px;color:#a9bcd8}
+.fa-tt .tt-p b{color:#fff;font-size:12.5px}
+.fa-tt .tt-chip{display:inline-block;padding:3px 10px;border-radius:999px;color:#1b1a17;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.fa-tt .tt-chip.sm{font-size:12px;padding:1px 8px}
+.fa-tt dl{display:grid;grid-template-columns:auto auto;gap:4px 18px;margin:8px 0 0}
+.fa-tt dt{color:#a9bcd8}
+.fa-tt dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.fa-tt dd small{font-weight:500;color:#a9bcd8}
+.fa-tt .tt-line{display:inline-block;width:16px;height:4px;border-radius:2px}
+.fa-tt .tt-w{margin-top:9px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);color:#ffd28a;font-size:11.5px}
+@media print{.fa-dc{break-inside:avoid}.fa-tiles{animation:none}}
 /* keep the page behind a Climate Card from scrolling */
 html.modal-open,html.modal-open body{overflow:hidden}
 #printArea{display:none}
@@ -2443,11 +2533,16 @@ function pctCsv(all) {
 let FACC = null, faccLoading = null, FAW = null;
 const faOv = {zone: "", day: 0, rows: "all", chartVar: "erc", period: "all", target: "", lines: [0, 2, 6]};   // per user, in memory only
 const FA_LINE = ["#1b4682", "#2a9d8f", "#6a4c93", "#e76f51", "#8d6e00", "#c2185b", "#d62828"];   // Day 1 .. Day 7
-const FA_BINS = [[5, "#6cc17d", "0–5%"], [10, "#bfe5c4", "5–10%"], [15, "#ffe98a", "10–15%"], [20, "#ffc27a", "15–20%"], [Infinity, "#f59a9a", "Over 20%"]];
+// percent error classes: upper limit, color, range, word
+const FA_BINS = [[5, "#6cc17d", "0–5%", "Very close"], [10, "#bfe5c4", "5–10%", "Close"], [15, "#ffe98a", "10–15%", "Moderate"],
+  [20, "#ffc27a", "15–20%", "Off"], [Infinity, "#f59a9a", "Over 20%", "Far off"]];
 const FA_MIN_DAYS = 10;   // fewer days compared than this: the cell is shaded with stripes (less reliable)
-const faColor = p => p == null ? null : FA_BINS.find(b => p < b[0] || (b[0] === Infinity))[1];
+const faBin = p => p == null ? null : FA_BINS.find(b => p < b[0] || b[0] === Infinity);
+const faColor = p => p == null ? null : faBin(p)[1];
 const faDayName = i => `Day ${i + 1}`;
 const faDayWhen = i => i === 0 ? "made the same day" : `made ${i} day${i === 1 ? "" : "s"} before`;
+const faDayShort = i => i === 0 ? "Same day" : `${i} day${i === 1 ? "" : "s"} before`;
+let faPrevH = null, faTips = [];
 function loadFacc() {
   if (FACC) return Promise.resolve(FACC);
   if (!faccLoading) faccLoading = fetch(CFG.dataUrl.replace(/meta\.json$/, "forecast_accuracy.json"), {cache: "no-cache"})
@@ -2459,180 +2554,287 @@ function loadFacc() {
   return faccLoading;
 }
 const faFmtDate = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
+const faAddDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const faPer = () => FACC.periods.find(p => p.k === faOv.period) || FACC.periods[0];
 const faPeriod = (p = faPer()) => `${faFmtDate(p.start)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`;
 const faPerName = (p = faPer()) => p.k === "all" ? "All saved data" : `Last ${p.days} days`;
 const faZ = () => FACC.data[faPer().k][faOv.zone];
 const faVar = k => FACC.vars.find(v => v.k === k);
 const faNum = (x, d) => x == null ? "–" : Number(x).toFixed(d);
-const faSigned = (x, d) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const faSigned = (x, d) => x == null ? "–" : (Number(x.toFixed(d)) > 0 ? "+" : Number(x.toFixed(d)) < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const faUnit = v => v.unit ? (v.unit === "%" || v.unit === "°F" ? v.unit : " " + v.unit) : "";
+const faStName = id => titleCase((FACC.stations[id] || {name: id}).name);
+const faStText = id => `${faStName(id)} (${id})`;
+const faStHtml = id => `${esc(faStName(id))}<span class="sid">${esc(id)}</span>`;
+const faDir = (bias, d) => { const b = Number((bias ?? 0).toFixed(d));
+  return b > 0 ? ["Over forecast", "Forecasts were higher than observed, on average", "up"] : b < 0 ? ["Under forecast", "Forecasts were lower than observed, on average", "down"]
+    : ["On target", "No average difference between forecast and observed", "flat"]; };
+// sets the top zone menu to the zone shown on this page
+function faSyncNav() { state.zone = faOv.zone; state.fdra = null; renderTabs(); }
 async function openAcc(zone) {
   if (!canUseData()) return;
   faOv.zone = zone || faOv.zone || state.zone || ZONES()[0];
   $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#histPage").hidden = true; $("#faPage").hidden = false; $("#drawer").classList.remove("show");
+  if (BY_ZONE[faOv.zone]) faSyncNav();
   try { history.replaceState(null, "", "#accuracy/" + encodeURIComponent(faOv.zone)); } catch (e) {}
   window.scrollTo(0, 0);
   try { await loadFacc(); } catch (e) {
     $("#faBody").innerHTML = `<div class="nodata"><b>Forecast accuracy is not available yet</b> (${esc(e.message)}).<br>It is added by the next website data update.</div>`; return; }
+  faPrevH = null;
   paintAcc();
 }
 function closeAcc() {
   if ($("#faPage").hidden) return;
-  $("#faPage").hidden = true; $("main.wrap").hidden = false;
+  $("#faPage").hidden = true; $("main.wrap").hidden = false; faTipHide();
   setHash(); mapApi?.refresh();
 }
-$("#faBack").onclick = closeAcc;
+$("#faBack").onclick = () => { closeAcc(); go(state.zone, null); };
+
+/* ---- hover cards ---- */
+const faTipBox = (() => { const d = document.createElement("div"); d.className = "fa-tt"; d.setAttribute("role", "tooltip"); d.hidden = true; document.body.appendChild(d); return d; })();
+const faTip = html => (faTips.push(html), faTips.length - 1);
+function faTipShow(el, x, y) {
+  const i = el.getAttribute("data-tip"); if (i == null || faTips[i] == null) return;
+  faTipBox.innerHTML = faTips[i]; faTipBox.hidden = false; faTipMove(x, y);
+}
+function faTipMove(x, y) {
+  if (faTipBox.hidden) return;
+  const w = faTipBox.offsetWidth, h = faTipBox.offsetHeight, m = 14;
+  let l = x + m, t = y + m;
+  if (l + w > window.innerWidth - 8) l = x - w - m;
+  if (t + h > window.innerHeight - 8) t = y - h - m;
+  faTipBox.style.left = Math.max(8, l) + "px"; faTipBox.style.top = Math.max(8, t) + "px";
+}
+function faTipHide() { faTipBox.hidden = true; }
+(() => {
+  const body = $("#faBody");
+  body.addEventListener("mouseover", e => { const el = e.target.closest("[data-tip]"); if (el) faTipShow(el, e.clientX, e.clientY); else faTipHide(); });
+  body.addEventListener("mousemove", e => faTipMove(e.clientX, e.clientY));
+  body.addEventListener("mouseleave", faTipHide);
+  body.addEventListener("click", e => { const el = e.target.closest("[data-tip]"); if (el) faTipShow(el, e.clientX, e.clientY); });   // touch screens
+  window.addEventListener("scroll", faTipHide, {passive: true});
+})();
+// one hover card: heading, a line under it, the percent error in its color, then labeled rows
+function faCard({head, sub, pct, rows, warn}) {
+  const b = faBin(pct);
+  return `<div class="tt-h">${head}</div>${sub ? `<div class="tt-s">${esc(sub)}</div>` : ""}
+    ${pct === undefined ? "" : `<div class="tt-p"><span class="tt-chip" style="background:${b ? b[1] : "#ddd"}">${pct == null ? "–" : pct.toFixed(1) + "%"}</span><span><b>Percent error</b>${b ? esc(b[3]) : "Not available"}</span></div>`}
+    <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>${warn ? `<div class="tt-w">${esc(warn)}</div>` : ""}`;
+}
 // one table cell: bias (percent error), colored by percent error
-function faCell(s, v, who) {
+function faCell(s, v, headHtml, isAvg, nst) {
   if (!s) return `<td class="na">–</td>`;
-  const [bias, pct, n, fAvg, oAvg, miss] = s, d = v.dec, u = v.unit ? " " + v.unit : "";
-  const dir = bias > 0 ? "forecast too high" : bias < 0 ? "forecast too low" : "no average difference";
-  const tip = `${who} · ${v.label} · ${faDayName(faOv.day)} (${faDayWhen(faOv.day)})\nBias ${faSigned(bias, d)}${u} (${dir})\nPercent error ${pct == null ? "not available (every observed value was 0)" : pct.toFixed(1) + "%"}\nAverage forecast ${faNum(fAvg, d)}${u} · average observed ${faNum(oAvg, d)}${u}\nAverage miss ${faNum(miss, d)}${u} · ${n} day${n === 1 ? "" : "s"} compared${n < FA_MIN_DAYS ? " (few days: less reliable)" : ""}`;
+  const [bias, pct, n, fAvg, oAvg, miss] = s, d = v.dec, u = faUnit(v), dir = faDir(bias, d);
+  const tip = faTip(faCard({head: headHtml, sub: `${v.label}, ${faDayName(faOv.day)} (forecast ${faDayWhen(faOv.day)})`, pct,
+    rows: [["Bias", `${faSigned(bias, d)}${esc(u)} <small>${esc(dir[0])}</small>`],
+      ["Average forecast", faNum(fAvg, d) + esc(u)], ["Average observed", faNum(oAvg, d) + esc(u)], ["Average miss", faNum(miss, d) + esc(u)],
+      [isAvg ? "Comparisons" : "Days compared", isAvg ? `${n.toLocaleString()} <small>${nst} stations</small>` : n.toLocaleString()]],
+    warn: pct == null ? "Every observed value was 0, so percent error cannot be calculated." : n < FA_MIN_DAYS ? `Fewer than ${FA_MIN_DAYS} days compared: less reliable.` : ""}));
   const bg = faColor(pct);
-  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${bg || "var(--surface)"}" title="${esc(tip)}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
+  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${bg || "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
 }
 function faTable(Z, group) {
   const vars = FACC.vars.filter(v => v.group === group), i = faOv.day;
   const head = `<thead><tr><th class="l corner">${faOv.rows === "avg" ? "FDRA" : "FDRA / station"}</th>${vars.map(v => `<th>${esc(v.label)}${v.unit ? `<small>${esc(v.unit)}</small>` : ""}</th>`).join("")}</tr></thead>`;
   const body = Z.groups.map(g => {
-    const fm = group === "Fire Danger" ? `<small>${g.key ? "FDRA" : ""} fuel model ${esc(g.fuel_model)}</small>` : "";
-    const nst = `${g.stations.length} station${g.stations.length === 1 ? "" : "s"}`;
-    let rows = "";
-    if (g.key) rows += `<tr class="avg"><th>${esc(g.name)} average<span class="el">${nst}</span></th>${vars.map(v => faCell(g.avg[v.k][i], v, g.name + " average")).join("")}</tr>`;
-    if (faOv.rows === "all" || !g.key) rows += g.stations.map(s => { const st = FACC.stations[s.id] || {name: s.id};
-      return `<tr class="st"><th>${esc(titleCase(st.name))}${st.elev ? `<span class="el">${Number(st.elev).toLocaleString()} ft</span>` : ""}</th>${vars.map(v => faCell(s.block[v.k][i], v, titleCase(st.name))).join("")}</tr>`; }).join("");
     if (faOv.rows === "avg" && !g.key) return "";
-    return `<tr class="grp"><th colspan="${vars.length + 1}">${esc(g.name)}${g.key ? "" : ` · ${nst}`}${fm}</th></tr>` + rows;
+    const n = g.stations.length, nst = `${n} station${n === 1 ? "" : "s"}`;
+    const info = group === "Fire Danger" ? `${g.key ? "FDRA fuel model" : "Fuel model"} ${esc(g.fuel_model)}` : "";
+    let rows = "";
+    if (g.key) rows += `<tr class="avg"><th>${esc(g.name)} average<span class="el">${nst}</span></th>${vars.map(v =>
+      faCell(g.avg[v.k][i], v, `${esc(g.name)} average<span class="sid">FDRA</span>`, true, n)).join("")}</tr>`;
+    if (faOv.rows === "all" || !g.key) rows += g.stations.map(s =>
+      `<tr class="st"><th>${faStHtml(s.id)}</th>${vars.map(v => faCell(s.block[v.k][i], v, faStHtml(s.id))).join("")}</tr>`).join("");
+    return `<tr class="grp"><th colspan="${vars.length + 1}">${esc(g.name)}<small>${g.key ? info : [nst, info].filter(Boolean).join(", ")}</small></th></tr>` + rows;
   }).join("");
   return `<div class="cc-wrap"><table class="cc fa-t">${head}<tbody>${body}</tbody></table></div>`;
 }
-// bar chart: zone percent error from Day 1 to Day 7 for one value
-function faChart(Z) {
-  const v = faVar(faOv.chartVar) || FACC.vars[0], S = Z.zone[v.k] || [];
-  const W = 560, H = 210, L = 38, R = 8, T = 22, B = 44, n = FACC.leads, bw = (W - L - R) / n;
-  const top = Math.max(25, Math.ceil(Math.max(0, ...S.map(s => s && s[1] != null ? s[1] : 0)) / 5) * 5 + 5);
-  const y = p => T + (H - T - B) * (1 - p / top);
-  const ticks = []; for (let t = 0; t <= top; t += top > 60 ? 20 : top > 30 ? 10 : 5) ticks.push(t);
-  const bars = S.map((s, i) => { const x = L + i * bw + bw * 0.16, w = bw * 0.68, p = s ? s[1] : null;
-    const sel = i === faOv.day;
-    return `<g class="bar" data-faday="${i}"><title>${esc(`${faDayName(i)} (${faDayWhen(i)}): ${p == null ? "no data" : p.toFixed(1) + "% error, bias " + faSigned(s[0], v.dec) + (v.unit ? " " + v.unit : "")}`)}</title>
-      <rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent"/>
-      ${p == null ? "" : `<rect class="b" x="${x}" y="${y(p)}" width="${w}" height="${Math.max(1, y(0) - y(p))}" rx="3" fill="${faColor(p)}" stroke="${sel ? "var(--ink)" : "rgba(0,0,0,.25)"}" stroke-width="${sel ? 2.5 : 1}"/>
-      <text class="v" x="${x + w / 2}" y="${y(p) - 6}" text-anchor="middle">${Math.round(p)}%</text>`}
-      <text class="d" x="${x + w / 2}" y="${H - B + 16}" text-anchor="middle"${sel ? ' style="text-decoration:underline"' : ""}>${faDayName(i)}</text>
-      <text x="${x + w / 2}" y="${H - B + 31}" text-anchor="middle">${s ? faSigned(s[0], v.dec) : ""}</text></g>`; }).join("");
-  const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`).join("");
-  return `<div class="fa-chart-h"><h4>${esc(zoneLabel(faOv.zone))} average, Day 1 to Day 7 · ${esc(faPerName())}</h4>
-      <select id="faChartVar" aria-label="Value shown in the chart">${["Fire Danger", "Weather"].map(g => `<optgroup label="${g}">${FACC.vars.filter(x => x.group === g).map(x => `<option value="${x.k}"${x.k === v.k ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</optgroup>`).join("")}</select></div>
-    <div class="fa-chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.label)} percent error by forecast day">${grid}${bars}</svg>
-    <div class="cap">Bar height = percent error; number under each day = bias. Select a bar to show that day in the tables.</div></div>`;
+function faVarSelect(id, v) {
+  return `<select id="${id}" aria-label="Value">${["Fire Danger", "Weather"].map(g => `<optgroup label="${g}">${FACC.vars.filter(x => x.group === g).map(x =>
+    `<option value="${x.k}"${x.k === v.k ? " selected" : ""}>${esc(x.label)}${x.unit ? ` (${esc(x.unit)})` : ""}</option>`).join("")}</optgroup>`).join("")}</select>`;
+}
+// Day 1 to Day 7 cards for the zone: percent error, a bar in its color and the bias; selecting one sets the day for the whole page
+function faDays(Z) {
+  const v = faVar(faOv.chartVar) || FACC.vars[0], S = Z.zone[v.k] || [], n = FACC.leads, sel = faOv.day;
+  const top = Math.max(20, ...S.map(s => s && s[1] != null ? s[1] : 0));
+  const H = S.map(s => s && s[1] != null ? Math.max(4, Math.round(s[1] / top * 100)) : 0);
+  const start = faPrevH && faPrevH.length === n ? faPrevH : H.map(() => 0);
+  faPrevH = H;
+  const cards = S.map((s, i) => { const p = s ? s[1] : null, b = faBin(p), on = i === sel;
+    return `<button type="button" class="fa-dc${on ? " on" : ""}" role="radio" aria-checked="${on}" data-faday="${i}" tabindex="${on ? 0 : -1}"
+        aria-label="${esc(`${faDayName(i)}, forecast ${faDayWhen(i)}: ${p == null ? "no data" : Math.round(p) + "% error, bias " + faSigned(s[0], v.dec)}`)}">
+      <span class="dn">${faDayName(i)}</span><span class="dw">${faDayShort(i)}</span>
+      <span class="dp">${p == null ? "–" : Math.round(p) + "<small>%</small>"}</span>
+      <span class="dbar"><i data-h="${H[i]}" style="height:${start[i]}%;background:${b ? b[1] : "transparent"}"></i></span>
+      <span class="db"><small>Bias</small>${s ? faSigned(s[0], v.dec) : "–"}</span>
+      <span class="dq">${b ? `<i style="background:${b[1]}"></i>${esc(b[3])}` : "No data"}</span></button>`; }).join("");
+  const dots = Array.from({length: n}, (_, i) => `<button type="button" class="fa-dot${i === sel ? " on" : i < sel ? " past" : ""}" data-faday="${i}" tabindex="-1" aria-hidden="true"></button>`).join("");
+  return `<div class="fa-card fa-days">
+    <div class="fa-days-h"><div><h3>Forecast performance</h3><p>${esc(zoneLabel(faOv.zone))} zone average, ${esc(faPerName().toLowerCase())}. Select a day to see it everywhere on this page.</p></div>
+      <label class="fa-var"><span>Value</span>${faVarSelect("faChartVar", v)}</label></div>
+    <div class="fa-track" style="--n:${n};--sel:${sel}"><span class="ln"></span><span class="fill"></span>${dots}</div>
+    <div class="fa-track-l"><span>Forecast made the same day</span><span>Forecast made 6 days before</span></div>
+    <div class="fa-dcards" role="radiogroup" aria-label="Forecast day">${cards}</div>
+    <div class="fa-legend">${FA_BINS.map(b => `<span><i style="background:${b[1]}"></i>${esc(b[2])}<em>${esc(b[3])}</em></span>`).join("")}</div>
+    <p class="fa-cap">The large number is the <b>percent error</b> (lower is better). <b>Bias</b> shows the direction: plus means the forecast was too high, minus means too low.</p></div>`;
+}
+const FA_IC = {
+  err: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
+  bias: '<svg viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/></svg>',
+  flat: '<svg viewBox="0 0 24 24"><path d="M3 12h16M15 8l4 4-4 4"/></svg>',
+  cmp: '<svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+  best: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+  worst: '<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>',
+  days: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+};
+// overview of the selected day: zone numbers plus the most and least accurate stations
+function faOverview(Z) {
+  const v = faVar(faOv.chartVar) || FACC.vars[0], i = faOv.day, s = (Z.zone[v.k] || [])[i], d = v.dec, u = faUnit(v);
+  const head = `<div class="fa-ov-h"><h3>${faDayName(i)} overview</h3><p>${esc(v.label)}, forecast ${esc(faDayWhen(i))}, ${esc(zoneLabel(faOv.zone))} zone average</p></div>`;
+  if (!s) return `<div class="fa-card fa-ov">${head}<div class="muted">No ${esc(faDayName(i))} forecasts have been compared yet for this value.</div></div>`;
+  const [bias, pct, n, fAvg, oAvg] = s, b = faBin(pct), dir = faDir(bias, d), d1 = (Z.zone[v.k] || [])[0];
+  // stations: one entry per station and fuel model, enough days compared
+  const seen = new Set(), St = [];
+  Z.groups.forEach(g => g.stations.forEach(x => { const key = x.id + ":" + (v.group === "Weather" ? "" : g.fuel_model), r = x.block[v.k][i];
+    if (seen.has(key) || !r || r[1] == null || r[2] < FA_MIN_DAYS) return; seen.add(key); St.push({id: x.id, r}); }));
+  St.sort((a, b2) => a.r[1] - b2.r[1]);
+  const st = (o, cls, ic, lab) => !o ? `<div class="fa-tile ${cls}"><span class="ic">${ic}</span><span class="tl">${lab}</span><span class="tv sm">–</span></div>` :
+    `<div class="fa-tile ${cls}"><span class="ic">${ic}</span><span class="tl">${lab}</span><span class="tv sm">${faStHtml(o.id)}</span>
+      <span class="ts"><span class="pc" style="background:${faColor(o.r[1])}">${o.r[1].toFixed(1)}%</span>error, bias ${faSigned(o.r[0], d)}${esc(u)}</span></div>`;
+  const cmpD1 = i > 0 && d1 && d1[1] != null && pct != null ? `${pct >= d1[1] ? "Up" : "Down"} from ${d1[1].toFixed(1)}% on Day 1` : "Lower is better";
+  return `<div class="fa-card fa-ov" data-day="${i}">${head}<div class="fa-tiles">
+    <div class="fa-tile t3 hero" style="--c:${b ? b[1] : "transparent"}"><span class="ic">${FA_IC.err}</span><span class="tl">Forecast error</span>
+      <span class="tv">${pct == null ? "–" : pct.toFixed(1) + "<small>%</small>"}</span><span class="ts">${b ? `<span class="pc" style="background:${b[1]}">${esc(b[3])}</span>` : ""}${esc(cmpD1)}</span></div>
+    <div class="fa-tile t3"><span class="ic">${FA_IC.bias}</span><span class="tl">Forecast bias</span><span class="tv">${faSigned(bias, d)}<small>${esc(u.trim())}</small></span>
+      <span class="ts">Average of forecast minus observed</span></div>
+    <div class="fa-tile t3 dir-${dir[2]}"><span class="ic">${FA_IC[dir[2]]}</span><span class="tl">Forecast direction</span><span class="tv md">${dir[0]}</span>
+      <span class="ts">${esc(dir[1])}</span></div>
+    <div class="fa-tile t3"><span class="ic">${FA_IC.cmp}</span><span class="tl">Forecast and observed</span>
+      <span class="tv md">${faNum(fAvg, d)}<small>${esc(u.trim())}</small><span class="vs">vs</span>${faNum(oAvg, d)}<small>${esc(u.trim())}</small></span>
+      <span class="ts">Average forecast vs average observed</span></div>
+    ${st(St[0], "t4", FA_IC.best, "Most accurate station")}
+    ${st(St.length > 1 ? St[St.length - 1] : null, "t4", FA_IC.worst, "Least accurate station")}
+    <div class="fa-tile t4"><span class="ic">${FA_IC.days}</span><span class="tl">Comparisons</span><span class="tv md">${n.toLocaleString()}</span>
+      <span class="ts">Each one is one station on one day</span></div>
+  </div></div>`;
 }
 function faReadHtml() {
-  return `<div class="fa-card"><h4>How to read a cell</h4><div class="fa-ex"><span class="cell">+2.0<small>(6%)</small></span>
-      <ul><li><b>+2.0 is the bias:</b> on average the forecast was 2.0 higher than what was observed. A minus sign means the forecast was lower.</li>
+  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">+2.0<small>(6%)</small></span>
+      <div><h4>How to read a table cell</h4><ul><li><b>+2.0 is the bias:</b> on average the forecast was 2.0 higher than observed. A minus sign means it was lower.</li>
       <li><b>(6%) is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
-      <li>Hover over a cell for the average forecast, average observed and number of days compared.</li></ul></div>
-    <div class="fa-key">${FA_BINS.map(b => `<span style="background:${b[1]}"><b>${b[2]}</b>${b === FA_BINS[0] ? "very close" : b === FA_BINS[4] ? "far off" : ""}</span>`).join("")}</div></div>`;
+      <li>Hover over any cell for the full details. Cells with stripes compared fewer than ${FA_MIN_DAYS} days.</li></ul></div></div></div>`;
 }
 function faNotes() {
   return `<div class="cc-notes"><div class="t">How it is calculated</div><ul>
     <li><b>Day 1</b> is the forecast made the same day it is for, <b>Day 2</b> the forecast made 1 day before, and so on to <b>Day 7</b> (made 6 days before). Only days that have already been observed are compared.</li>
     <li><b>Bias</b> = average of (forecast − observed) over the period selected (${esc(faPerName())}: ${faPeriod()}). A plus sign means the forecast was too high; a minus sign means too low.</li>
     <li><b>Percent error</b> = total size of the misses ÷ total observed × 100 over the same days. Totals are used so a day with an observed value of 0 (for example, no precipitation) does not break the calculation.</li>
-    <li><b>FDRA averages</b> combine all the days of the FDRA's reporting stations. ERC, BI, SC, IC and fuel moisture use the FDRA's fuel model; other stations in the zone use fuel model Y.</li>
-    <li>Stations listed: each FDRA's reporting stations, then any other station located inside the zone.</li>
-    <li><b>All saved data</b> starts when the website began saving forecasts (${faPeriod(FACC.periods[0])}). Fire danger values are compared from the first day their observed values were saved.</li>
-    <li>The graph over time shows percent error for each 7-day period, using all saved data. Weeks with fewer than 3 station-days compared are left out.</li>
-    <li>Cells with stripes compared fewer than ${FA_MIN_DAYS} days and are less reliable. Percent error is usually high for precipitation because most days have little or none.</li>
+    <li><b>FDRA averages</b> combine all the days of the FDRA's reporting stations. ERC, BI, SC, IC and fuel moisture use the FDRA's fuel model; other stations use fuel model Y.</li>
+    <li>Stations listed: each FDRA's reporting stations, then other stations located inside the zone. WDZ also lists the Arizona Strip stations that are outside every zone.</li>
+    <li><b>All saved data</b> starts when the website began saving forecasts (${faPeriod(FACC.periods[0])}). Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026.</li>
+    <li>The graph over time shows percent error for each 7-day period, using all saved data. Weeks with fewer than 3 comparisons are left out.</li>
+    <li>Percent error is usually high for precipitation because most days have little or none.</li>
     <li>Forecast and observed values come from the Fire Environment Mapping System (FEMS). The forecast is saved once a day, just after midnight.</li></ul></div>`;
 }
 // graph over time: percent error week by week (all saved data) for the zone, one FDRA or one station
 function faTargets(Z) {
-  const t = [["zn:" + faOv.zone, `${zoneLabel(faOv.zone)} zone average`]];
+  const T = [{k: "zn:" + faOv.zone, lab: `${zoneLabel(faOv.zone)} zone average`, head: `${esc(zoneLabel(faOv.zone))} zone average`}];
   Z.groups.forEach(g => {
-    if (g.key) t.push(["fd:" + g.key, `${g.name} FDRA average`]);
-    g.stations.forEach(s => t.push([`st:${s.id}:${g.fuel_model}`, `   ${titleCase((FACC.stations[s.id] || {name: s.id}).name)}${g.key ? ` (${g.name})` : " (other station)"}`]));
+    if (g.key) T.push({k: "fd:" + g.key, lab: `${g.name} FDRA average`, head: `${esc(g.name)} average<span class="sid">FDRA</span>`, grp: g.name});
+    g.stations.forEach(s => T.push({k: `st:${s.id}:${g.fuel_model}`, lab: faStText(s.id), head: faStHtml(s.id), grp: g.name}));
   });
-  return t;
+  return T;
 }
 function faTimeHtml(Z) {
   if (!FAW) return "";
   const T = faTargets(Z);
-  if (!T.some(t => t[0] === faOv.target)) faOv.target = T[0][0];
+  if (!T.some(t => t.k === faOv.target)) faOv.target = T[0].k;
+  const tg = T.find(t => t.k === faOv.target);
   const v = faVar(faOv.chartVar) || FACC.vars[0], S = (FAW.series[faOv.target] || {})[v.k];
   const weeks = FAW.weeks, nW = weeks.length;
-  const W = 1100, H = 260, L = 44, R = 16, T0 = 14, B = 34;
+  const W = 1100, H = 270, L = 44, R = 16, T0 = 14, B = 34;
   const vals = S ? faOv.lines.flatMap(i => (S[i] || []).filter(x => x != null)) : [];
   const top = Math.max(20, Math.ceil(Math.max(0, ...vals) / 10) * 10);
   const x = i => L + (nW === 1 ? (W - L - R) / 2 : (W - L - R) * i / (nW - 1)), y = p => T0 + (H - T0 - B) * (1 - Math.min(p, top) / top);
   const step = top > 100 ? 50 : top > 50 ? 20 : top > 30 ? 10 : 5;
   let grid = ""; for (let t = 0; t <= top; t += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
-  // background bands in the same colors as the table cells
   const bands = FA_BINS.map((b, i) => { const lo = i ? FA_BINS[i - 1][0] : 0, hi = Math.min(b[0], top); if (lo >= top) return "";
     return `<rect x="${L}" y="${y(hi)}" width="${W - L - R}" height="${y(lo) - y(hi)}" fill="${b[1]}" opacity=".22"/>`; }).join("");
-  const xl = weeks.map((d, i) => (i % 2 === (nW - 1) % 2) ? `<text x="${x(i)}" y="${H - B + 16}" text-anchor="middle">${esc(faFmtDate(d))}</text>` : "").join("");
+  const xl = weeks.map((d, i) => (i % 2 === (nW - 1) % 2) ? `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${esc(faFmtDate(d))}</text>` : "").join("");
+  // one hover card per week, listing every day shown
+  const wTip = j => faTip(faCard({head: tg.head, sub: `${v.label}, week of ${faFmtDate(faAddDays(weeks[j], -6))} – ${faFmtDate(weeks[j])}`,
+    rows: faOv.lines.slice().sort((a, b) => a - b).map(i => { const p = (S[i] || [])[j];
+      return [faDayName(i), `<span class="tt-line" style="background:${FA_LINE[i]}"></span>${p == null ? "No data" : `<span class="tt-chip sm" style="background:${faColor(p)}">${p.toFixed(1)}%</span>`}`]; })}));
   const lines = !S ? "" : faOv.lines.map(i => { const pts = S[i] || [];
     let path = "", pen = false;
     pts.forEach((p, j) => { if (p == null) { pen = false; return; } path += `${pen ? "L" : "M"}${x(j).toFixed(1)},${y(p).toFixed(1)}`; pen = true; });
-    const dots = pts.map((p, j) => p == null ? "" : `<circle cx="${x(j)}" cy="${y(p)}" r="3.5" fill="${FA_LINE[i]}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(`${faDayName(i)} · week ending ${faFmtDate(weeks[j])}: ${p.toFixed(1)}% error`)}</title></circle>`).join("");
+    const dots = pts.map((p, j) => p == null ? "" : `<circle cx="${x(j)}" cy="${y(p)}" r="4" fill="${FA_LINE[i]}" stroke="var(--surface)" stroke-width="1.5"/>`).join("");
     return `<path d="${path}" fill="none" stroke="${FA_LINE[i]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`; }).join("");
-  const name = (T.find(t => t[0] === faOv.target) || T[0])[1].trim();
-  return `<div class="fa-card fa-time"><div class="fa-chart-h"><h4>Percent error over time, week by week · All saved data</h4>
-      <select id="faTimeVar" aria-label="Value">${["Fire Danger", "Weather"].map(g => `<optgroup label="${g}">${FACC.vars.filter(x => x.group === g).map(x => `<option value="${x.k}"${x.k === v.k ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</optgroup>`).join("")}</select>
-      <select id="faTarget" aria-label="Show for" class="wide">${T.map(([k, lab]) => `<option value="${esc(k)}"${k === faOv.target ? " selected" : ""}>${esc(lab)}</option>`).join("")}</select></div>
+  const hits = !S ? "" : weeks.map((_, j) => `<rect class="hit" x="${x(j) - (W - L - R) / (2 * Math.max(1, nW - 1))}" y="${T0}" width="${(W - L - R) / Math.max(1, nW - 1)}" height="${H - T0 - B}" data-tip="${wTip(j)}"/>`).join("");
+  const groups = [...new Set(T.filter(t => t.grp).map(t => t.grp))];
+  const opt = t => `<option value="${esc(t.k)}"${t.k === faOv.target ? " selected" : ""}>${esc(t.lab)}</option>`;
+  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>Week by week, all saved data. Lower is better; the background colors match the table colors.</p></div>
+      <div class="fa-ctl"><label class="fa-var"><span>Value</span>${faVarSelect("faTimeVar", v)}</label>
+      <label class="fa-var"><span>Show for</span><select id="faTarget" class="wide">${opt(T[0])}${groups.map(g => `<optgroup label="${esc(g)}">${T.filter(t => t.grp === g).map(opt).join("")}</optgroup>`).join("")}</select></label></div></div>
     <div class="fa-lines" role="group" aria-label="Forecast days shown">${Array.from({length: FACC.leads}, (_, i) =>
-      `<label><input type="checkbox" name="faLine" value="${i}"${faOv.lines.includes(i) ? " checked" : ""}><i style="background:${FA_LINE[i]}"></i>${faDayName(i)}</label>`).join("")}</div>
-    <div class="fa-chart">${S ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${name}`)}">${bands}${grid}${xl}${lines}</svg>` : `<div class="muted">No data for this selection.</div>`}
-    <div class="cap">${esc(name)} · ${esc(v.label)}. Each point is one week (labels show the last day of the week). Lower is better; the background colors match the table colors. Hover over a point for its value.</div></div></div>`;
+      `<label class="${faOv.lines.includes(i) ? "on" : ""}" style="--c:${FA_LINE[i]}"><input type="checkbox" name="faLine" value="${i}"${faOv.lines.includes(i) ? " checked" : ""}><i></i>${faDayName(i)}</label>`).join("")}</div>
+    <div class="fa-chart">${S ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${tg.lab}`)}">${bands}${grid}${xl}${lines}${hits}</svg>` : `<div class="muted">No data for this selection.</div>`}
+    <div class="cap">Each point is one week; the date is the last day of the week. Hover over the graph to see the values for that week.</div></div></div>`;
 }
 function paintAcc() {
   if (!FACC) return;
+  faTips = []; faTipHide();
   if (!FACC.periods.some(p => p.k === faOv.period)) faOv.period = FACC.periods[0].k;
   const D = FACC.data[faPer().k], zones = ZONES().filter(z => D[z]);
   if (!D[faOv.zone]) { faOv.zone = zones[0]; faOv.target = ""; }
   const Z = D[faOv.zone];
-  const nst = new Set(Z.groups.flatMap(g => g.stations.map(s => s.id))).size;
-  $("#faTitle").textContent = `Forecast Accuracy · ${zoneLabel(faOv.zone)}`;
-  $("#faSub").textContent = `How close the FEMS forecasts were to what was observed, for every station in the zone. ${faPerName()}: ${faPeriod()}.`;
+  const nst = new Set(Z.groups.flatMap(g => g.stations.map(s => s.id))).size, nfd = Z.groups.filter(g => g.key).length;
+  $("#faTitle").innerHTML = `Forecast Accuracy<span class="fa-zb">${esc(zoneLabel(faOv.zone))}</span>`;
+  $("#faSub").textContent = `How close the FEMS forecasts were to what was observed, for every station in the zone.`;
   $("#faZones").innerHTML = zones.map(z => `<button role="tab" type="button" data-fazone="${esc(z)}" aria-selected="${z === faOv.zone}">${esc(zoneLabel(z))}</button>`).join("");
   $("#faBtns").innerHTML = `
     <button class="btn" type="button" id="faCsv" title="Download all 7 forecast days for this zone as a spreadsheet (CSV)">${ICON_DL}Export to Excel (CSV)</button>
-    <button class="btn primary" type="button" id="faPdf" title="Print the tables shown or save them as a PDF">${ICON_PR}Print / Save as PDF</button>`;
+    <button class="btn primary" type="button" id="faPdf" title="Print this page or save it as a PDF">${ICON_PR}Print / Save as PDF</button>`;
+  const secHead = t => `<div class="fa-sec"><h3>${t}</h3><span class="fa-pill">${esc(faDayName(faOv.day))}</span><span>Forecast ${esc(faDayWhen(faOv.day))}</span></div>`;
   $("#faBody").innerHTML = `
-    <div class="fa-tools">
-      <div class="hp-f"><span class="hp-l">Forecast day</span><div class="cc-seg fa-seg" role="radiogroup" aria-label="Forecast day">${Array.from({length: FACC.leads}, (_, i) =>
-        `<label title="${esc(faDayWhen(i))}"><input type="radio" name="faDay" value="${i}"${faOv.day === i ? " checked" : ""}><span>${faDayName(i)}</span></label>`).join("")}</div>
-        <small>${esc(faDayName(faOv.day))}: forecast ${esc(faDayWhen(faOv.day))}</small></div>
-      <div class="hp-f"><span class="hp-l">Period</span><div class="cc-seg" role="radiogroup" aria-label="Period">${FACC.periods.map(p =>
-        `<label title="${esc(faPeriod(p))}"><input type="radio" name="faPer" value="${p.k}"${faPer().k === p.k ? " checked" : ""}><span>${esc(faPerName(p))}</span></label>`).join("")}</div>
-        <small>${esc(faPeriod())}</small></div>
-      <div class="hp-f"><span class="hp-l">Rows</span><div class="cc-seg" role="radiogroup" aria-label="Rows">
+    <div class="fa-bar">
+      <div class="fa-f"><span class="hp-l">Period</span><div class="cc-seg" role="radiogroup" aria-label="Period">${FACC.periods.map(p =>
+        `<label><input type="radio" name="faPer" value="${p.k}"${faPer().k === p.k ? " checked" : ""}><span>${esc(faPerName(p))}</span></label>`).join("")}</div>
+        <span class="fa-dt">${esc(faPeriod())}</span></div>
+      <div class="fa-f"><span class="hp-l">Rows</span><div class="cc-seg" role="radiogroup" aria-label="Rows">
         <label><input type="radio" name="faRows" value="all"${faOv.rows === "all" ? " checked" : ""}><span>FDRAs and stations</span></label>
         <label><input type="radio" name="faRows" value="avg"${faOv.rows === "avg" ? " checked" : ""}><span>FDRA averages only</span></label></div></div>
-      <span class="hp-count">${Z.groups.filter(g => g.key).length} FDRAs · ${nst} stations</span>
+      <div class="fa-count"><b>${nfd}</b> FDRA${nfd === 1 ? "" : "s"}<b>${nst}</b> stations</div>
     </div>
-    <div class="fa-read">${faReadHtml()}<div class="fa-card">${faChart(Z)}</div></div>
+    ${faDays(Z)}
+    ${faOverview(Z)}
     ${faTimeHtml(Z)}
-    <div class="fa-sec"><h3>Fire danger · ${esc(faDayName(faOv.day))}</h3><span>Forecast ${esc(faDayWhen(faOv.day))}</span></div>
+    ${faReadHtml()}
+    ${secHead("Fire danger")}
     ${faTable(Z, "Fire Danger")}
-    <div class="fa-sec"><h3>Weather · ${esc(faDayName(faOv.day))}</h3><span>Forecast ${esc(faDayWhen(faOv.day))}</span></div>
+    ${secHead("Weather")}
     ${faTable(Z, "Weather")}
     ${faNotes()}`;
-  document.querySelectorAll("[data-fazone]").forEach(b => b.onclick = () => { faOv.zone = b.dataset.fazone; faOv.target = "";
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".fa-dbar i, .fa-dc .dbar i").forEach(b => b.style.height = b.dataset.h + "%")));
+  document.querySelectorAll("[data-fazone]").forEach(b => b.onclick = () => { faOv.zone = b.dataset.fazone; faOv.target = ""; faPrevH = null; faSyncNav();
     try { history.replaceState(null, "", "#accuracy/" + encodeURIComponent(faOv.zone)); } catch (e) {} paintAcc(); });
-  document.querySelectorAll('input[name="faDay"]').forEach(r => r.onchange = () => { faOv.day = +r.value; paintAcc(); });
+  const setDay = i => { faOv.day = Math.max(0, Math.min(FACC.leads - 1, i)); paintAcc(); document.querySelector(".fa-dc.on")?.focus({preventScroll: true}); };
+  document.querySelectorAll("[data-faday]").forEach(g => g.onclick = () => setDay(+g.dataset.faday));
+  $(".fa-dcards").onkeydown = e => { const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
+    if (k) { e.preventDefault(); setDay(faOv.day + k); } else if (e.key === "Home") { e.preventDefault(); setDay(0); } else if (e.key === "End") { e.preventDefault(); setDay(FACC.leads - 1); } };
   document.querySelectorAll('input[name="faPer"]').forEach(r => r.onchange = () => { faOv.period = r.value; paintAcc(); });
   document.querySelectorAll('input[name="faLine"]').forEach(r => r.onchange = () => {
     faOv.lines = [...document.querySelectorAll('input[name="faLine"]:checked')].map(x => +x.value); paintAcc(); });
   if ($("#faTarget")) $("#faTarget").onchange = e => { faOv.target = e.target.value; paintAcc(); };
   if ($("#faTimeVar")) $("#faTimeVar").onchange = e => { faOv.chartVar = e.target.value; paintAcc(); };
   document.querySelectorAll('input[name="faRows"]').forEach(r => r.onchange = () => { faOv.rows = r.value; paintAcc(); });
-  document.querySelectorAll("[data-faday]").forEach(g => g.onclick = () => { faOv.day = +g.dataset.faday; paintAcc(); });
   $("#faChartVar").onchange = e => { faOv.chartVar = e.target.value; paintAcc(); };
   $("#faCsv").onclick = faCsv;
-  $("#faPdf").onclick = () => printHtml(`Forecast Accuracy · ${zoneLabel(faOv.zone)} · ${faDayName(faOv.day)}`,
-    `Forecast ${esc(faDayWhen(faOv.day))} · ${esc(faPerName())} (${esc(faPeriod())}) · Data current as of ${esc(ccProcessed())}`,
-    `<div class="fa-read">${faReadHtml()}<div class="fa-card">${faChart(Z)}</div></div>${faTimeHtml(Z)}<div class="fa-sec"><h3>Fire danger</h3></div>${faTable(Z, "Fire Danger")}<div class="fa-sec"><h3>Weather</h3></div>${faTable(Z, "Weather")}${faNotes()}`);
+  $("#faPdf").onclick = () => printHtml(`Forecast Accuracy: ${zoneLabel(faOv.zone)}, ${faDayName(faOv.day)}`,
+    `Forecast ${esc(faDayWhen(faOv.day))}. ${esc(faPerName())} (${esc(faPeriod())}). Data current as of ${esc(ccProcessed())}.`,
+    `<div class="fa fa-print">${faDays(Z)}${faOverview(Z)}${faTimeHtml(Z)}${faReadHtml()}${secHead("Fire danger")}${faTable(Z, "Fire Danger")}${secHead("Weather")}${faTable(Z, "Weather")}${faNotes()}</div>`);
 }
 function faCsv() {
   const Z = faZ(), V = FACC.vars;
@@ -2641,11 +2843,11 @@ function faCsv() {
     ["Bias", "Average of (forecast - observed); plus = forecast too high, minus = forecast too low"],
     ["Percent error", "Total |forecast - observed| / total observed x 100"],
     ["Forecast day", "Day 1 = forecast made the same day; Day 2 = made 1 day before; ... Day 7 = made 6 days before"], [],
-    ["FDRA", "Row", "Fuel model", "Forecast day", ...V.flatMap(v => [`${v.label}${v.unit ? " (" + v.unit + ")" : ""} bias`, `${v.label} percent error`, `${v.label} days`])]];
-  const line = (g, who, blk) => { for (let i = 0; i < FACC.leads; i++) L.push([g.name, who, g.fuel_model, faDayName(i), ...V.flatMap(v => { const s = blk[v.k][i]; return s ? [s[0], s[1] ?? "", s[2]] : ["", "", ""]; })]); };
+    ["FDRA", "Station", "Station number", "Fuel model", "Forecast day", ...V.flatMap(v => [`${v.label}${v.unit ? " (" + v.unit + ")" : ""} bias`, `${v.label} percent error`, `${v.label} days`])]];
+  const line = (g, who, sid, blk) => { for (let i = 0; i < FACC.leads; i++) L.push([g.name, who, sid, g.fuel_model, faDayName(i), ...V.flatMap(v => { const s = blk[v.k][i]; return s ? [s[0], s[1] ?? "", s[2]] : ["", "", ""]; })]); };
   Z.groups.forEach(g => {
-    if (g.key) line(g, "FDRA average", g.avg);
-    g.stations.forEach(s => line(g, titleCase((FACC.stations[s.id] || {name: s.id}).name), s.block));
+    if (g.key) line(g, "FDRA average", "", g.avg);
+    g.stations.forEach(s => line(g, faStName(s.id), s.id, s.block));
   });
   downloadCsv(`Forecast_Accuracy_${fileSafe(zoneLabel(faOv.zone))}_${fileSafe(faPerName())}_${faPer().end}.csv`, L);
 }
