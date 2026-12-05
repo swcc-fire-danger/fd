@@ -50,6 +50,9 @@ jobs:
       - name: Build website data
         run: python scripts/build_web_data.py
 
+      - name: Build forecast accuracy (last 30 days)
+        run: python scripts/forecast_accuracy.py
+
       # Finishes ArcGIS group changes made on the Access Control page (skipped if the secrets are not set)
       - name: Sync Access Control to ArcGIS groups
         continue-on-error: true
