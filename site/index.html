@@ -930,6 +930,16 @@ table.cc.fa-t td.few{background-image:repeating-linear-gradient(135deg,transpare
 .fa-grid .gc{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1b1a17;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:default;transition:transform .12s}
 .fa-grid .gc:hover{transform:scale(1.08);box-shadow:inset 0 0 0 2px var(--ink)}
 .fa-grid .gc.nd{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px);box-shadow:inset 0 0 0 1px var(--line)}
+.fa-tt{width:300px}
+.fa-tt .tt-n{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(133,183,235,.16);color:#fff;font-size:12.5px;font-weight:600}
+.fa-tt .tt-bars{display:grid;grid-template-columns:66px 1fr auto;align-items:center;gap:7px 10px;font-size:12px;color:#a9bcd8}
+.fa-tt .tt-bars b{color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.fa-tt .tt-bar{height:11px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.fa-tt .tt-bar i{display:block;height:100%;border-radius:3px}
+.fa-tt .tt-bar i.f{background:#85B7EB}
+.fa-tt .tt-bar i.o{background:#dbe6f5}
+.fa-tt .tt-x{margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,.15);color:#eef3fb}
+.fa-tt .tt-x em{font-style:normal;font-weight:700;color:#FAC775}
 /* keep the page behind a Climate Card from scrolling */
 html.modal-open,html.modal-open body{overflow:hidden}
 #printArea{display:none}
@@ -2655,17 +2665,22 @@ function faCard({head, sub, pct, rows, warn}) {
     ${pct === undefined ? "" : `<div class="tt-p"><span class="tt-chip" style="background:${b ? b[1] : "#ddd"}">${pct == null ? "–" : pct.toFixed(1) + "%"}</span><span><b>Percent error</b>${b ? esc(b[3]) : "Not available"}</span></div>`}
     <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>${warn ? `<div class="tt-w">${esc(warn)}</div>` : ""}`;
 }
-// one table cell: bias (percent error), colored by percent error
+const FA_LONG = {fm100: "100-hr fuel moisture", fm1000: "1000-hr fuel moisture", tmax: "Max temperature", tmin: "Min temperature",
+  rhmin: "Min relative humidity", rhmax: "Max relative humidity", wind: "Max wind", gust: "Max wind gust", precip: "Precipitation"};
+// one table cell: bias (percent error), colored by percent error; hover = a short card with averages
 function faCell(s, v, headHtml, isAvg, nst) {
   if (!s) return `<td class="na">–</td>`;
-  const [bias, pct, n, fAvg, oAvg, miss] = s, d = v.dec, u = faUnit(v), dir = faDir(bias, d);
-  const tip = faTip(faCard({head: headHtml, sub: `${v.label}, ${faDayName(faOv.day)}`, pct,
-    rows: [["Bias", `${faSigned(bias, d)}${esc(u)} <small>${esc(dir[0])}</small>`],
-      ["Average forecast", faNum(fAvg, d) + esc(u)], ["Average observed", faNum(oAvg, d) + esc(u)], ["Average miss", faNum(miss, d) + esc(u)],
-      [isAvg ? "Comparisons" : "Days compared", isAvg ? `${n.toLocaleString()} <small>${nst} stations</small>` : n.toLocaleString()]],
-    warn: pct == null ? "Every observed value was 0, so percent error cannot be calculated." : n < FA_MIN_DAYS ? `Fewer than ${FA_MIN_DAYS} days compared: less reliable.` : ""}));
-  const bg = faColor(pct);
-  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${bg || "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
+  const [bias, pct, n, fAvg, oAvg] = s, d = v.dec, u = faUnit(v), b = faBin(pct), day = faDayName(faOv.day);
+  const b0 = Number(bias.toFixed(d)), mx = Math.max(Math.abs(fAvg), Math.abs(oAvg)) || 1;
+  const bar = (lab, x, cls) => `<span>${lab}</span><span class="tt-bar"><i class="${cls}" style="width:${Math.max(2, Math.abs(x) / mx * 100)}%"></i></span><b>${faNum(x, d)}${esc(u)}</b>`;
+  const tip = faTip(`<div class="tt-h">${headHtml}</div><div class="tt-s">${esc(FA_LONG[v.k] || v.label)}, ${day}</div>
+    <div class="tt-n">Averages based on ${n.toLocaleString()} ${day} forecasts${isAvg ? ` from ${nst} stations` : ""}.</div>
+    <div class="tt-p"><span class="tt-chip" style="background:${b ? b[1] : "#ddd"}">${pct == null ? "–" : pct.toFixed(1) + "%"}</span><span><b>Forecast error</b>${b ? esc(b[3]) : "Not available"}</span></div>
+    <div class="tt-bars">${bar("Forecast", fAvg, "f")}${bar("Observed", oAvg, "o")}</div>
+    <div class="tt-x">${b0 > 0 ? `The forecast was <em>higher</em> than observed (over forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).`
+      : b0 < 0 ? `The forecast was <em>lower</em> than observed (under forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).` : "The forecast matched the observed average (on target)."}</div>
+    ${pct == null ? `<div class="tt-w">Every observed value was 0, so forecast error cannot be calculated.</div>` : n < FA_MIN_DAYS ? `<div class="tt-w">Fewer than ${FA_MIN_DAYS} forecasts: less reliable.</div>` : ""}`);
+  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
 }
 function faTable(Z, group) {
   Z = faZfor(group);
@@ -2708,8 +2723,7 @@ function faDays(Z) {
       <span class="db">${s ? faHowOff(s[0], v) : "No data"}</span></button>`; }).join("");
   const dots = Array.from({length: n}, (_, i) => `<button type="button" class="fa-dot${i === sel ? " on" : i < sel ? " past" : ""}" data-faday="${i}" tabindex="-1" aria-hidden="true"></button>`).join("");
   return `<div class="fa-card fa-days">
-    <div class="fa-days-h"><div><h3>Forecast performance</h3><p>Each FEMS forecast covers 7 days. Day 1 is the forecast for today; Day 7 is the forecast for 6 days from now. Each card shows how far off that day of the forecast usually is.</p>
-      <p class="fa-ex1">${esc(faExample(sel))}</p></div>
+    <div class="fa-days-h"><div><h3>Forecast performance</h3><p>Each FEMS forecast covers 7 days. Day 1 is the forecast for today; Day 7 is the forecast for 6 days from now. Each card shows how far off that day of the forecast usually is.</p></div>
       <label class="fa-var"><span>Value</span>${faVarSelect("faChartVar", v)}</label></div>
     <div class="fa-track" style="--n:${n};--sel:${sel}"><span class="ln"></span><span class="fill"></span>${dots}</div>
     <div class="fa-track-l"><span>Short range: usually more accurate</span><span>Long range: usually less accurate</span></div>
@@ -2766,7 +2780,7 @@ function faReadHtml() {
 }
 function faNotes() {
   return `<div class="cc-notes"><div class="t">How it is calculated</div><ul>
-    <li>Each FEMS forecast covers 7 days. <b>Day 1</b> is the forecast for the same day it was made, <b>Day 2</b> the forecast made 1 day ahead, and so on to <b>Day 7</b> (made 6 days ahead). ${esc(faExample(6))}</li>
+    <li>Each FEMS forecast covers 7 days. <b>Day 1</b> is the forecast for the same day it was made, <b>Day 2</b> the forecast made 1 day ahead, and so on to <b>Day 7</b> (made 6 days ahead).</li>
     <li>Only days that are already over are compared. The newest one is ${esc(faLong(FACC.periods[0].end))}; today is added tomorrow, when its observed values are complete.</li>
     <li><b>Bias</b> = average of (forecast − observed) over the period selected (${esc(faPerName())}: ${faPeriod()}). A plus sign means over forecast (the forecast was higher than observed); a minus sign means under forecast (lower than observed).</li>
     <li><b>Percent error</b> = total size of the misses ÷ total observed × 100 over the same days. Totals are used so a day with an observed value of 0 (for example, no precipitation) does not break the calculation.</li>
