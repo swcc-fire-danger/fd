@@ -2098,10 +2098,13 @@ function renderView() {
     el.innerHTML = `<section class="panel"><div class="phead"><h2>${esc(zoneLabel(z))}</h2>
         <div class="rating-box"><span style="color:var(--ink-3)" title="Average of the FDRA ratings">Zone today · Forecast</span><span class="badge" style="background:${c ? c.color : "var(--surface-2)"}">${c ? esc(c.name) : "No data"}</span></div>
         <div class="pmeta">${withData.length ? `Summary of ${withData.length} FDRA${withData.length === 1 ? "" : "s"} (${withData.map(f => esc(f.name)).join(", ")})${note} · ${ids.length} stations` : `${BY_ZONE[z].length} FDRAs · no station data yet`}</div></div>
-        ${canUseData() ? `<div class="fa-open ccx"><button class="btn primary" type="button" id="faOpen" title="How close the forecasts were to what was observed, for every station in this zone">${ICON_CHART}Forecast Accuracy</button><span class="note">How close the forecasts were to what was observed, Day 1 to Day 7, for every station in this zone.</span></div>` : ""}
+        <h3 class="sub">FDRAs in this zone</h3>${outlookTable(BY_ZONE[z], {zoneRow: zr ? {...zr, zone: z} : null, detail: true})}
+        <h3 class="sub">Zone summary</h3>
         ${zr ? legendHtml(zr) + reportTable(zr) + `<div class="footnote">Zone values and percentiles are the average of the zone's FDRAs; each percentile is calculated against its FDRA's own history. Zone fire danger is the average of the FDRA ratings (Low 1, Moderate 2, High 3, Very High 4, Extreme 5), with halves rounded up.</div>`
-             : `<div class="nodata"><b>No station data yet for this zone.</b><br>The zone summary will be available once station data is added for its FDRAs.</div>`}
-        <h3 class="sub">FDRAs in this zone</h3>${outlookTable(BY_ZONE[z], {zoneRow: zr ? {...zr, zone: z} : null, detail: true})}</section>`;
+             : `<div class="nodata"><b>No station data yet for this zone.</b><br>The zone summary will be available once station data is added for its FDRAs.</div>`}</section>
+      ${canUseData() ? `<section class="panel ccx"><div class="phead"><h2>Forecast Accuracy</h2>
+          <div class="pmeta">How close the FEMS forecasts were to what was observed, Day 1 to Day 7, for every station in this zone.</div></div>
+        <div class="cc-actions"><button class="btn primary" type="button" id="faOpen">Open Forecast Accuracy</button></div></section>` : ""}`;
     if ($("#faOpen")) $("#faOpen").onclick = () => openAcc(z);
     return;
   }
