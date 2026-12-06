@@ -46,6 +46,8 @@ window.APP_CONFIG = {
     ratingsViewItem: "355f173d496040ac9504d7f1284acb5b",  // FDRA_Official_Ratings_View (everyone reads)
     leadersItem: "08d11d0fbf9f4ac8b9b25857cf32cd62",      // FDRA_Leaders (admins edit)
     leadersViewItem: "17dc665403604488a75ba32ad5e90eb1",  // FDRA_Leaders_View (everyone reads)
+    fireDaysItem: "",                                     // FDRA_Large_Fire_Days (leaders add fire days here)
+    fireDaysViewItem: "",                                 // FDRA_Large_Fire_Days_View (everyone reads)
     leadersGroup: "95e3e6ab264e4380b80a85b7b74b55ac",     // SWCC Fire Danger Leaders
     adminsGroup: "71fd5cd4d96441fab40fa11f38e2c3e5",      // SWCC Fire Danger Admins
     guestsGroup: "b8323391342e41a9965a9e233cf5f07d",      // SWCC Fire Danger Guests (app only, no official ratings)
@@ -755,6 +757,7 @@ table.cc thead th.l{text-align:left}
 .pctov .ctl select#pctFdra{min-width:230px}
 .pctov .ctl .btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 /* Historical Percentiles page */
+.hp-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hp-phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hp .acc-head .btns{display:flex;gap:8px;flex-wrap:wrap}
 .hp .acc-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--cc-pri)}
@@ -916,6 +919,38 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .bp-mx td small{display:block;font-size:10.5px;font-weight:600;opacity:.8;margin-top:1px}
 .bp-yb{display:flex;align-items:center;gap:6px;min-width:160px}.bp-yb i{display:block;height:12px;border-radius:3px;min-width:1px}.bp-yb em{font-style:normal;font-size:12px;color:var(--ink-2)}
 .bp-yrs-t td{padding:3px 8px}
+/* Large Fire Days (Climate Card) */
+.lf{margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.lf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.lf-head h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cc-secink,var(--ink-2))}
+.lf-sub{font-size:12.5px;color:var(--ink-2);margin-top:3px;max-width:760px}
+.lf-msg{font-size:13px;color:var(--ink-2);margin:6px 0}
+.lf-msg.lf-bad{color:#a32d2d;font-weight:600}
+.lf-msg.lf-ok{color:var(--ink)}
+.lf-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface)}
+.lf-form label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:650;color:var(--ink-2)}
+.lf-form input{height:32px;padding:0 9px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:400}
+.lf-form #lfName{width:210px}.lf-form #lfAcres{width:120px}
+.lf-form input:focus{outline:2px solid var(--focus);outline-offset:0}
+.lf-btns{display:flex;gap:8px}
+.lf-form .lf-msg{flex-basis:100%;margin:0}
+.lf-wrap{margin-top:4px}
+#climDlg table.lf-t tbody th,#climDlg table.lf-t thead th.corner{position:static}
+table.lf-t tbody th{border-right:1px solid var(--line)}
+table.lf-t tbody th.lf-ac{text-align:right;border-right:2px solid var(--line-strong)}
+table.lf-t tbody th.lf-dt{font-weight:500}
+table.lf-t tr.lf-mn th,table.lf-t tr.lf-av th{background:var(--cc-sec);color:var(--cc-secink);border-right:2px solid var(--line-strong)}
+table.lf-t tr.lf-mn td,table.lf-t tr.lf-av td{font-weight:700;color:#1b1a17}
+table.lf-t tr.lf-mn td{border-top:2px solid var(--line-strong)}
+table.lf-t td{background:var(--surface);color:var(--ink)}
+table.lf-t th.lf-nm .lf-del,table.lf-t th.lf-nm .lf-ask{margin-left:10px;vertical-align:middle}
+.lf-del{border:0;background:none;color:var(--ink-3);font-size:17px;line-height:1;cursor:pointer;padding:0 5px;border-radius:4px}
+.lf-del:hover{color:#a32d2d;background:var(--cc-hover)}
+.lf-ask{font-size:12px;font-weight:600;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.lf-ask button{border:1px solid var(--line-strong);background:var(--surface);border-radius:4px;padding:1px 8px;font:inherit;cursor:pointer}
+.lf-ask button[data-lf="yes"]{border-color:#a32d2d;color:#a32d2d}
+.lf-note{font-size:12px;color:var(--ink-2);margin-top:7px}
+.print-cc .lf-act{display:none!important}
 /* charts page: side panel + charts */
 .fdc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
 .fdc-side{position:sticky;top:180px;max-height:calc(100vh - 200px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -1609,7 +1644,7 @@ function endSession(msg) {
   clearTimeout(renewTimer);
   ss.set("fdo_tk", null);
   auth.token = null; auth.user = null; auth.name = null; auth.admin = false; auth.manager = false;
-  accessReady = false; ratings = {}; MEMBERS = null;
+  accessReady = false; ratings = {}; MEMBERS = null; if (typeof LF !== "undefined") { LF.rows = {}; LF.form = null; }
   ["#editDlg", "#accDlg", "#noteDlg"].forEach(id => { const d = $(id); if (d && d.open) d.close(); });
   if (!$("#accessPage").hidden) closeAccess();
   $("#adminBtn").hidden = true;
@@ -1697,6 +1732,8 @@ async function startSession(tk) {
   // the editable tables only open for people in the right group; a missing one just means "can't edit"
   SVC.ratings = await resolveTable(OFF.ratingsItem).catch(() => null);
   SVC.leaders = await resolveTable(OFF.leadersItem).catch(() => null);
+  SVC.fireDaysView = OFF.fireDaysViewItem ? await resolveTable(OFF.fireDaysViewItem).catch(() => null) : null;
+  SVC.fireDays = OFF.fireDaysItem ? await resolveTable(OFF.fireDaysItem).catch(() => null) : null;
   $("#signInBtn").hidden = true;
   paintWho();
   paintDataAccess();
@@ -2299,7 +2336,7 @@ function renderView() {
   if (!state.zone) {               // leadership view
     el.innerHTML = `<section class="panel"><div class="phead hp-phead"><div><h2>Southwest fire danger outlook</h2>
         <div class="pmeta">${META.fdras.length} FDRAs across ${ZONES().length} zones. Select a zone above or a row below for details.</div></div>
-        ${canUseData() ? `<span class="ccx"><button class="btn primary" type="button" id="hpOpen" title="Historical percentiles and percentile rankings for every FDRA">${ICON_CHART}Historical Percentiles</button></span>` : ""}${canBp() ? `<span class="ccx"><button class="btn" type="button" id="bpOpen" title="Admins only: test fire danger breakpoints against 2005–2024 history">Breakpoint Check</button></span>` : ""}</div>
+        <span class="ccx hp-btns">${canBp() ? `<button class="btn" type="button" id="bpOpen" title="Admins only: test fire danger breakpoints against 2005–2024 history">Breakpoint Check</button>` : ""}${canUseData() ? `<button class="btn primary" type="button" id="hpOpen" title="Historical percentiles and percentile rankings for every FDRA">${ICON_CHART}Historical Percentiles</button>` : ""}</span></div>
         ${legendHtml(null)}${stateBlocks()}</section>`;
     if ($("#hpOpen")) $("#hpOpen").onclick = openHist;
     if ($("#bpOpen")) $("#bpOpen").onclick = () => openBp();
@@ -2494,6 +2531,7 @@ function ccCardHtml(f, C, hl) {
           return `<span class="nm2">${lab}</span><span class="c" style="background:${c ? c.color : "var(--surface)"}">${c ? esc(c.name) : "–"}</span>`; }).join("")}</div><div>Calculated from FEMS data${f.planner ? ` with the ${esc(ccMethodName(f))}` : ""}. This is not the Official Rating set by FDRA leaders.</div></dd></dl>
     ${ccTableHtml(f, C, hl)}
     ${ccKeyHtml(true, f)}
+    <div id="lfBox">${lfHtml(f)}</div>
     <div class="cc-notes"><div class="t">Notes</div><ul>
       <li>Each row shows the value reached on that percentage of days in ${ccPeriod(C)}; for example, the 90th row is exceeded on only 10% of days.</li>
       <li>For fuel moisture, relative humidity and GSI, lower values indicate higher fire danger. These columns are ordered by fire danger, so the 90th row shows the value that only 10% of days were at or below.</li>
@@ -2512,7 +2550,9 @@ async function openClimateCard(key) {
   document.querySelector('input[name="ccDays"][value="7"]').checked = true;
   if (!$("#climDlg").open) { $("#climDlg").showModal(); document.documentElement.classList.add("modal-open"); }
   try { await loadClimate(); } catch (e) { $("#ccBody").innerHTML = `<div class="nodata">The climate card could not be loaded (${esc(e.message)}).</div>`; return; }
+  LF.form = null; LF.ask = null; LF.err = "";
   ccPaint();
+  lfLoad(key).then(() => { if (ccCur === key) lfPaint(); });
 }
 // 3 / 5 / 7-day averages; 3 and 5 need the newer climate data (otherwise the choice is hidden and 7 is used)
 const ccHas35 = () => !!(CLIMATE && CLIMATE.dates && CLIMATE.dates.past3);
@@ -2567,6 +2607,7 @@ function ccCsv() {
   L.push([], [`Percentile rank (${ccPeriod(C)})`, ...head]);
   ccRecentRows(C).forEach(([k, lab, when]) => { const R = F.recent[k]; L.push([`${lab}: ${when}`, ...cols.map(c => R ? R.rank[c.k] : "")]); });
   if (F.normal) L.push([], [`Seasonal normal, ${ccMD(D.today)} (${ccPeriod(C)})`, `ERC average ${F.normal.erc_avg}`, `ERC maximum ${F.normal.erc_max}`, `BI average ${F.normal.bi_avg}`, `BI maximum ${F.normal.bi_max}`]);
+  lfCsvRows(f).forEach(r => L.push(r));
   L.push([], ["Notes"], ["For fuel moisture, relative humidity and GSI, lower values indicate higher fire danger; these columns are ordered by fire danger, so the 90th row shows the value that only 10% of days were at or below."],
     ["Derived indices: VPD from maximum temperature and minimum relative humidity; SFDI = ERC x BI; HDWI = VPD (hPa) x maximum wind speed (m/s)."]);
   downloadCsv(`${fileSafe(zoneLabel(f.zone) + " " + f.name)}_Climate_Card.csv`, L);
@@ -3929,6 +3970,211 @@ $("#bpPrint").onclick = () => {
   const set = `<div class="fdc-n">Breakpoints tested: ERC-${esc(s.fm)} ${s.erc.join(", ")}${s.method === "matrix" ? ` · BI-${esc(s.fm)} ${s.bi.join(", ")}` : ""} (each number is the top of its class). Test only; not the FDRA's adopted values.</div>`;
   printHtml(`Breakpoint Check · ${zoneLabel(f.zone)} ${f.name} FDRA`, "Fire danger breakpoints tested against 2005–2024 FEMS history", set + `<div class="bp-print">${$("#bpMain").innerHTML}</div>`);
 };
+/* ---------------- Large Fire Days (Climate Card) ----------------
+   Leaders (the same people who set the Official Rating) add a fire: name, date of the first big run, acres.
+   Every value fills in from FEMS for that day (FDRA average of the reporting stations).
+   Saved in the FDRA_Large_Fire_Days table (add only; a removal is a new "Removed" row). */
+const LF = {rows: {}, data: {}, form: null, err: "", busy: false, ask: null, dateIsDate: null};
+const lfOn = () => !!(OFF.fireDaysViewItem && SVC.fireDaysView);
+const canLf = f => !!(auth.user && SVC.fireDays && f && coverRow(auth.user, f));
+const LF_START = "2005-01-01";
+const lfMax = () => META.latest_obs_date || META.today;
+const lfMdy = iso => iso ? `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}` : "";
+const lfAcres = a => a == null || a === "" ? "–" : Number(a).toLocaleString("en-US", {maximumFractionDigits: 1});
+const lfIso = v => typeof v === "number" ? new Date(v).toISOString().slice(0, 10) : String(v || "").slice(0, 10);
+const lfId = () => "F" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lfSq = s => String(s).replace(/'/g, "''");
+
+// one day of FDRA values: {col: value} or null
+async function lfDay(f, iso) {
+  const y = iso.slice(0, 4), k = f.slug + "/" + y;
+  if (!(k in LF.data)) {
+    LF.data[k] = fetch(CFG.dataUrl.replace(/meta\.json$/, `fireday/${encodeURIComponent(f.slug)}/${y}.json`), {cache: "no-cache"})
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+  }
+  const j = await LF.data[k];
+  const row = j && j.d && j.d[iso];
+  if (!row) return null;
+  const o = {}; j.cols.forEach((c, i) => o[c] = row[i]);
+  return o;
+}
+// the fire days saved for one FDRA (newest row per fire wins; only rows by a leader of this FDRA count)
+async function lfLoad(key) {
+  const f = FDRA[key];
+  if (!f || !lfOn()) return;
+  const V = SVC.fireDaysView;
+  try {
+    const j = await arc(V.url + "/query", {where: `FDRA_ZONE='${lfSq(key)}'`, outFields: "*", orderByFields: `${V.created} ASC`, returnGeometry: "false"}, true);
+    const by = new Map();
+    (j.features || []).forEach(ft => {
+      const a = ft.attributes, who = a[V.creator];
+      if (!coverRow(who, f)) return;
+      const id = String(att(a, "FireID") || a[V.oid]);
+      by.set(id, {id, name: att(a, "FireName") || "", date: lfIso(att(a, "FireDate")), acres: att(a, "Acres"),
+        removed: /^removed$/i.test(String(att(a, "Status") || "")), by: cleanName(att(a, "LeaderName") || who), at: a[V.created]});
+    });
+    const list = [...by.values()].filter(r => !r.removed && /^\d{4}-\d\d-\d\d$/.test(r.date)).sort((a, b) => a.date.localeCompare(b.date));
+    await Promise.all(list.map(async r => { r.v = await lfDay(f, r.date); }));
+    LF.rows[key] = list;
+  } catch (e) {
+    if (!LF.rows[key]) LF.rows[key] = [];
+    LF.err = "Large fire days could not be loaded (" + e.message + ").";
+  }
+}
+// minimum = least severe of the fire days (for moisture, RH and GSI that is the highest value); average of all
+function lfStats(list, cols) {
+  const mn = {}, av = {};
+  cols.forEach(c => {
+    const xs = list.map(r => r.v && r.v[c.k]).filter(x => x != null);
+    if (!xs.length) { mn[c.k] = av[c.k] = null; return; }
+    mn[c.k] = c.inv ? Math.max(...xs) : Math.min(...xs);
+    av[c.k] = xs.reduce((a, b) => a + b, 0) / xs.length;
+  });
+  return {mn, av};
+}
+function lfCells(cols, v, first) {
+  return cols.map(c => `<td class="${first.has(c.k) ? "gs" : ""}">${v && v[c.k] != null ? ccNum(v[c.k], c.dec) : "–"}</td>`).join("");
+}
+function lfHtml(f) {
+  if (!f || !CLIMATE) return "";
+  if (!lfOn()) {
+    return auth.user && isRoot(ME()) && !OFF.fireDaysViewItem
+      ? `<div class="lf"><div class="lf-head"><h4>Large fire days</h4></div><div class="lf-msg lf-act">Not set up yet: add the Large Fire Days table IDs to the site settings (fireDaysItem and fireDaysViewItem).</div></div>` : "";
+  }
+  const list = LF.rows[f.key], can = canLf(f), cols = CLIMATE.cols;
+  if (list === undefined) return `<div class="lf"><div class="lf-head"><h4>Large fire days</h4></div><div class="lf-msg">Loading…</div></div>`;
+  if (!list.length && !can) return "";
+  const first = new Set(); let prev = null; cols.forEach(c => { if (c.group !== prev) first.add(c.k); prev = c.group; });
+  const groups = []; cols.forEach(c => { const g = groups[groups.length - 1]; g && g.name === c.group ? g.n++ : groups.push({name: c.group, n: 1}); });
+  const Fm = LF.form && LF.form.key === f.key ? LF.form : null;
+  let h = `<div class="lf"><div class="lf-head"><div><h4>Large fire days</h4>
+      <div class="lf-sub">The day of each large fire's first big run, one day per fire. Values fill in from FEMS for that day (average of the FDRA's reporting stations).</div></div>
+      ${can && !Fm ? `<button class="btn primary lf-act" type="button" data-lf="add">${list.length ? "Add fire day" : "Add large fire days"}</button>` : ""}</div>`;
+  if (LF.err) h += `<div class="lf-msg lf-bad">${esc(LF.err)}</div>`;
+  if (Fm) {
+    const p = Fm.prev;
+    h += `<form class="lf-form lf-act" id="lfForm" novalidate>
+      <label>Fire name<input id="lfName" maxlength="80" value="${esc(Fm.name)}" placeholder="Fire name" autocomplete="off"></label>
+      <label>Date of first big run<input id="lfDate" type="date" min="${LF_START}" max="${lfMax()}" value="${esc(Fm.date)}"></label>
+      <label>Acres<input id="lfAcres" type="number" min="1" step="any" inputmode="decimal" value="${esc(Fm.acres)}" placeholder="Final size"></label>
+      <div class="lf-btns"><button class="btn primary" type="submit" ${LF.busy ? "disabled" : ""}>${LF.busy ? "Saving…" : "Save"}</button><button class="btn" type="button" data-lf="cancel">Cancel</button></div>
+      ${Fm.msg ? `<div class="lf-msg lf-bad" role="alert">${esc(Fm.msg)}</div>` : ""}
+      ${p === "loading" ? `<div class="lf-msg">Looking up ${esc(lfMdy(Fm.date))}…</div>` : p === "none" ? `<div class="lf-msg lf-bad">No FEMS data for ${esc(lfMdy(Fm.date))}. Check the date.</div>`
+        : p ? `<div class="lf-msg lf-ok">FEMS values for ${esc(lfMdy(Fm.date))}: ERC ${ccNum(p.erc, 1)} · BI ${ccNum(p.bi, 1)} · 1Hr ${ccNum(p.fm1, 1)} · Min RH ${ccNum(p.rhmin, 0)}% · Max wind ${ccNum(p.wind, 0)} mph. Save to add the full row.</div>` : ""}
+    </form>`;
+  }
+  if (!list.length) return h + `<div class="lf-msg">Add the large fires of the past 20 years. After you save the first one, the table and the large fire minimum and average show here for everyone.</div></div>`;
+  const {mn, av} = lfStats(list, cols);
+  h += `<div class="cc-wrap lf-wrap"><table class="cc lf-t"><thead><tr class="grp"><th class="corner" colspan="3">${list.length} large fire${list.length === 1 ? "" : "s"}</th>${groups.map(g => `<th colspan="${g.n}" class="gs">${esc(g.name)}</th>`).join("")}</tr>
+    <tr class="cols"><th class="l">Fire</th><th>Date</th><th>Acres</th>${cols.map(c => `<th class="${first.has(c.k) ? "gs" : ""}">${esc(c.label)}${CC_UNITS[c.k] ? `<small>${esc(CC_UNITS[c.k])}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+  list.forEach(r => {
+    const asking = LF.ask === r.id;
+    const del = !can ? "" : asking ? `<span class="lf-ask lf-act">Remove? <button type="button" data-lf="yes" data-id="${esc(r.id)}">Yes</button><button type="button" data-lf="no">No</button></span>`
+      : `<button type="button" class="lf-del lf-act" data-lf="ask" data-id="${esc(r.id)}" title="Remove ${esc(r.name)}" aria-label="Remove ${esc(r.name)}">×</button>`;
+    h += `<tr><th class="lf-nm"><span class="lf-n">${esc(r.name)}</span>${del}</th><th class="lf-dt">${esc(lfMdy(r.date))}</th><th class="lf-ac">${esc(lfAcres(r.acres))}</th>${lfCells(cols, r.v, first)}</tr>`;
+  });
+  h += `<tr class="lf-mn"><th colspan="3">Large fire minimum</th>${cols.map(c => `<td class="${first.has(c.k) ? "gs" : ""}" style="background:${CLASSES[2].color}">${ccNum(mn[c.k], c.dec)}</td>`).join("")}</tr>
+    <tr class="lf-av"><th colspan="3">Large fire average</th>${cols.map(c => `<td class="${first.has(c.k) ? "gs" : ""}" style="background:${CLASSES[4].color}">${ccNum(av[c.k], c.dec)}</td>`).join("")}</tr>
+    </tbody></table></div>
+    <div class="lf-note">Minimum is the least severe value among the fire days (for fuel moisture, relative humidity and GSI, the highest value). When today is below the minimum, conditions are below what large fires have needed here.</div></div>`;
+  return h;
+}
+function lfPaint() { const b = $("#lfBox"); if (b && ccCur) b.innerHTML = lfHtml(FDRA[ccCur]); }
+async function lfPreview() {
+  const Fm = LF.form, f = FDRA[ccCur];
+  if (!Fm || !f) return;
+  const d = Fm.date;
+  if (!/^\d{4}-\d\d-\d\d$/.test(d)) { Fm.prev = null; return lfPaint(); }
+  if (d < LF_START || d > lfMax()) { Fm.prev = null; Fm.msg = `Pick a date from ${lfMdy(LF_START)} to ${lfMdy(lfMax())}.`; return lfPaint(); }
+  Fm.prev = "loading"; lfPaint();
+  const v = await lfDay(f, d);
+  if (LF.form !== Fm || Fm.date !== d) return;
+  Fm.prev = v || "none"; lfPaint();
+}
+async function lfDateType() {
+  if (LF.dateIsDate == null) {
+    const l = await arc(SVC.fireDays.url).catch(() => null);
+    const fd = l && (l.fields || []).find(x => x.name.toLowerCase() === "firedate");
+    LF.dateIsDate = !!fd && fd.type === "esriFieldTypeDate";
+  }
+  return LF.dateIsDate;
+}
+async function lfWrite(f, r, status) {
+  const row = coverRow(auth.user, f);
+  const isDate = await lfDateType();
+  const [y, m, d] = r.date.split("-").map(Number);
+  const attrs = {GACC: OFF.gacc || "SWCC", Zone: f.zone, FDRA: f.name, FDRA_ZONE: f.key, FireID: r.id, FireName: r.name,
+    FireDate: isDate ? Date.UTC(y, m - 1, d, 12) : r.date, Acres: r.acres, Status: status,
+    LeaderRole: row ? roleLabel(row) : null, LeaderName: auth.name};
+  const j = await arc(SVC.fireDays.url + "/addFeatures", {features: JSON.stringify([{attributes: attrs}])}, true);
+  const res = (j.addResults || [])[0];
+  if (!res?.success) throw new Error(res?.error?.description || "Not saved");
+}
+async function lfSave() {
+  const Fm = LF.form, f = FDRA[ccCur];
+  if (!Fm || !f || LF.busy) return;
+  const name = Fm.name.trim().replace(/\s+/g, " "), acres = Fm.acres === "" ? NaN : Number(Fm.acres), list = LF.rows[f.key] || [];
+  const say = m => { Fm.msg = m; lfPaint(); };
+  if (!name) return say("Enter the fire name.");
+  if (!/^\d{4}-\d\d-\d\d$/.test(Fm.date)) return say("Pick the date of the first big run.");
+  if (Fm.date < LF_START || Fm.date > lfMax()) return say(`Pick a date from ${lfMdy(LF_START)} to ${lfMdy(lfMax())}.`);
+  if (!(acres > 0)) return say("Enter the fire size in acres.");
+  const sameName = list.find(r => r.name.toLowerCase() === name.toLowerCase());
+  if (sameName) return say(`${sameName.name} is already in the table (${lfMdy(sameName.date)}). Use one day per fire.`);
+  const sameDay = list.find(r => r.date === Fm.date);
+  if (sameDay) return say(`${lfMdy(Fm.date)} is already in the table (${sameDay.name}).`);
+  const v = Fm.prev && typeof Fm.prev === "object" ? Fm.prev : await lfDay(f, Fm.date);
+  if (!v) return say(`No FEMS data for ${lfMdy(Fm.date)}. Check the date.`);
+  const r = {id: lfId(), name, date: Fm.date, acres, v};
+  LF.busy = true; Fm.msg = ""; lfPaint();
+  try {
+    await lfWrite(f, r, "Added");
+    LF.rows[f.key] = [...list, r].sort((a, b) => a.date.localeCompare(b.date));
+    LF.form = null;
+    toast(`Added ${name} · ${lfMdy(r.date)}`);
+  } catch (e) { Fm.msg = e.tokenExpired ? "Your sign-in expired. Please sign in again, then save." : "Unable to save: " + e.message; }
+  finally { LF.busy = false; lfPaint(); }
+}
+async function lfRemove(id) {
+  const f = FDRA[ccCur], list = LF.rows[f.key] || [], r = list.find(x => x.id === id);
+  LF.ask = null;
+  if (!r) return lfPaint();
+  try {
+    await lfWrite(f, r, "Removed");
+    LF.rows[f.key] = list.filter(x => x.id !== id);
+    toast(`Removed ${r.name}`);
+  } catch (e) { toast(e.tokenExpired ? "Your sign-in expired. Please sign in again." : "Unable to remove: " + e.message); }
+  lfPaint();
+}
+$("#ccBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-lf]"); if (!b || !ccCur) return;
+  const a = b.dataset.lf;
+  if (a === "add") { LF.form = {key: ccCur, name: "", date: "", acres: "", prev: null, msg: ""}; LF.err = ""; lfPaint(); $("#lfName")?.focus(); }
+  else if (a === "cancel") { LF.form = null; lfPaint(); }
+  else if (a === "ask") { LF.ask = b.dataset.id; lfPaint(); }
+  else if (a === "no") { LF.ask = null; lfPaint(); }
+  else if (a === "yes") lfRemove(b.dataset.id);
+});
+$("#ccBody").addEventListener("input", e => {
+  const Fm = LF.form; if (!Fm) return;
+  if (e.target.id === "lfName") Fm.name = e.target.value;
+  if (e.target.id === "lfAcres") Fm.acres = e.target.value;
+});
+$("#ccBody").addEventListener("change", e => {
+  const Fm = LF.form; if (!Fm || e.target.id !== "lfDate") return;
+  Fm.date = e.target.value; Fm.msg = ""; lfPreview();
+});
+$("#ccBody").addEventListener("submit", e => { if (e.target.id === "lfForm") { e.preventDefault(); lfSave(); } });
+function lfCsvRows(f) {
+  const list = LF.rows[f.key];
+  if (!lfOn() || !list || !list.length) return [];
+  const cols = CLIMATE.cols, {mn, av} = lfStats(list, cols), r1 = (v, c) => v == null ? "" : Number(v).toFixed(c.dec);
+  return [[], ["Large fire days (day of the first big run; FEMS values for that day, average of the FDRA's reporting stations)"],
+    ["Fire", "Date", "Acres", ...cols.map(c => c.label + (CC_UNITS[c.k] ? ` (${CC_UNITS[c.k]})` : ""))],
+    ...list.map(r => [r.name, lfMdy(r.date), r.acres ?? "", ...cols.map(c => r1(r.v && r.v[c.k], c))]),
+    ["Large fire minimum", "", "", ...cols.map(c => r1(mn[c.k], c))],
+    ["Large fire average", "", "", ...cols.map(c => r1(av[c.k], c))]];
+}
 function renderAll() {
   renderTabs(); renderCrumbs(); renderView();
   const bar = $("#zoneTabs"), cur = bar.querySelector('.ztab[aria-selected="true"]');   // keep the selected tab visible on phones
