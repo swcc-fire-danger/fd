@@ -1,0 +1,50 @@
+name: Large Fire Days Extra Year (one time)
+
+# Run by hand only. Pulls one extra year (default 2025) of daily FEMS values for the zones or FDRAs you list,
+# so leaders there can add large fire days from that year. Percentiles and the Climate Card history stay 2005-2024.
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Year"
+        default: "2025"
+      fdras:
+        description: "Zones (e.g. WDZ) and/or FDRA names, separated by ;"
+        default: "WDZ; FDZ"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+      FEMS_USERNAME: ${{ secrets.FEMS_USERNAME }}
+      FEMS_API_KEY: ${{ secrets.FEMS_API_KEY }}
+      FIREDAY_YEAR: ${{ inputs.year }}
+      FIREDAY_FDRAS: ${{ inputs.fdras }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare (private code + Python)
+        uses: ./.github/actions/prepare
+        with:
+          code-key: ${{ secrets.CODE_DEPLOY_KEY }}
+
+      - name: Pull the extra year from FEMS
+        run: python scripts/build_fire_days_extra.py
+
+      - name: Save to the History release
+        run: gh release upload history data/fireday_extra_${FIREDAY_YEAR}.csv.gz --clobber
+
+      - name: Rebuild the website
+        run: gh workflow run website.yaml
