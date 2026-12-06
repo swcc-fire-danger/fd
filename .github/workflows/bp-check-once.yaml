@@ -1,0 +1,42 @@
+name: Breakpoint Check History (one time)
+
+# Run by hand only. Builds the daily FDRA history used by the Breakpoint Check page (Admins)
+# from the 2005-2024 file already saved in the History release. Nothing is pulled from FEMS.
+# The FDRA History 2005-2024 workflow also builds this file, so this only needs to run once.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  bpcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare (private code + Python)
+        uses: ./.github/actions/prepare
+        with:
+          code-key: ${{ secrets.CODE_DEPLOY_KEY }}
+
+      - name: Build the Breakpoint Check history
+        run: |
+          gh release download history -D data --clobber -p 'history_*_daily_nfdr_all.csv.gz' || gh release download history -D data --clobber -p 'history_*_daily_erc_bi.csv'
+          python scripts/build_bp_check.py
+
+      - name: Save to the History release
+        run: gh release upload history data/bp_check.json.gz --clobber
+
+      - name: Rebuild the website
+        run: gh workflow run website.yaml
