@@ -46,6 +46,16 @@ jobs:
           # hourly downloads per FDRA (built by the daily run); served from the website itself
           mkdir -p site/data/hourly
           gh release download $D -D site/data/hourly --clobber -p '*.zip' || echo "No hourly FDRA downloads yet (built by the next Obs Daily run)"
+          # hourly view of the FDRA page chart: the current year and the year before (older years: daily view and the ZIPs)
+          mkdir -p site/data/fdra-chart
+          Y=$(date -u +%Y)
+          for z in site/data/hourly/charts-hourly_*.zip; do
+            [ -e "$z" ] || continue
+            y=$(basename "$z" .zip); y=${y#charts-hourly_}
+            if [ "$y" -ge $((Y - 1)) ]; then unzip -q -o "$z" -d site/data/fdra-chart && echo "Hourly chart files: $y"; fi
+            rm -f "$z"
+          done
+          python -c "import json,os; d='site/data/fdra-chart'; y=sorted([x for x in os.listdir(d) if x.isdigit() and any(f.startswith('hourly_') for _,_,fs in os.walk(os.path.join(d,x)) for f in fs)], reverse=True); json.dump(y, open(os.path.join(d,'hourly_years.json'),'w')); print('Hourly chart years:', y or 'none yet')"
           # the years offered in each FDRA page's hourly download menu (from the <fdra>_<year>.zip names)
           python -c "import json,os,re; d='site/data/hourly'; y=sorted({m.group(1) for f in os.listdir(d) for m in [re.search(r'_(\d{4})\.zip$', f)] if m}, reverse=True); json.dump(y, open(os.path.join(d,'years.json'),'w')); print('Hourly download years:', y or 'none yet')"
           du -sh site/data/hourly || true
