@@ -951,6 +951,9 @@ table.lf-t th.lf-nm .lf-del,table.lf-t th.lf-nm .lf-ask{margin-left:10px;vertica
 .lf-ask button[data-lf="yes"]{border-color:#a32d2d;color:#a32d2d}
 .lf-note{font-size:12px;color:var(--ink-2);margin-top:7px}
 .print-cc .lf-act{display:none!important}
+table.lf-t tr.lf-tot th{background:var(--cc-sec);color:var(--cc-secink);border-right:2px solid var(--line-strong)}
+table.lf-t tr.lf-tot td{background:var(--surface)}
+.lf-head{align-items:center}
 /* charts page: side panel + charts */
 .fdc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
 .fdc-side{position:sticky;top:180px;max-height:calc(100vh - 200px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -3974,11 +3977,19 @@ $("#bpPrint").onclick = () => {
    Leaders (the same people who set the Official Rating) add a fire: name, date of the first big run, acres.
    Every value fills in from FEMS for that day (FDRA average of the reporting stations).
    Saved in the FDRA_Large_Fire_Days table (add only; a removal is a new "Removed" row). */
-const LF = {rows: {}, data: {}, form: null, err: "", busy: false, ask: null, dateIsDate: null};
+const LF = {rows: {}, data: {}, range: {}, form: null, err: "", busy: false, ask: null, dateIsDate: null};
 const lfOn = () => !!(OFF.fireDaysViewItem && SVC.fireDaysView);
 const canLf = f => !!(auth.user && SVC.fireDays && f && coverRow(auth.user, f));
 const LF_START = "2005-01-01";
 const lfMax = () => META.latest_obs_date || META.today;
+// the dates this FDRA has FEMS values for (from the website build; most FDRAs 2005-2024)
+const lfRng = f => LF.range[f.key] || {from: LF_START, to: lfMax()};
+async function lfRangeLoad(f) {
+  if (LF.range[f.key]) return;
+  const j = await fetch(CFG.dataUrl.replace(/meta\.json$/, `fireday/${encodeURIComponent(f.slug)}/range.json`), {cache: "no-cache"})
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  if (j && j.from && j.to) LF.range[f.key] = {from: j.from, to: j.to};
+}
 const lfMdy = iso => iso ? `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}` : "";
 const lfAcres = a => a == null || a === "" ? "–" : Number(a).toLocaleString("en-US", {maximumFractionDigits: 1});
 const lfIso = v => typeof v === "number" ? new Date(v).toISOString().slice(0, 10) : String(v || "").slice(0, 10);
@@ -4003,13 +4014,20 @@ async function lfLoad(key) {
   const f = FDRA[key];
   if (!f || !lfOn()) return;
   const V = SVC.fireDaysView;
+  await lfRangeLoad(f);
   try {
-    const j = await arc(V.url + "/query", {where: `FDRA_ZONE='${lfSq(key)}'`, outFields: "*", orderByFields: `${V.created} ASC`, returnGeometry: "false"}, true);
+    // no server sort (a table without "who created" tracking has no CreationDate field); sorted here instead
+    const q = w => arc(V.url + "/query", {where: w, outFields: "*", returnGeometry: "false"}, true);
+    let j;
+    try { j = await q(`FDRA_ZONE='${lfSq(key)}'`); } catch (e) { j = await q("1=1"); }
+    const feats = (j.features || []).map(ft => ft.attributes).filter(a => String(att(a, "FDRA_ZONE") || "").trim() === key);
+    const when = a => a[V.created] ?? att(a, "CreationDate") ?? a[V.oid] ?? att(a, "OBJECTID") ?? 0;
+    feats.sort((a, b) => when(a) - when(b));
     const by = new Map();
-    (j.features || []).forEach(ft => {
-      const a = ft.attributes, who = a[V.creator];
-      if (!coverRow(who, f)) return;
-      const id = String(att(a, "FireID") || a[V.oid]);
+    feats.forEach(a => {
+      const who = a[V.creator] ?? att(a, "Creator");
+      if (who != null && !coverRow(who, f)) return;     // only a leader of this FDRA counts
+      const id = String(att(a, "FireID") || when(a));
       by.set(id, {id, name: att(a, "FireName") || "", date: lfIso(att(a, "FireDate")), acres: att(a, "Acres"),
         removed: /^removed$/i.test(String(att(a, "Status") || "")), by: cleanName(att(a, "LeaderName") || who), at: a[V.created]});
     });
@@ -4047,15 +4065,15 @@ function lfHtml(f) {
   const first = new Set(); let prev = null; cols.forEach(c => { if (c.group !== prev) first.add(c.k); prev = c.group; });
   const groups = []; cols.forEach(c => { const g = groups[groups.length - 1]; g && g.name === c.group ? g.n++ : groups.push({name: c.group, n: 1}); });
   const Fm = LF.form && LF.form.key === f.key ? LF.form : null;
-  let h = `<div class="lf"><div class="lf-head"><div><h4>Large fire days</h4>
-      <div class="lf-sub">The day of each large fire's first big run, one day per fire. Values fill in from FEMS for that day (average of the FDRA's reporting stations).</div></div>
+  const rg = lfRng(f);
+  let h = `<div class="lf"><div class="lf-head"><div><h4>Large fire days</h4></div>
       ${can && !Fm ? `<button class="btn primary lf-act" type="button" data-lf="add">${list.length ? "Add fire day" : "Add large fire days"}</button>` : ""}</div>`;
   if (LF.err) h += `<div class="lf-msg lf-bad">${esc(LF.err)}</div>`;
   if (Fm) {
     const p = Fm.prev;
     h += `<form class="lf-form lf-act" id="lfForm" novalidate>
       <label>Fire name<input id="lfName" maxlength="80" value="${esc(Fm.name)}" placeholder="Fire name" autocomplete="off"></label>
-      <label>Date of first big run<input id="lfDate" type="date" min="${LF_START}" max="${lfMax()}" value="${esc(Fm.date)}"></label>
+      <label>Date of first big run<input id="lfDate" type="date" min="${rg.from}" max="${rg.to}" value="${esc(Fm.date)}"></label>
       <label>Acres<input id="lfAcres" type="number" min="1" step="any" inputmode="decimal" value="${esc(Fm.acres)}" placeholder="Final size"></label>
       <div class="lf-btns"><button class="btn primary" type="submit" ${LF.busy ? "disabled" : ""}>${LF.busy ? "Saving…" : "Save"}</button><button class="btn" type="button" data-lf="cancel">Cancel</button></div>
       ${Fm.msg ? `<div class="lf-msg lf-bad" role="alert">${esc(Fm.msg)}</div>` : ""}
@@ -4063,7 +4081,7 @@ function lfHtml(f) {
         : p ? `<div class="lf-msg lf-ok">FEMS values for ${esc(lfMdy(Fm.date))}: ERC ${ccNum(p.erc, 1)} · BI ${ccNum(p.bi, 1)} · 1Hr ${ccNum(p.fm1, 1)} · Min RH ${ccNum(p.rhmin, 0)}% · Max wind ${ccNum(p.wind, 0)} mph. Save to add the full row.</div>` : ""}
     </form>`;
   }
-  if (!list.length) return h + `<div class="lf-msg">Add the large fires of the past 20 years. After you save the first one, the table and the large fire minimum and average show here for everyone.</div></div>`;
+  if (!list.length) return h + (Fm ? "" : `<div class="lf-msg">Add the large fires from ${rg.from.slice(0, 4)} to ${rg.to.slice(0, 4)}.</div>`) + `</div>`;
   const {mn, av} = lfStats(list, cols);
   h += `<div class="cc-wrap lf-wrap"><table class="cc lf-t"><thead><tr class="grp"><th class="corner" colspan="3">${list.length} large fire${list.length === 1 ? "" : "s"}</th>${groups.map(g => `<th colspan="${g.n}" class="gs">${esc(g.name)}</th>`).join("")}</tr>
     <tr class="cols"><th class="l">Fire</th><th>Date</th><th>Acres</th>${cols.map(c => `<th class="${first.has(c.k) ? "gs" : ""}">${esc(c.label)}${CC_UNITS[c.k] ? `<small>${esc(CC_UNITS[c.k])}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
@@ -4075,8 +4093,9 @@ function lfHtml(f) {
   });
   h += `<tr class="lf-mn"><th colspan="3">Large fire minimum</th>${cols.map(c => `<td class="${first.has(c.k) ? "gs" : ""}" style="background:${CLASSES[2].color}">${ccNum(mn[c.k], c.dec)}</td>`).join("")}</tr>
     <tr class="lf-av"><th colspan="3">Large fire average</th>${cols.map(c => `<td class="${first.has(c.k) ? "gs" : ""}" style="background:${CLASSES[4].color}">${ccNum(av[c.k], c.dec)}</td>`).join("")}</tr>
+    <tr class="lf-tot"><th colspan="2">Total acres</th><th class="lf-ac">${esc(lfAcres(list.reduce((s, r) => s + (Number(r.acres) || 0), 0)))}</th><td colspan="${cols.length}"></td></tr>
     </tbody></table></div>
-    <div class="lf-note">Minimum is the least severe value among the fire days (for fuel moisture, relative humidity and GSI, the highest value). When today is below the minimum, conditions are below what large fires have needed here.</div></div>`;
+    <div class="lf-note">Minimum = the least severe fire day (for fuel moisture, RH and GSI, the highest value).</div></div>`;
   return h;
 }
 function lfPaint() { const b = $("#lfBox"); if (b && ccCur) b.innerHTML = lfHtml(FDRA[ccCur]); }
@@ -4085,7 +4104,8 @@ async function lfPreview() {
   if (!Fm || !f) return;
   const d = Fm.date;
   if (!/^\d{4}-\d\d-\d\d$/.test(d)) { Fm.prev = null; return lfPaint(); }
-  if (d < LF_START || d > lfMax()) { Fm.prev = null; Fm.msg = `Pick a date from ${lfMdy(LF_START)} to ${lfMdy(lfMax())}.`; return lfPaint(); }
+  const rg = lfRng(f);
+  if (d < rg.from || d > rg.to) { Fm.prev = null; Fm.msg = `Pick a date from ${lfMdy(rg.from)} to ${lfMdy(rg.to)}.`; return lfPaint(); }
   Fm.prev = "loading"; lfPaint();
   const v = await lfDay(f, d);
   if (LF.form !== Fm || Fm.date !== d) return;
@@ -4117,7 +4137,8 @@ async function lfSave() {
   const say = m => { Fm.msg = m; lfPaint(); };
   if (!name) return say("Enter the fire name.");
   if (!/^\d{4}-\d\d-\d\d$/.test(Fm.date)) return say("Pick the date of the first big run.");
-  if (Fm.date < LF_START || Fm.date > lfMax()) return say(`Pick a date from ${lfMdy(LF_START)} to ${lfMdy(lfMax())}.`);
+  const rg = lfRng(f);
+  if (Fm.date < rg.from || Fm.date > rg.to) return say(`Pick a date from ${lfMdy(rg.from)} to ${lfMdy(rg.to)}.`);
   if (!(acres > 0)) return say("Enter the fire size in acres.");
   const sameName = list.find(r => r.name.toLowerCase() === name.toLowerCase());
   if (sameName) return say(`${sameName.name} is already in the table (${lfMdy(sameName.date)}). Use one day per fire.`);
@@ -4173,7 +4194,8 @@ function lfCsvRows(f) {
     ["Fire", "Date", "Acres", ...cols.map(c => c.label + (CC_UNITS[c.k] ? ` (${CC_UNITS[c.k]})` : ""))],
     ...list.map(r => [r.name, lfMdy(r.date), r.acres ?? "", ...cols.map(c => r1(r.v && r.v[c.k], c))]),
     ["Large fire minimum", "", "", ...cols.map(c => r1(mn[c.k], c))],
-    ["Large fire average", "", "", ...cols.map(c => r1(av[c.k], c))]];
+    ["Large fire average", "", "", ...cols.map(c => r1(av[c.k], c))],
+    ["Total acres", "", list.reduce((s, r) => s + (Number(r.acres) || 0), 0)]];
 }
 function renderAll() {
   renderTabs(); renderCrumbs(); renderView();
