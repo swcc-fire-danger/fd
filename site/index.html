@@ -2174,10 +2174,17 @@ function renderView() {
       <div class="rating-box">${ratingBox(f)}</div>
       <div class="pmeta">Zone ${esc(zoneLabel(f.zone))} · Reporting stations: ${stationLinks(f.sig_raws)}</div></div>
       ${legendHtml(f)}${reportTable(f)}${dailyTable(f)}<div class="under">${breakpointTable(f)}${matrixTable(f)}${SHOW_RATING_SUMMARY ? ratingSummary(f) : ""}</div></section>
+    <section class="panel" id="chartPanel"><div class="phead"><h2>Season charts</h2>
+      <div class="rating-box seg" role="group" aria-label="Chart range">
+        <select id="chartYear" class="yr-sel${chartRange === "year" ? " on" : ""}" aria-label="Year">${chartYears().map(y => `<option${y === (chartYear ||= curYear()) ? " selected" : ""}>${y}</option>`).join("")}</select>
+        <button data-range="90" aria-pressed="${chartRange === "90"}">Last 90 days</button></div>
+</div>
+      <div class="charts" id="charts"><div class="muted">Loading charts…</div></div></section>
     <section class="panel" id="fdcPanel"><div class="phead"><h2>Weather and fire danger</h2>
       <div class="pmeta">Observed values and the forecast for this FDRA, by day or by hour. Pick a year or the last 90 days, the FDRA average or one station.</div></div>
       <div id="fdc"><div class="muted">Loading…</div></div></section>
     ${canUseData() ? climatePanel(f) : ""}`;
+  loadCharts(f);
   fdcOpen(f);
 }
 
@@ -3144,6 +3151,7 @@ async function fdcOpen(f) {
   if (!CHART_CACHE[f.slug]) {   // historical average / maximum lines and fire danger bands
     try { CHART_CACHE[f.slug] = await (await fetch(`data/fdra/${encodeURIComponent(f.slug)}.json`, {cache: "no-cache"})).json(); } catch (e) {}
   }
+  if (!CLIMATE) { try { await loadClimate(); } catch (e) {} }
   host.innerHTML = fdcControls(f) + `<div id="fdcBody"><div class="muted" style="padding:40px 0">Loading…</div></div>`;
   fdcWire(f);
   fdcPaint(f);
@@ -3208,12 +3216,10 @@ async function fdcPaint(f) {
   const perTxt = fdc.range === "year" ? fdc.year : "last 90 days";
   body.innerHTML = `${note}<div class="fdc-head"><h3>${esc(v[1])}${v[2] ? ` <small>(${esc(v[2])})</small>` : ""}</h3>
       <span class="fdc-sub">${esc(who)}${esc(fmTxt)} · ${fdc.res === "hourly" ? "hourly" : "daily"} · ${esc(perTxt)}${W ? ` · ${W}-day average line` : ""}</span></div>
-    <div class="clegend fdc-leg"><span><i class="ln obs"></i>Observed</span>${pts.some(p => p.fc) ? `<span><i class="ln fc"></i>Forecast</span>` : ""}<span class="fdc-climo"></span></div>
-    <div class="cbox fdc-box"></div>
-    <div class="fdc-tbl"></div>`;
+    <div class="clegend fdc-leg"><span><i class="ln obs"></i>${esc((fdc.range === "year" ? fdc.year + " observed" : "Observed") + (fdc.who === "avg" ? " (FDRA average)" : ""))}</span>${pts.some(p => p.fc) ? `<span><i class="ln fc"></i>Forecast</span>` : ""}<span class="fdc-climo"></span></div>
+    <div class="cbox fdc-box"></div>`;
   body.querySelector("[data-fdc90]")?.addEventListener("click", () => $("#fdc .fdc-90").click());
   fdcChart(body.querySelector(".fdc-box"), f, pts, x0, x1, k, own, W);
-  fdcTable(body.querySelector(".fdc-tbl"), f, vis, k);
 }
 
 function fdcChart(box, f, pts, x0, x1, k, own, W) {
@@ -3221,26 +3227,39 @@ function fdcChart(box, f, pts, x0, x1, k, own, W) {
   // fire danger bands and the historical lines: ERC and BI in this FDRA's own fuel model
   const fdBand = fdc.tab === "fd" && own && ["erc", "bi"].includes(k);
   const lim = fdBand && f.planner && f.planner[k], bpIdx = META.breakpoint_indices.indexOf(k);
-  const bands = !fdBand ? [] : lim ? CLASSES.map((c, i) => ({c, hi: lim[Math.min(i, lim.length - 1)], lo: i ? lim[i - 1] : 0}))
+  let bands = !fdBand ? [] : lim ? CLASSES.map((c, i) => ({c, hi: lim[Math.min(i, lim.length - 1)], lo: i ? lim[i - 1] : 0}))
     : bpIdx >= 0 && f.breakpoints ? f.breakpoints.map((b, i) => ({c: CLASSES[i], hi: b[k][1], lo: i ? f.breakpoints[i - 1][k][1] : 0})) : [];
+  if (bands.length) bands[bands.length - 1].hi = Infinity;
+  bands.forEach((b, i) => b.lab = `${b.c.name}${i < bands.length - 1 ? " ≤" + Math.round(b.hi) : " >" + Math.round(b.lo)}`);
+  // every other value (daily): the same fire danger colors, from this FDRA's 2005-2024 percentiles (the Climate Card's numbers)
+  const ck = k === "vpdmax" ? "vpd" : k, tbl = CLIMATE && CLIMATE.fdras && CLIMATE.fdras[f.key] && CLIMATE.fdras[f.key].table && CLIMATE.fdras[f.key].table[ck];
+  if (!bands.length && !hourly && tbl && (fdc.tab === "wx" || own)) {
+    const P = CLIMATE.pcts, at = p => { for (let i = 0; i < P.length - 1; i++) if (p <= P[i + 1]) { const t = (p - P[i]) / (P[i + 1] - P[i] || 1); return tbl[i] + t * (tbl[i + 1] - tbl[i]); } return tbl[tbl.length - 1]; };
+    const inv = (CLIMATE.cols.find(c => c.k === ck) || {}).inv, cuts = otherRanges(f).slice(0, -1).map(([, hi]) => at(hi)), dec = Math.abs(cuts[0]) < 10 ? 1 : 0;
+    const r = v => (+v).toFixed(dec);
+    bands = CLASSES.map((c, i) => inv
+      ? {c, hi: i ? cuts[i - 1] : Infinity, lo: i < cuts.length ? cuts[i] : -Infinity, lab: `${c.name} ${i === 0 ? "≥" + r(cuts[0]) : i === cuts.length ? "<" + r(cuts[i - 1]) : r(cuts[i]) + "–" + r(cuts[i - 1])}`}
+      : {c, lo: i ? cuts[i - 1] : -Infinity, hi: i < cuts.length ? cuts[i] : Infinity, lab: `${c.name} ${i === cuts.length ? ">" + r(cuts[i - 1]) : "≤" + r(cuts[i])}`});
+  }
   const climo = fdBand && fdc.who === "avg" && !hourly && !W && CHART_CACHE[f.slug]?.climo ? CHART_CACHE[f.slug].climo : [];
-  const m = {l: 48, r: bands.length && Wd >= 600 ? 96 : 14, t: 12, b: 30}, iw = Wd - m.l - m.r, ih = H - m.t - m.b;
+  const m = {l: 48, r: bands.length && Wd >= 600 ? 112 : 14, t: 12, b: 30}, iw = Wd - m.l - m.r, ih = H - m.t - m.b;
   const cl = [];
   if (climo.length) {
     const yrs = [...new Set([new Date(x0).getUTCFullYear(), new Date(x1).getUTCFullYear()])];
     yrs.forEach(Y => climo.forEach(c => { const t = Date.UTC(Y, 0, 1, 12) + (c.doy - 1) * 864e5; if (t >= x0 && t <= x1) cl.push({t, a: c[k + "_avg"], x: c[k + "_max"]}); }));
     cl.sort((a, b) => a.t - b.t);
   }
-  const vals = pts.map(p => p.v).concat(bands.map(b => b.hi), cl.map(c => c.x || 0));
+  const vals = pts.map(p => p.v).concat(bands.map(b => b.hi).filter(Number.isFinite), bands.map(b => b.lo).filter(Number.isFinite), cl.map(c => c.x || 0));
   let lo = Math.min(...vals, 0), hi = Math.max(...vals, 1);
   if (!FDC_SIGNED.has(k)) lo = 0;
   const span = hi - lo || 1, step0 = span / 6, mag = 10 ** Math.floor(Math.log10(step0)), step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => s >= step0);
   lo = Math.floor(lo / step) * step; hi = Math.ceil((hi + span * 0.04) / step) * step;
   const tx = t => m.l + (t - x0) / (x1 - x0) * iw, ty = v => m.t + ih - (v - lo) / (hi - lo) * ih;
   let g = "";
-  bands.forEach((b, i) => { const top = i === bands.length - 1 ? hi : Math.min(b.hi, hi); if (b.lo >= hi) return;
-    g += `<rect x="${m.l}" y="${ty(top)}" width="${iw}" height="${Math.max(0, ty(Math.max(b.lo, lo)) - ty(top))}" fill="${b.c.color}" opacity=".5"/>`;
-    if (m.r > 20) g += `<text class="bl" x="${m.l + iw + 6}" y="${(ty(top) + ty(Math.max(b.lo, lo))) / 2 + 4}">${esc(b.c.name)}${i < bands.length - 1 ? " ≤" + Math.round(b.hi) : " >" + Math.round(b.lo)}</text>`; });
+  bands.forEach((b, i) => { const top = Math.min(b.hi, hi), bot = Math.max(b.lo, lo);
+    if (bot >= hi || top <= lo) return;
+    g += `<rect x="${m.l}" y="${ty(top)}" width="${iw}" height="${Math.max(0, ty(bot) - ty(top))}" fill="${b.c.color}" opacity=".5"/>`;
+    if (m.r > 20 && ty(bot) - ty(top) > 9) g += `<text class="bl" x="${m.l + iw + 6}" y="${(ty(top) + ty(bot)) / 2 + 4}">${esc(b.lab)}</text>`; });
   for (let v = lo; v <= hi + 1e-9; v += step) g += `<line class="gl" x1="${m.l}" x2="${m.l + iw}" y1="${ty(v)}" y2="${ty(v)}"/><text class="tk" x="${m.l - 6}" y="${ty(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
   const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   if (fdc.range === "year") MON.forEach((mn, i) => { const x = tx(Date.UTC(+fdc.year, i, 1)); g += `<line class="gl v" x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ih}"/><text class="tk" x="${x + 4}" y="${H - 9}">${Wd < 600 ? mn[0] : mn}</text>`; });
