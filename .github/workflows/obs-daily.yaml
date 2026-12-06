@@ -47,15 +47,19 @@ jobs:
       - name: Save to the archive (kept forever)
         run: python scripts/archive.py put obs_daily
 
-      # Hourly downloads per FDRA (shown on each FDRA page): the last 12 months and each calendar year.
+      # Hourly downloads per FDRA (shown on each FDRA page): one file per calendar year.
       # Never stops the daily run if it fails.
       - name: Build hourly downloads per FDRA
         continue-on-error: true
         run: |
           python scripts/archive.py get obs_hourly --days 400
           python scripts/build_hourly_by_fdra.py
-          gh release view downloads-hourly-by-fdra >/dev/null 2>&1 || gh release create downloads-hourly-by-fdra --title "Downloads · Hourly by FDRA" --latest=false --notes "Hourly observations per FDRA for the download button on each FDRA page: <fdra>.zip is the last 12 months, <fdra>_<year>.zip is one calendar year; charts-hourly_<year>.zip feeds the hourly view of the FDRA page chart. Rebuilt every day."
+          gh release view downloads-hourly-by-fdra >/dev/null 2>&1 || gh release create downloads-hourly-by-fdra --title "Downloads · Hourly by FDRA" --latest=false --notes "Hourly observations per FDRA for the download button on each FDRA page: <fdra>_<year>.zip is one calendar year; charts-hourly_<year>.zip feeds the hourly view of the FDRA page chart. The current year is rebuilt every day."
           gh release upload downloads-hourly-by-fdra data/hourly_by_fdra/*.zip --clobber
+          # removes the old "last 12 months" files (<fdra>.zip); every <name>_<year>.zip is kept
+          for f in $(gh release view downloads-hourly-by-fdra --json assets -q '.assets[].name' | grep -Ev '_[0-9]{4}\.zip$'); do
+            gh release delete-asset downloads-hourly-by-fdra "$f" --yes && echo "Removed $f"
+          done
 
       - name: Refresh the website
         run: gh workflow run website.yaml
