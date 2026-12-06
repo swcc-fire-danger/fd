@@ -947,6 +947,16 @@ h3.sub.zsec::before{content:"";width:4px;height:18px;border-radius:2px;backgroun
 h3.sub.zsec small{font-size:12.5px;font-weight:500;color:var(--ink-3)}
 .legend + h3.sub.zsec{margin-top:10px}
 .fa-var .cc-seg span{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
+.fa-per{font:inherit;font-size:13.5px;font-weight:600;padding:6px 30px 6px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.fa-ny{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #0a2a55;background:var(--surface-2);font-size:13.5px;color:var(--ink-2)}
+.fa-ny b{color:var(--ink)}
+.seg select.yr-sel{font:inherit;font-size:13px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:5px 8px;border-radius:6px 0 0 6px;cursor:pointer;height:auto}
+.seg select.yr-sel.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg select.yr-sel option{background:var(--surface);color:var(--ink)}
+.ch-note{grid-column:1/-1;margin:0 0 4px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #0a2a55;background:var(--surface-2);font-size:13.5px;color:var(--ink-2)}
+.ch-note b{color:var(--ink)}.ch-note button{margin-left:8px;font:inherit;font-size:12.5px;padding:3px 10px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
+.dl-yr{display:inline-flex;align-items:center;gap:8px;margin-left:8px;font-size:13px;color:var(--ink-3)}
+.dl-yr select{font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink)}
 /* keep the page behind a Climate Card from scrolling */
 html.modal-open,html.modal-open body{overflow:hidden}
 #printArea{display:none}
@@ -2130,7 +2140,7 @@ function renderView() {
       ${legendHtml(f)}${reportTable(f)}${dailyTable(f)}<div class="under">${breakpointTable(f)}${matrixTable(f)}${SHOW_RATING_SUMMARY ? ratingSummary(f) : ""}</div></section>
     <section class="panel" id="chartPanel"><div class="phead"><h2>Season charts</h2>
       <div class="rating-box seg" role="group" aria-label="Chart range">
-        <button data-range="year" aria-pressed="${chartRange === "year"}">This year</button>
+        <select id="chartYear" class="yr-sel${chartRange === "year" ? " on" : ""}" aria-label="Year">${chartYears().map(y => `<option${y === (chartYear ||= curYear()) ? " selected" : ""}>${y}</option>`).join("")}</select>
         <button data-range="90" aria-pressed="${chartRange === "90"}">Last 90 days</button></div>
 </div>
       <div class="charts" id="charts"><div class="muted">Loading charts…</div></div></section>
@@ -2396,11 +2406,29 @@ $("#ccPdf").onclick = () => CLIMATE && ccCur && ccPrint();
 function climatePanel(f) {
   const n = f.sig_raws.length;
   return `<section class="panel ccx"><div class="phead"><h2>Climate Card and Data Downloads</h2>
-      <div class="pmeta">Historical percentiles (${ccPeriod(CLIMATE)}) with observed and forecast conditions for this FDRA, and the last 12 months of hourly station data.</div></div>
+      <div class="pmeta">Historical percentiles (${ccPeriod(CLIMATE)}) with observed and forecast conditions for this FDRA, and hourly station data for the last 12 months or any year.</div></div>
     <div class="cc-actions"><button class="btn primary" type="button" data-cc="${esc(f.key)}">Open Climate Card</button>
-      <a class="btn" href="data/hourly/${esc(f.slug)}.zip" download data-hourly="${esc(f.slug)}">${ICON_DL}Download hourly data (ZIP)</a>
-      <span class="note">Hourly weather and NFDRS observations (fuel model ${esc(f.fuel_model)}) for the last 12 months from ${n} reporting station${n === 1 ? "" : "s"}, as CSV files.</span></div></section>`;
+      <a class="btn" id="hrDl" href="${hrHref(f.slug)}" download data-hourly="${esc(f.slug + (hrPick ? "_" + hrPick : ""))}">${ICON_DL}Download hourly data (ZIP)</a>
+      <label class="dl-yr">Period <select id="hrSel" data-slug="${esc(f.slug)}" aria-label="Hourly data period">${hrOpts()}</select></label>
+      <span class="note" id="hrNote">${hrNote(f)}</span></div></section>`;
 }
+let hrPick = "", HR_YEARS = null;   // "" = last 12 months; per user, in memory only
+const hrHref = slug => `data/hourly/${encodeURIComponent(slug)}${hrPick ? "_" + hrPick : ""}.zip`;
+const hrOpts = () => [["", "Last 12 months"], ...(HR_YEARS || []).map(y => [y, y === curYear() ? `${y} so far` : y])]
+  .map(([k, l]) => `<option value="${k}"${k === hrPick ? " selected" : ""}>${esc(l)}</option>`).join("");
+const hrNote = f => { const n = f.sig_raws.length;
+  return `Hourly weather and NFDRS observations (fuel model ${esc(f.fuel_model)}) ${hrPick ? (hrPick === curYear() ? `for ${hrPick} so far` : `for ${hrPick} (January 1 to December 31)`) : "for the last 12 months"} from ${n} reporting station${n === 1 ? "" : "s"}, as CSV files.`; };
+fetch("data/hourly/years.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []).then(y => {
+  HR_YEARS = (Array.isArray(y) ? y : []).map(String).sort().reverse();
+  if (hrPick && !HR_YEARS.includes(hrPick)) hrPick = "";
+  if ($("#hrSel")) $("#hrSel").innerHTML = hrOpts();
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "hrSel") return;
+  hrPick = e.target.value; const slug = e.target.dataset.slug, a = $("#hrDl"), f = FDRA[state.fdra];
+  if (a) { a.href = hrHref(slug); a.dataset.hourly = slug + (hrPick ? "_" + hrPick : ""); }
+  if (f && $("#hrNote")) $("#hrNote").innerHTML = hrNote(f);
+});
 document.addEventListener("click", e => {          // hourly ZIP inside Experience Builder: save it from a blank tab
   const a = FRAMED && e.target.closest("a[data-hourly]"); if (!a) return;
   e.preventDefault();
@@ -2576,7 +2604,7 @@ function pctCsv(all) {
 }
 // ---- Forecast Accuracy page (opened from a zone): how close the FEMS forecasts were to what was observed ----
 let FACC = null, faccLoading = null, FAW = null;
-const faOv = {zone: "", day: 0, rows: "all", chartVar: "erc", period: "all", target: "", lines: [0, 2, 6], timeView: "chart", fm: "own", span: "12"};   // per user, in memory only
+const faOv = {zone: "", day: 0, rows: "all", chartVar: "erc", period: "", target: "", lines: [0, 2, 6], timeView: "chart", fm: "own", span: "12"};   // per user, in memory only
 const FA_LINE = ["#0a2a55", "#0072b2", "#009e73", "#e69f00", "#cc79a7", "#d55e00", "#7b3fa0"];   // Day 1 .. Day 7: well-separated colors
 // percent error classes: upper limit, color, range, word
 const FA_BINS = [[5, "#6cc17d", "0–5%", "Very close"], [10, "#bfe5c4", "5–10%", "Close"], [15, "#ffe98a", "10–15%", "Moderate"],
@@ -2590,7 +2618,9 @@ const faDayWhen = i => i === 0 ? "same-day forecast" : `forecast made ${i} day${
 const faDayShort = i => i === 0 ? "Same day" : `${i} day${i === 1 ? "" : "s"} ahead`;
 const faLong = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", {month: "long", day: "numeric"});
 // a real example from the newest compared date: "The Day 6 forecast for December 4 was made on November 29."
-const faExample = i => { const e = FACC.periods[0].end;
+const faNewest = () => FACC.periods.map(p => p.end).sort().pop();
+const faFirst = () => FACC.periods.map(p => p.start).sort()[0];
+const faExample = i => { const e = faNewest();
   return i === 0 ? `Example: the Day 1 forecast for ${faLong(e)} was made early on ${faLong(e)}, then compared with what was observed that day.`
     : `Example: the ${faDayName(i)} forecast for ${faLong(e)} was made on ${faLong(faAddDays(e, -i))}, then compared with what was observed on ${faLong(e)}.`; };
 let faPrevH = null, faTips = [];
@@ -2607,8 +2637,26 @@ function loadFacc() {
 const faFmtDate = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
 const faAddDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 const faPer = () => FACC.periods.find(p => p.k === faOv.period) || FACC.periods[0];
-const faPeriod = (p = faPer()) => `${faFmtDate(p.start)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`;
-const faPerName = (p = faPer()) => p.k === "all" ? "All saved data" : `Last ${p.days} days`;
+const faPeriod = (p = faPer()) => p.start === p.end ? `${faFmtDate(p.start)}, ${p.start.slice(0, 4)}` : p.start.slice(0, 4) === p.end.slice(0, 4) ? `${faFmtDate(p.start)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`
+  : `${faFmtDate(p.start)}, ${p.start.slice(0, 4)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`;
+const faPerName = (p = faPer()) => p.year ? p.k : p.k === "all" ? "All years" : `Last ${p.days} days`;
+const faYearPers = () => FACC.periods.filter(p => p.year);
+// opens on the current calendar year; before its first day is compared (Jan 1), on the newest year that has results
+const faDefPer = () => { const y = faYearPers(), c = curYear();
+  return (y.find(p => p.k === c) || (FACC.default_period && FACC.periods.find(p => p.k === FACC.default_period)) || y[0] || FACC.periods[0]).k; };
+// each period other than the one the page opens on is in its own file, loaded the first time it is picked
+function faLoadPer(k) {
+  if (FACC.data[k]) return Promise.resolve();
+  return fetch(CFG.dataUrl.replace(/meta\.json$/, `forecast_accuracy_${k}.json`), {cache: "no-cache"})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { FACC.data[k] = j.data; (FACC.fm_data ||= {})[k] = j.fm_data; });
+}
+const faNewYearNote = () => { const c = curYear();
+  const p = faPer();
+  if (p.year && p.k === c && p.days < 14)   // the first days of a new year: few days compared yet
+    return `<div class="fa-ny"><b>${esc(c)} so far: ${p.days} day${p.days === 1 ? "" : "s"} compared.</b> Results become steadier as more days are added. Pick ${esc(String(+c - 1))} in Period for the full year before.</div>`;
+  if (!faYearPers().length || faYearPers().some(p => p.k === c)) return "";
+  return `<div class="fa-ny"><b>${esc(c)} results start ${esc(faLong(c + "-01-02"))}.</b> A day is compared once its observed values are complete, the day after. Showing ${esc(faPerName())} until then.</div>`; };
 const faZ = () => FACC.data[faPer().k][faOv.zone];
 // fuel model: "own" = each FDRA's own (other stations Y); V, W, X, Y or Z = every station in that model (fire danger values only)
 const faFmOk = () => faOv.fm !== "own" && FACC.fm_data && FACC.fm_data[faPer().k] && FACC.fm_data[faPer().k][faOv.fm];
@@ -2792,14 +2840,14 @@ function faReadHtml() {
 function faNotes() {
   return `<div class="cc-notes"><div class="t">How it is calculated</div><ul>
     <li>Each FEMS forecast covers 7 days. <b>Day 1</b> is the forecast for the same day it was made, <b>Day 2</b> the forecast made 1 day ahead, and so on to <b>Day 7</b> (made 6 days ahead).</li>
-    <li>Only days that are already over are compared. The newest one is ${esc(faLong(FACC.periods[0].end))}; today is added tomorrow, when its observed values are complete.</li>
+    <li>Only days that are already over are compared. The newest one is ${esc(faLong(faNewest()))}; today is added tomorrow, when its observed values are complete.</li>
     <li><b>Bias</b> = average of (forecast − observed) over the period selected (${esc(faPerName())}: ${faPeriod()}). A plus sign means over forecast (the forecast was higher than observed); a minus sign means under forecast (lower than observed).</li>
     <li><b>Percent error</b> = total size of the misses ÷ total observed × 100 over the same days. Totals are used so a day with an observed value of 0 (for example, no precipitation) does not break the calculation.</li>
     <li><b>FDRA averages</b> combine all the days of the FDRA's reporting stations.</li>
     <li><b>Fuel model:</b> with "FDRA's own", ERC, BI, SC, IC and fuel moisture use each FDRA's fuel model and other stations use Y. Choosing V, W, X, Y or Z shows every station in that fuel model. Weather values are the same for every fuel model.</li>
     <li>Stations listed: each FDRA's reporting stations, then other stations located inside the zone. WDZ also lists the Arizona Strip stations that are outside every zone.</li>
-    <li><b>All saved data</b> starts when the website began saving forecasts (${faPeriod(FACC.periods[0])}). Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
-    <li>The graph over time shows percent error for each 7-day period, using all saved data. Weeks with fewer than 3 comparisons are left out.</li>
+    <li><b>Periods:</b> each calendar year (January 1 to December 31), the last 30 days, and all years together. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faLong(faFirst()))}, ${esc(faFirst().slice(0, 4))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
+    <li>The graph over time shows percent error for each 7-day period or month, for the year selected (all saved data for the last 30 days or all years). Weeks with fewer than 3 comparisons are left out.</li>
     <li>Percent error is usually high for precipitation because most days have little or none.</li>
     <li>Forecast and observed values come from the Fire Environment Mapping System (FEMS). The forecast is saved once a day, just after midnight.</li></ul></div>`;
 }
@@ -2822,10 +2870,16 @@ function faTimeHtml(Z) {
   // columns: weeks (each ends on the date shown) or calendar months
   const allCols = isM ? FAW.months.map(([a, b]) => ({lab: new Date(a + "T12:00:00").toLocaleDateString("en-US", {month: "short", year: "numeric"}), tip: `${faFmtDate(a)} – ${faFmtDate(b)}`, end: b}))
     : FAW.weeks.map(d => ({lab: faFmtDate(d), tip: `week of ${faFmtDate(faAddDays(d, -6))} – ${faFmtDate(d)}`, end: d}));
+  // a calendar year selected: only that year's weeks (by the date each week ends) or months
+  const yr = faPer().year ? faPer().k : "";
+  if (yr) allCols.forEach(c => { if (c.end.slice(0, 4) !== yr) c.out = true; });
   // start at the first week that has any value
-  let first = S0 ? Math.max(0, allCols.findIndex((_, j) => S0.some(l => l && l[j] != null))) : 0;
-  if (!isM && faOv.span === "12") first = Math.max(first, allCols.length - 12);   // the last 12 weeks
-  const weeks = allCols.slice(first), nW = weeks.length, S = S0 && S0.map(l => (l || []).slice(first));
+  const inYr = allCols.map((c, j) => c.out ? -1 : j).filter(j => j >= 0), lastIn = inYr.length ? inYr[inYr.length - 1] + 1 : 0;
+  let first = S0 ? allCols.findIndex((c, j) => !c.out && S0.some(l => l && l[j] != null)) : (inYr[0] ?? 0);
+  if (first < 0) first = inYr[0] ?? 0;
+  if (!isM && faOv.span === "12") first = Math.max(first, lastIn - 12);   // the last 12 weeks
+  const weeks = allCols.slice(first, lastIn), nW = weeks.length, S0c = nW && S0 ? S0.map(l => (l || []).slice(first, lastIn)) : null,
+    S = S0c && S0c.some(l => l.some(p => p != null)) ? S0c : null;
   const W = 1100, H = 280, L = 44, R = 70, T0 = 14, B = 34, shown = faOv.lines.slice().sort((a, b) => a - b);
   const vals = S ? shown.flatMap(i => S[i].filter(x => x != null)) : [];
   const top = Math.max(20, Math.ceil(Math.max(0, ...vals) / 10) * 10);
@@ -2861,7 +2915,7 @@ function faTimeHtml(Z) {
   const isGrid = faOv.timeView === "grid";
   const groups = [...new Set(T.filter(t => t.grp).map(t => t.grp))];
   const opt = t => `<option value="${esc(t.k)}"${t.k === faOv.target ? " selected" : ""}>${esc(t.lab)}</option>`;
-  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>${isM ? "Month by month" : "Week by week"}, all saved data${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
+  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>${isM ? "Month by month" : "Week by week"}, ${yr ? esc(yr) : "all saved data"}${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
       <div class="fa-ctl"><div class="fa-var"><span>View</span><div class="cc-seg fa-view" role="radiogroup" aria-label="View">
         <label><input type="radio" name="faView" value="chart"${isGrid ? "" : " checked"}><span>Chart</span></label>
         <label><input type="radio" name="faView" value="grid"${isGrid ? " checked" : ""}><span>Table</span></label></div></div>
@@ -2871,14 +2925,20 @@ function faTimeHtml(Z) {
       <label class="fa-var"><span>Show for</span><select id="faTarget" class="wide">${opt(T[0])}${groups.map(g => `<optgroup label="${esc(g)}">${T.filter(t => t.grp === g).map(opt).join("")}</optgroup>`).join("")}</select></label></div></div>
     ${isGrid ? "" : `<div class="fa-lines" role="group" aria-label="Forecast days shown"><span class="fa-lines-l">Days shown</span>${Array.from({length: FACC.leads}, (_, i) =>
       `<label class="${faOv.lines.includes(i) ? "on" : ""}" data-ln="${i}"><input type="checkbox" name="faLine" value="${i}"${faOv.lines.includes(i) ? " checked" : ""}><i style="background:${FA_LINE[i]}"></i>${faDayName(i)}</label>`).join("")}</div>`}
-    <div class="fa-chart">${!S ? "" : isGrid ? grid2 : ""}${S && !isGrid ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${tg.lab}`)}">${bands}${grid}${xl}${lines}${hits}</svg>` : !S ? `<div class="muted">No data for this selection.</div>` : ""}
+    <div class="fa-chart">${!S ? "" : isGrid ? grid2 : ""}${S && !isGrid ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${tg.lab}`)}">${bands}${grid}${xl}${lines}${hits}</svg>` : !S ? `<div class="muted">No ${isM ? "monthly" : "weekly"} results ${yr ? "for " + esc(yr) + " " : ""}for this selection yet.</div>` : ""}
     <div class="cap">${isM ? `${isGrid ? "Each column" : "Each point"} is one month. The newest month runs through ${esc(faLong(weeks[nW - 1].end))}`
       : `${isGrid ? "Each column" : "Each point"} is one week, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1].end))}`}, the last day with complete observed values (today is not over yet). ${isGrid ? `Each box is the percent error for one day of the forecast in one ${isM ? "month" : "week"}. Hover over a box for details.` : `Hover over the graph to see the values for that ${isM ? "month" : "week"}, or over a day button to bring its line forward.`}</div></div></div>`;
 }
 function paintAcc() {
   if (!FACC) return;
   faTips = []; faTipHide();
-  if (!FACC.periods.some(p => p.k === faOv.period)) faOv.period = FACC.periods[0].k;
+  if (!FACC.periods.some(p => p.k === faOv.period)) faOv.period = faDefPer();
+  if (!FACC.data[faOv.period]) {   // not loaded yet: load it, then paint again (on failure, go back to the period that opened)
+    $("#faBody").innerHTML = `<div class="muted" style="padding:30px 0">Loading ${esc(faPerName())}…</div>`;
+    const k = faOv.period;
+    faLoadPer(k).catch(() => { faOv.period = Object.keys(FACC.data)[0]; toast("That period could not be loaded. Please try again later."); }).then(paintAcc);
+    return;
+  }
   const D = FACC.data[faPer().k], zones = ZONES().filter(z => D[z]);
   if (!D[faOv.zone]) { faOv.zone = zones[0]; faOv.target = ""; }
   const Z = D[faOv.zone];
@@ -2892,8 +2952,9 @@ function paintAcc() {
   const secHead = t => `<div class="fa-sec"><h3>${t}</h3><span class="fa-pill">${esc(faDayName(faOv.day))}</span></div>`;
   $("#faBody").innerHTML = `
     <div class="fa-bar">
-      <div class="fa-f"><span class="hp-l">Period</span><div class="cc-seg" role="radiogroup" aria-label="Period">${FACC.periods.map(p =>
-        `<label><input type="radio" name="faPer" value="${p.k}"${faPer().k === p.k ? " checked" : ""}><span>${esc(faPerName(p))}</span></label>`).join("")}</div>
+      <div class="fa-f"><span class="hp-l">Period</span><select id="faPerSel" class="fa-per" aria-label="Period">${FACC.periods
+        .filter(p => p.k !== "all" || faYearPers().length > 1).map(p =>
+        `<option value="${p.k}"${faPer().k === p.k ? " selected" : ""}>${esc(faPerName(p))}</option>`).join("")}</select>
         <span class="fa-dt">${esc(faPeriod())}</span></div>
       ${FACC.fuel_models ? `<div class="fa-f"><span class="hp-l">Fuel model</span><div class="cc-seg" role="radiogroup" aria-label="Fuel model">${[["own", "FDRA's own"], ...FACC.fuel_models.map(m => [m, m])].map(([k, lab]) =>
         `<label title="${k === "own" ? "Each FDRA's own fuel model; other stations use Y" : "Every station in fuel model " + k}"><input type="radio" name="faFm" value="${k}"${faOv.fm === k ? " checked" : ""}><span>${esc(lab)}</span></label>`).join("")}</div></div>` : ""}
@@ -2902,7 +2963,7 @@ function paintAcc() {
         <label><input type="radio" name="faRows" value="avg"${faOv.rows === "avg" ? " checked" : ""}><span>FDRA averages only</span></label></div></div>
       <div class="fa-count"><b>${nfd}</b> FDRA${nfd === 1 ? "" : "s"}<b>${nst}</b> stations</div>
     </div>
-    ${faDays(Z)}
+    ${faNewYearNote()}${faDays(Z)}
     ${faOverview(Z)}
     ${faTimeHtml(Z)}
     ${faReadHtml()}
@@ -2918,7 +2979,7 @@ function paintAcc() {
   document.querySelectorAll("[data-faday]").forEach(g => g.onclick = () => setDay(+g.dataset.faday));
   $(".fa-dcards").onkeydown = e => { const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
     if (k) { e.preventDefault(); setDay(faOv.day + k); } else if (e.key === "Home") { e.preventDefault(); setDay(0); } else if (e.key === "End") { e.preventDefault(); setDay(FACC.leads - 1); } };
-  document.querySelectorAll('input[name="faPer"]').forEach(r => r.onchange = () => { faOv.period = r.value; paintAcc(); });
+  if ($("#faPerSel")) $("#faPerSel").onchange = e => { faOv.period = e.target.value; paintAcc(); };
   document.querySelectorAll('input[name="faLine"]').forEach(r => r.onchange = () => {
     faOv.lines = [...document.querySelectorAll('input[name="faLine"]:checked')].map(x => +x.value); paintAcc(); });
   document.querySelectorAll(".fa-lines label").forEach(l => {
@@ -3045,8 +3106,10 @@ function renderLegend() {
 }
 
 /* ---------------- season charts (ERC / BI) ---------------- */
-let chartRange = "year";
-const CHART_CACHE = {};
+let chartRange = "year", chartYear = "";   // per user, in memory only; the year menu opens on the current year
+const CHART_CACHE = {}, YEAR_CACHE = {};
+const curYear = () => String(META.today || META.latest_obs_date || new Date().getFullYear()).slice(0, 4);
+const chartYears = () => [...new Set([curYear(), ...(META.years || [])])].sort().reverse();
 const CHART_INDICES = [{key: "erc", label: "Energy Release Component (ERC)"}, {key: "bi", label: "Burning Index (BI)"}];
 async function loadCharts(f) {
   let d = CHART_CACHE[f.slug];
@@ -3059,10 +3122,24 @@ async function loadCharts(f) {
 }
 function drawCharts(f, d) {
   const host = $("#charts"); if (!host) return;
-  host.innerHTML = CHART_INDICES.map(ix => `<figure class="chart" data-ix="${ix.key}">
+  // a past year comes from its own file (data/fdra-years/<year>/); the current year and the last 90 days are in the main file
+  const y = chartRange === "year" ? (chartYear ||= curYear()) : "", past = y && y !== curYear(), ck = f.slug + "/" + y;
+  if (past && !YEAR_CACHE[ck]) {
+    host.innerHTML = `<div class="muted">Loading ${esc(y)}…</div>`;
+    fetch(`data/fdra-years/${y}/${encodeURIComponent(f.slug)}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : {season: []}).catch(() => ({season: []}))
+      .then(x => { YEAR_CACHE[ck] = x; if (state.fdra === f.key && chartRange === "year" && chartYear === y) drawCharts(f, d); });
+    return;
+  }
+  if (past) d = {...d, season: YEAR_CACHE[ck].season || []};
+  const hasObs = !y || (d.season || []).some(r => r.d.slice(0, 4) === y);
+  // never an empty chart: before the first observed day of a new year, say when it starts and show the forecast
+  const note = hasObs ? "" : past ? `<div class="ch-note"><b>No observed values were saved for this FDRA in ${esc(y)}.</b> The historical lines are shown for reference.</div>`
+    : `<div class="ch-note"><b>${esc(y)} observed values start with ${esc(faLong(y + "-01-01"))}</b>, added on ${esc(faLong(y + "-01-02"))} when the day is complete. Until then the chart shows the ${esc(y)} forecast.<button type="button" data-range="90">Show last 90 days</button></div>`;
+  const obsLab = (y ? y + " observed" : "Observed") + (f.planner && f.planner.window > 1 ? ` (${f.planner.window}-day average)` : " (FDRA average)");
+  host.innerHTML = note + CHART_INDICES.map(ix => `<figure class="chart" data-ix="${ix.key}">
       <figcaption><b>${esc(ix.label)}</b> <span class="muted">· ${esc(f.name)}</span></figcaption>
       <div class="clegend">
-        <span><i class="ln obs"></i>${f.planner && f.planner.window > 1 ? `This season (${f.planner.window}-day average)` : "This season (FDRA average)"}</span><span><i class="ln fc"></i>Forecast</span>
+        <span><i class="ln obs"></i>${esc(obsLab)}</span><span><i class="ln fc"></i>Forecast</span>
         ${d.climo ? `<span><i class="ln avg"></i>Historical average</span><span><i class="ln max"></i>Historical maximum</span>` : ""}
       </div>
       <div class="cbox"></div></figure>`).join("");
@@ -3085,7 +3162,7 @@ function svgChart(box, f, d, k) {
   if (!obs.length && !fc.length) { box.innerHTML = `<div class="muted">No data yet.</div>`; return; }
   // x range
   const last = (fc.length ? fc : obs)[(fc.length ? fc : obs).length - 1].d;
-  const yr = (obs[0] || fc[0]).d.slice(0, 4);
+  const yr = chartRange === "year" ? (chartYear ||= curYear()) : last.slice(0, 4);
   const x0 = chartRange === "year" ? new Date(yr + "-01-01T00:00:00") : new Date(new Date(last + "T00:00:00").getTime() - 96 * 864e5);
   const x1 = chartRange === "year" ? new Date(yr + "-12-31T00:00:00") : new Date(last + "T00:00:00");
   const tx = iso => m.l + (new Date(iso + "T00:00:00") - x0) / (x1 - x0) * iw;
@@ -3116,14 +3193,16 @@ function svgChart(box, f, d, k) {
   const path = pts => pts.map((p, i) => `${i ? "L" : "M"}${tx(p.d).toFixed(1)},${ty(p.v).toFixed(1)}`).join("");
   // climatology lines (when the history file exists)
   if (climo.length) {
-    const doyIso = doy => new Date(new Date(yr + "-01-01T00:00:00").getTime() + (doy - 1) * 864e5).toISOString().slice(0, 10);
-    const cl = key => path(climo.filter(c => c[key] != null).map(c => ({d: doyIso(c.doy), v: c[key]})).filter(vis));
+    // the last 90 days can cross New Year: draw the history lines for both years, Dec 31 joining Jan 1
+    const doyIso = (Y, doy) => new Date(new Date(Y + "-01-01T00:00:00").getTime() + (doy - 1) * 864e5).toISOString().slice(0, 10);
+    const cyrs = chartRange === "year" ? [yr] : [...new Set([x0.getFullYear(), x1.getFullYear()])].map(String);
+    const cl = key => path(cyrs.flatMap(Y => climo.filter(c => c[key] != null).map(c => ({d: doyIso(Y, c.doy), v: c[key]}))).filter(vis));
     g += `<path class="l-avg" d="${cl("avg")}"/><path class="l-max" d="${cl("max")}"/>`;
   }
   const o = obs.filter(vis), f2 = fc.filter(vis);
   if (o.length) g += `<path class="l-obs" d="${path(o)}"/>`;
   if (f2.length) g += `<path class="l-fc" d="${path(o.length ? [o[o.length - 1], ...f2] : f2)}"/>` + f2.map(p => `<circle class="dot-fc" cx="${tx(p.d)}" cy="${ty(p.v)}" r="2.5"/>`).join("");
-  if (o.length) { const p = o[o.length - 1]; g += `<circle class="dot-now" cx="${tx(p.d)}" cy="${ty(p.v)}" r="4.5"/>`; }
+  if (o.length && !(chartRange === "year" && yr !== curYear())) { const p = o[o.length - 1]; g += `<circle class="dot-now" cx="${tx(p.d)}" cy="${ty(p.v)}" r="4.5"/>`; }
   g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" style="display:none"/><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(k.toUpperCase())} this season with fire danger bands">${g}</svg><div class="ctip" hidden></div>`;
   // hover tooltip
@@ -3411,9 +3490,17 @@ async function openStation(id) {
 }
 
 /* ---------------- events ---------------- */
+// season chart year menu: picking a year (or clicking the menu while "Last 90 days" is on) shows that year
+function pickChartYear(v) {
+  chartRange = "year"; chartYear = v || chartYear || curYear();
+  $("#chartYear")?.classList.add("on"); document.querySelectorAll("button[data-range]").forEach(b => b.setAttribute("aria-pressed", "false"));
+  const f = FDRA[state.fdra]; if (f && CHART_CACHE[f.slug]) drawCharts(f, CHART_CACHE[f.slug]);
+}
+document.addEventListener("change", e => { if (e.target.id === "chartYear") pickChartYear(e.target.value); });
+document.addEventListener("mousedown", e => { if (e.target.id === "chartYear" && chartRange !== "year") pickChartYear(e.target.value); });
 document.addEventListener("click", e => {
   const rb = e.target.closest("[data-range]");
-  if (rb) { chartRange = rb.dataset.range; document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", b === rb)); const f = FDRA[state.fdra]; if (f && CHART_CACHE[f.slug]) drawCharts(f, CHART_CACHE[f.slug]); return; }
+  if (rb) { chartRange = rb.dataset.range; document.querySelectorAll("button[data-range]").forEach(b => b.setAttribute("aria-pressed", b.dataset.range === chartRange)); $("#chartYear")?.classList.remove("on"); const f = FDRA[state.fdra]; if (f && CHART_CACHE[f.slug]) drawCharts(f, CHART_CACHE[f.slug]); return; }
   const ab = e.target.closest("[data-avgn]");
   if (ab) { const w = ab.dataset.avgfor; AVG[w] = {key: avgKey(w), n: +ab.dataset.avgn};
     if (w === "pop") { const dr = $("#drawer"), dy = dr.scrollTop; openPanelForState(); dr.scrollTop = dy; }   // only the pop-up changes
