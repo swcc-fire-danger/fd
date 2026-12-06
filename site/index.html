@@ -2546,28 +2546,31 @@ $("#ccPdf").onclick = () => CLIMATE && ccCur && ccPrint();
 function climatePanel(f) {
   const n = f.sig_raws.length;
   return `<section class="panel ccx"><div class="phead"><h2>Climate Card and Data Downloads</h2>
-      <div class="pmeta">Historical percentiles (${ccPeriod(CLIMATE)}) with observed and forecast conditions for this FDRA, and hourly station data for the last 12 months or any year.</div></div>
+      <div class="pmeta">Historical percentiles (${ccPeriod(CLIMATE)}) with observed and forecast conditions for this FDRA, and hourly station data by year.</div></div>
     <div class="cc-actions"><button class="btn primary" type="button" data-cc="${esc(f.key)}">Open Climate Card</button>
-      <a class="btn" id="hrDl" href="${hrHref(f.slug)}" download data-hourly="${esc(f.slug + (hrPick ? "_" + hrPick : ""))}">${ICON_DL}Download hourly data (ZIP)</a>
-      <label class="dl-yr">Period <select id="hrSel" data-slug="${esc(f.slug)}" aria-label="Hourly data period">${hrOpts()}</select></label>
+      <a class="btn" id="hrDl" href="${hrHref(f.slug)}" download data-hourly="${esc(f.slug + "_" + hrYear())}">${ICON_DL}Download hourly data (ZIP)</a>
+      <label class="dl-yr">Year <select id="hrSel" data-slug="${esc(f.slug)}" aria-label="Hourly data year">${hrOpts()}</select></label>
       <span class="note" id="hrNote">${hrNote(f)}</span></div></section>`;
 }
-let hrPick = "", HR_YEARS = null;   // "" = last 12 months; per user, in memory only
-const hrHref = slug => `data/hourly/${encodeURIComponent(slug)}${hrPick ? "_" + hrPick : ""}.zip`;
-const hrOpts = () => [["", "Last 12 months"], ...(HR_YEARS || []).map(y => [y, y === curYear() ? `${y} so far` : y])]
-  .map(([k, l]) => `<option value="${k}"${k === hrPick ? " selected" : ""}>${esc(l)}</option>`).join("");
-const hrNote = f => { const n = f.sig_raws.length;
-  return `Hourly weather and NFDRS observations (fuel model ${esc(f.fuel_model)}) ${hrPick ? (hrPick === curYear() ? `for ${hrPick} so far` : `for ${hrPick} (January 1 to December 31)`) : "for the last 12 months"} from ${n} reporting station${n === 1 ? "" : "s"}, as CSV files.`; };
+let hrPick = "", HR_YEARS = null;   // "" = the newest year; per user, in memory only
+const hrYear = () => hrPick || (HR_YEARS && HR_YEARS[0]) || curYear();
+const hrHref = slug => `data/hourly/${encodeURIComponent(slug)}_${hrYear()}.zip`;
+const hrOpts = () => { const ys = HR_YEARS && HR_YEARS.length ? HR_YEARS : [curYear()], cur = hrYear();
+  return ys.map(y => `<option value="${y}"${y === cur ? " selected" : ""}>${esc(y)}</option>`).join(""); };
+const hrNote = f => { const n = f.sig_raws.length, y = hrYear();
+  return `Hourly weather and NFDRS observations (fuel model ${esc(f.fuel_model)}) for ${y} from ${n} reporting station${n === 1 ? "" : "s"}, as CSV files.`; };
+const hrRefresh = () => { const sel = $("#hrSel"), a = $("#hrDl"), f = FDRA[state.fdra]; if (!sel) return;
+  sel.innerHTML = hrOpts(); const slug = sel.dataset.slug;
+  if (a) { a.href = hrHref(slug); a.dataset.hourly = slug + "_" + hrYear(); }
+  if (f && $("#hrNote")) $("#hrNote").innerHTML = hrNote(f); };
 fetch("data/hourly/years.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : []).catch(() => []).then(y => {
   HR_YEARS = (Array.isArray(y) ? y : []).map(String).sort().reverse();
   if (hrPick && !HR_YEARS.includes(hrPick)) hrPick = "";
-  if ($("#hrSel")) $("#hrSel").innerHTML = hrOpts();
+  hrRefresh();
 });
 document.addEventListener("change", e => {
   if (e.target.id !== "hrSel") return;
-  hrPick = e.target.value; const slug = e.target.dataset.slug, a = $("#hrDl"), f = FDRA[state.fdra];
-  if (a) { a.href = hrHref(slug); a.dataset.hourly = slug + (hrPick ? "_" + hrPick : ""); }
-  if (f && $("#hrNote")) $("#hrNote").innerHTML = hrNote(f);
+  hrPick = e.target.value; hrRefresh();
 });
 document.addEventListener("click", e => {          // hourly ZIP inside Experience Builder: save it from a blank tab
   const a = FRAMED && e.target.closest("a[data-hourly]"); if (!a) return;
