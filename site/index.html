@@ -893,6 +893,8 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .fdc-side .fdc-tog{display:flex;align-items:center;gap:10px;position:relative;cursor:pointer;font-size:13.5px;font-weight:700}.fdc-side .fdc-tog input{position:absolute;opacity:0;width:1px;height:1px}
 .fdc-top{margin:0 0 14px}
 .fdc-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fdc-dates label{font-size:11.5px;font-weight:700;color:var(--ink-3);display:grid;gap:3px}.fdc-dates input{font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0}
+.fdc-hnote{margin:4px 0 8px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);border-left:4px solid #e69f00;background:var(--surface-2);font-size:13px;line-height:1.5;color:var(--ink-2)}.fdc-hnote b{color:var(--ink)}
+.fdc-card .fc-hist .hd{grid-column:1/-1;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-bottom:2px}
 /* Forecast Accuracy page */
 .fa-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fa-open .note{font-size:12.5px;color:var(--ink-2)}
@@ -3274,7 +3276,7 @@ function fdcSide(f) {
     <div class="fdc-s">${step(3, "When?")}<select id="fdcPer">${chartYears().map(y => `<option value="${y}"${per === y ? " selected" : ""}>${y}</option>`).join("")}<option value="90"${per === "90" ? " selected" : ""}>Last 90 days</option><option value="custom"${per === "custom" ? " selected" : ""}>Pick dates…</option></select>
       ${per === "custom" ? `<div class="fdc-dates"><label>From<input type="date" id="fdcFrom" value="${fdc.from}" min="${minD}" max="${maxD}"></label><label>To<input type="date" id="fdcTo" value="${fdc.to}" min="${minD}" max="${maxD}"></label></div>` : ""}
       <div style="margin-top:8px">${radio("fdcRes", fdc.res, [["daily", "Daily"], ["hourly", "Hourly"]])}</div></div>
-    <div class="fdc-s"><label class="fdc-tog"><input type="checkbox" id="fdcHist"${fdc.hist ? " checked" : ""}><span class="sw"></span><span>History lines<small>2005–2024 max, average, min</small></span></label></div>`;
+    <div class="fdc-s"><label class="fdc-tog"><input type="checkbox" id="fdcHist"${fdc.hist ? " checked" : ""}><span class="sw"></span><span>${fdc.res === "hourly" ? "Daily history lines" : "History lines"}<small>${fdc.res === "hourly" ? "Based on 2005–2024 daily values" : "2005–2024 max, average, min"}</small></span></label></div>`;
 }
 async function fdcOpen(f) {
   const host = $("#fdc"); if (!host) return;
@@ -3373,10 +3375,12 @@ async function fdcPaint(f) {
   const and = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   const sumWho = fdc.who.map(k => k === "avg" ? `${f.name} FDRA average` : titleCase(STATIONS[k]?.name || k));
   const summary = `${and(vars.map(v => v[1]))} · ${and(sumWho)} · ${fdc.res}${fdc.tab === "fd" ? ` · fuel model ${fdcFm(f)}` : ""} · ${fdcPerTxt()}`;
-  body.innerHTML = `${note}<div class="fdc-sum">${esc(summary)}</div><div class="fdc-cap"><span>${esc(shownTxt)}. Colors and history lines from ${esc(histP)}${fdc.res === "hourly" ? " daily values" : ""}.</span></div>
+  body.innerHTML = `${note}<div class="fdc-sum">${esc(summary)}</div>${fdc.res === "hourly"
+      ? `<div class="fdc-hnote">Hourly observations. Colors and history lines are based on ${esc(histP)} <b>daily</b> values; hourly history is not available.</div>`
+      : `<div class="fdc-cap"><span>${esc(shownTxt)}. Colors and history lines from ${esc(histP)}.</span></div>`}
     <div class="fdc-leg">${fdc.who.map(k => `<span><i class="sl" style="background:${fdcColor(k)}"></i>${esc(fdcWhoName(f, k))}${W && k === "avg" && vars.some(([c]) => ["erc", "bi"].includes(c)) ? ` <em>(ERC/BI: ${W}-day average)</em>` : ""}</span>`).join("")}
       ${vis.some(r => r.fc) ? `<span><i class="sl dash"></i>Forecast</span>` : ""}
-      ${fdc.hist && climo && fdc.who.includes("avg") && climo.fdra?.[fdc.tab === "wx" ? "wx" : fdcFm(f)] ? `<span><i class="sl" style="background:#8b8b8b"></i>History average</span><span><i class="sl" style="background:#d9534f"></i>History max</span><span><i class="sl" style="background:#3c9a5f"></i>History min</span>` : ""}</div>
+      ${fdc.hist && climo && fdc.who.includes("avg") && climo.fdra?.[fdc.tab === "wx" ? "wx" : fdcFm(f)] ? `<span><i class="sl" style="background:#8b8b8b"></i>${fdc.res === "hourly" ? "Daily history average" : "History average"}</span><span><i class="sl" style="background:#d9534f"></i>${fdc.res === "hourly" ? "Daily history max" : "History max"}</span><span><i class="sl" style="background:#3c9a5f"></i>${fdc.res === "hourly" ? "Daily history min" : "History min"}</span>` : ""}</div>
     <div class="fdc-stack"></div><div class="fdc-card" hidden></div>`;
   body.querySelector("[data-fdc90]")?.addEventListener("click", () => { fdc.range = "90"; $("#fdcPer").value = "90"; fdcPaint(f); });
   fdcDraw(body, f, vars, series, climo, x0, x1, rows);
@@ -3421,7 +3425,8 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     const gap = hourly ? 1.6 * 3600e3 : 1.6 * 864e5;
     const path = arr => { let s = "", prev = null; arr.forEach(p => { s += `${prev && p.t - prev.t <= gap ? "L" : "M"}${tx(p.t).toFixed(1)},${ty(p.v).toFixed(1)}`; prev = p; }); return s; };
     if (hl.length) {
-      const hp = key => path(hl.filter(h => h[key] != null).map(h => ({t: h.t, v: h[key]})));
+      const dpath = arr => { let s2 = "", prev = null; arr.forEach(q => { s2 += `${prev && q.t - prev.t <= 1.6 * 864e5 ? "L" : "M"}${tx(q.t).toFixed(1)},${ty(q.v).toFixed(1)}`; prev = q; }); return s2; };   // daily points, also on the hourly view
+      const hp = key => dpath(hl.filter(h => h[key] != null).map(h => ({t: h.t, v: h[key]})));
       g += `<path d="${hp("x")}" fill="none" stroke="#d9534f" stroke-width="1.3" opacity=".85"/><path d="${hp("n")}" fill="none" stroke="#3c9a5f" stroke-width="1.3" opacity=".85"/><path d="${hp("a")}" fill="none" stroke="#8b8b8b" stroke-width="1.5"/>`;
     }
     const isP = k === "precip" || k === "p";
@@ -3434,7 +3439,7 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
       if (fc.length) g += `<path d="${path(obs.length ? [obs[obs.length - 1], ...fc] : fc)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="5 4"/>`;
     });
     g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#0a2a55" stroke-width="1" stroke-dasharray="3 3" style="display:none"/><g class="dots"></g>`;
-    return {k, label, unit, B, hist, ty, svg: `<div class="fdc-panel"><div class="fdc-ph"><b>${esc(label)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}${B ? `<span class="fdc-src">Colors: ${esc(B.src)}${hourly ? " (daily)" : ""}</span>` : `<span class="fdc-src">No 2005–2024 history for this selection</span>`}</div>
+    return {k, label, unit, B, hist, ty, svg: `<div class="fdc-panel"><div class="fdc-ph"><b>${esc(label)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}${B ? `<span class="fdc-src">Colors: ${esc(B.src)}${hourly ? " (daily values)" : ""}</span>` : `<span class="fdc-src">No 2005–2024 history for this selection</span>`}</div>
       <svg data-k="${k}" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(label)} chart">${g}</svg></div>`};
   });
   // combined chart (2+ values): each value as its 2005-2024 percentile, so they share one 0-100 scale and the class colors
@@ -3487,7 +3492,7 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     while (b - a > 1) { const c = (a + b) >> 1; times[c] < t ? a = c : b = c; }
     const tt = Math.abs(times[a] - t) < Math.abs(times[b] - t) ? times[a] : times[b], row = byT.get(tt), x = tx(tt);
     const di = doyIdx(tt);
-    let html = `<div class="fc-h"><div><b>${esc(fdcWeekday(row.d))}</b><span>${esc(mdy(row.d))}${row.h != null ? " · " + fdcHour(row.h) : ""}</span></div><em class="${row.fc ? "f" : "o"}">${row.fc ? "Forecast" : "Observed"}</em></div>`;
+    let html = `${hourly ? "" : ""}<div class="fc-h"><div><b>${esc(fdcWeekday(row.d))}</b><span>${esc(mdy(row.d))}${row.h != null ? " · " + fdcHour(row.h) : ""}</span></div><em class="${row.fc ? "f" : "o"}">${row.fc ? "Forecast" : "Observed"}</em></div>`;
     const hk = ev.currentTarget && ev.currentTarget.dataset ? ev.currentTarget.dataset.k : null;
     panels.forEach(p => {
       const svg = svgOf(p.k);
@@ -3502,7 +3507,9 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
         const pc = comb && v != null ? comb.pctOf(comb.pFor(p.k, w), v, FDC_INV.has(hourly ? (FDC_HIST[p.k] || p.k) : p.k)) : null;
         html += `<div class="fc-r"><i style="background:${fdcColor(w)}"></i><span class="n">${esc(w === "avg" ? "FDRA average" : titleCase(STATIONS[w]?.name || w))}</span><b>${fdcFmt(v, p.k)}${pc != null ? `<small class="pc">${Math.round(pc)}%</small>` : ""}</b>${cls ? `<span class="cl" style="background:${cls.c.color}">${esc(cls.c.name)}</span>` : `<span class="cl na"></span>`}</div>`;
       });
-      if (p.hist) html += `<div class="fc-hist"><span>History max, ${esc(fdcMD(row.d))}</span><b>${fdcFmt(p.hist.max[di], p.k)}</b><span>History average</span><b>${fdcFmt(p.hist.avg[di], p.k)}</b><span>History min</span><b>${fdcFmt(p.hist.min[di], p.k)}</b></div>`;
+      if (p.hist) html += hourly
+        ? `<div class="fc-hist"><span class="hd">Daily history for ${esc(fdcMD(row.d))}, ${esc(climo.period ? climo.period.join("–") : "2005–2024")}</span><span>Highest day</span><b>${fdcFmt(p.hist.max[di], p.k)}</b><span>Average day</span><b>${fdcFmt(p.hist.avg[di], p.k)}</b><span>Lowest day</span><b>${fdcFmt(p.hist.min[di], p.k)}</b></div>`
+        : `<div class="fc-hist"><span class="hd">History for ${esc(fdcMD(row.d))}, ${esc(climo.period ? climo.period.join("–") : "2005–2024")}</span><span>Highest</span><b>${fdcFmt(p.hist.max[di], p.k)}</b><span>Average</span><b>${fdcFmt(p.hist.avg[di], p.k)}</b><span>Lowest</span><b>${fdcFmt(p.hist.min[di], p.k)}</b></div>`;
       html += `</div>`;
       if (svg) svg.querySelector(".dots").innerHTML = dots;
     });
