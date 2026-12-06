@@ -43,6 +43,7 @@ jobs:
           # history period files: every period in the release is downloaded; the scripts use the newest (e.g. 2005-2025)
           gh release download $H -D data --clobber -p 'history_*_daily_erc_bi.csv' || echo "No daily history (7-day average percentiles left blank)"
           gh release download $H -D data --clobber -p 'history_*_daily_weather.csv' || echo "No weather history yet (run 'Weather History (one time)'); Climate Card weather percentiles left blank"
+          gh release download $H -D data --clobber -p 'chart_climo.json.gz' || echo "No chart history yet (run the history workflows); the FDRA page chart shows without history colors"
           # hourly downloads per FDRA (built by the daily run); served from the website itself
           mkdir -p site/data/hourly
           gh release download $D -D site/data/hourly --clobber -p '*.zip' || echo "No hourly FDRA downloads yet (built by the next Obs Daily run)"

@@ -24,7 +24,7 @@ concurrency:
 jobs:
   climo:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
       PYTHONUNBUFFERED: "1"     # show the script's messages in the log as they happen
@@ -44,11 +44,17 @@ jobs:
       - name: Pull history and build daily average / max
         run: python scripts/build_fdra_climo.py
 
+      # colors and history lines for the FDRA page chart, from this pull and the other history file (if saved)
+      - name: Build chart history
+        run: |
+          gh release download history -D data --clobber -p 'history_*_daily_weather.csv' || echo "The other history file is not saved yet; built from this pull only"
+          python scripts/build_chart_climo.py
+
       - name: Save to the History release
         run: |
           python scripts/archive.py organize
           gh release view history >/dev/null 2>&1 || gh release create history --latest=false --title "History ${CLIMO_START_YEAR}–${CLIMO_END_YEAR}" --notes "Daily average and max ERC/BI per FDRA for the website charts."
-          gh release upload history data/r3_fdra_daily_climo.csv data/r3_fdra_percentile_extra.csv data/history_${CLIMO_START_YEAR}_${CLIMO_END_YEAR}_daily_erc_bi.csv data/r3_fdra_percentile_historical.csv --clobber
+          gh release upload history data/r3_fdra_daily_climo.csv data/r3_fdra_percentile_extra.csv data/history_${CLIMO_START_YEAR}_${CLIMO_END_YEAR}_daily_erc_bi.csv data/r3_fdra_percentile_historical.csv data/history_${CLIMO_START_YEAR}_${CLIMO_END_YEAR}_daily_nfdr_all.csv.gz data/chart_climo.json.gz --clobber
 
       - name: Rebuild the website
         run: gh workflow run website.yaml
