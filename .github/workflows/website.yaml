@@ -46,6 +46,9 @@ jobs:
           # hourly downloads per FDRA (built by the daily run); served from the website itself
           mkdir -p site/data/hourly
           gh release download $D -D site/data/hourly --clobber -p '*.zip' || echo "No hourly FDRA downloads yet (built by the next Obs Daily run)"
+          # the years offered in each FDRA page's hourly download menu (from the <fdra>_<year>.zip names)
+          python -c "import json,os,re; d='site/data/hourly'; y=sorted({m.group(1) for f in os.listdir(d) for m in [re.search(r'_(\d{4})\.zip$', f)] if m}, reverse=True); json.dump(y, open(os.path.join(d,'years.json'),'w')); print('Hourly download years:', y or 'none yet')"
+          du -sh site/data/hourly || true
 
       - name: Build observed daily FDRA values
         continue-on-error: true
