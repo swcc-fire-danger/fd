@@ -851,6 +851,14 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .fdc-panel .gl{stroke:rgba(0,0,0,.1);stroke-width:1}.fdc-panel .gl.v{stroke:rgba(0,0,0,.06)}
 .fdc-panel .tk{font-size:11px;fill:#55524b}.fdc-panel .bl{font-size:11px;font-weight:600;fill:#3a3833}
 .fdc-card .fc-r i{border:1.5px solid rgba(255,255,255,.85)}
+.fdc-comb{border-color:#0a2a55;border-width:1.5px}
+.fdc-cleg{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 8px 4px;font-size:12.5px;color:var(--ink-2)}
+.fdc-cleg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.fdc-cleg svg{margin-right:6px;vertical-align:middle}
+.fdc-card .fc-r b .pc{font-weight:500;opacity:.75;margin-left:5px;font-size:11px}
+.fdc-view{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 10px}
+.fdc-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.fdc-tabs button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border:none;background:none;color:var(--ink-3);border-bottom:3px solid transparent;cursor:pointer}
+.fdc-tabs button[aria-selected="true"]{color:#0a2a55;border-bottom-color:#0a2a55}
 /* Forecast Accuracy page */
 .fa-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fa-open .note{font-size:12.5px;color:var(--ink-2)}
@@ -3120,9 +3128,9 @@ const FDC_TO_D = {t: "tmax", rh: "rhmin", ws: "wind", gs: "gust", p: "precip", v
 const FDC_HIST = {t: "tmax", rh: "rhmin", ws: "wind", gs: "gust", vpd: "vpdmax"};   // hourly value -> the daily history used for its colors
 const FDC_INV = new Set(["fm1", "fm10", "fm100", "fm1000", "herb", "woody", "gsi", "rhmin", "rhmax", "rh"]);   // lower = more dangerous
 const FDC_SIGNED = new Set(["tmax", "tmin", "t"]);
-const FDC_COL = ["#0a2a55", "#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9"];
-const FDC_MAXV = 4, FDC_MAXS = 6;
-const fdc = {tab: "wx", vals: {wx: ["tmax"], fd: ["erc"]}, fm: "", who: ["avg"], res: "daily", range: "year", year: "", hist: true, slug: ""};   // per user, in memory only
+const FDC_COL = ["#0a2a55", "#0072b2", "#d55e00", "#009e73", "#cc79a7", "#e69f00", "#56b4e9", "#7b3fa0", "#8c564b", "#b8860b", "#17becf", "#e7298a"];
+const FDC_MAXV = 99, FDC_MAXS = 6;   // values: no limit (every value can be picked)
+const fdc = {tab: "wx", vals: {wx: ["tmax"], fd: ["erc"]}, fm: "", who: ["avg"], res: "daily", range: "year", year: "", hist: true, slug: "", view: "all", one: ""};   // per user, in memory only
 const FDC_FILES = {};
 let FDC_HYEARS = null, fdcView = null;
 const fdcList = () => fdc.tab === "wx" ? (fdc.res === "hourly" ? FDC_WX_H : FDC_WX_D) : (fdc.res === "hourly" ? FDC_FD_H : FDC_FD_D);
@@ -3228,7 +3236,7 @@ function fdcControls(f) {
           <div class="fdc-sec">FDRA</div>${opt("avg", `${f.name} FDRA average`, `${f.sig_raws.length} station${f.sig_raws.length === 1 ? "" : "s"}`)}
           <div class="fdc-sec">FDRA RAWS</div>${f.sig_raws.map(id => opt(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}
           ${other.length ? `<div class="fdc-sec">Other stations in this FDRA</div>${other.map(id => opt(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}` : ""}
-          <div class="fdc-pnote">Up to ${FDC_MAXS} at a time.</div>
+          <div class="fdc-pnote">Show the FDRA average, or up to ${FDC_MAXS} stations to compare. Picking a station clears the FDRA average.</div>
         </div></div>
       <label class="fdc-f fdc-tog"><input type="checkbox" id="fdcHist"${fdc.hist ? " checked" : ""}><span class="sw"></span><span>History lines (2005–2024)</span></label>
     </div>`;
@@ -3266,10 +3274,12 @@ function fdcWire(f) {
   pop.onclick = e => e.stopPropagation();
   document.addEventListener("click", () => { if (pop && !pop.hidden) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
   pop.querySelectorAll("input").forEach(c => c.onchange = () => {
+    // either the FDRA average or stations, never both: picking one clears the other
     let w = fdc.who;
-    if (c.checked) { w = [...w, c.value]; if (w.length > FDC_MAXS) { w.shift(); toast(`Up to ${FDC_MAXS} at a time.`); } }
+    if (c.value === "avg") w = ["avg"];
+    else if (c.checked) { w = [...w.filter(x => x !== "avg"), c.value]; if (w.length > FDC_MAXS) { w.shift(); toast(`Up to ${FDC_MAXS} stations at a time.`); } }
     else w = w.filter(x => x !== c.value);
-    fdc.who = w.length ? w : [c.value];
+    fdc.who = w.length ? w : ["avg"];
     const keep = !pop.hidden;
     host.querySelector(".fdc-who").outerHTML;   // repaint the picker so colors follow the order picked
     fdcOpenKeepPop(f, keep);
@@ -3388,17 +3398,52 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     });
     g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#0a2a55" stroke-width="1" stroke-dasharray="3 3" style="display:none"/><g class="dots"></g>`;
     return {k, label, unit, B, hist, ty, svg: `<div class="fdc-panel"><div class="fdc-ph"><b>${esc(label)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}${B ? `<span class="fdc-src">Colors: ${esc(B.src)}${hourly ? " (daily)" : ""}</span>` : `<span class="fdc-src">No 2005–2024 history for this selection</span>`}</div>
-      <svg width="${Wd}" height="${H}" role="img" aria-label="${esc(label)} chart">${g}</svg></div>`};
+      <svg data-k="${k}" width="${Wd}" height="${H}" role="img" aria-label="${esc(label)} chart">${g}</svg></div>`};
   });
-  stack.innerHTML = panels.map(p => p.svg).join("");
+  // combined chart (2+ values): each value as its 2005-2024 percentile, so they share one 0-100 scale and the class colors
+  const DASH = ["", "6 4", "2 3", "10 4 2 4", "1 4", "8 3 2 3"];
+  const pctOf = (pa, v, inv) => { if (v == null || !pa) return null; let i = 0; while (i < 100 && pa[i + 1] <= v) i++;
+    const lo = pa[i], hi = pa[Math.min(100, i + 1)], x = i + (hi > lo ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0); return inv ? 100 - x : x; };
+  const pFor = (k, w) => { const hk = hourly ? (FDC_HIST[k] || k) : k; return w === "avg" ? climo?.fdra?.[histKey]?.[hk]?.p : climo?.st?.[w]?.[histKey]?.[hk]; };
+  let comb = null;
+  if (vars.length > 1) {
+    const ih = (Wd < 600 ? 230 : 300) - m.t - m.b, Hc = ih + m.t + m.b, ty = v => m.t + ih - v / 100 * ih;
+    let g = "", used = [], missing = [];
+    otherRanges(f).forEach(([a, b], i) => { g += `<rect x="${m.l}" y="${ty(b + (i < 4 ? 1 : 0))}" width="${iw}" height="${ty(a) - ty(b + (i < 4 ? 1 : 0))}" fill="${CLASSES[i].color}" opacity=".42"/>`;
+      if (m.r > 20) g += `<text class="bl" x="${m.l + iw + 6}" y="${(ty(a) + ty(b)) / 2 + 4}">${esc(CLASSES[i].name)}</text>`; });
+    for (let v = 0; v <= 100; v += 20) g += `<line class="gl" x1="${m.l}" x2="${m.l + iw}" y1="${ty(v)}" y2="${ty(v)}"/><text class="tk" x="${m.l - 6}" y="${ty(v) + 4}" text-anchor="end">${v}</text>`;
+    const gap = hourly ? 1.6 * 3600e3 : 1.6 * 864e5;
+    const path = arr => { let s2 = "", prev = null; arr.forEach(q => { s2 += `${prev && q.t - prev.t <= gap ? "L" : "M"}${tx(q.t).toFixed(1)},${ty(q.v).toFixed(1)}`; prev = q; }); return s2; };
+    vars.forEach(([k, label], vi) => {
+      const inv = FDC_INV.has(hourly ? (FDC_HIST[k] || k) : k);
+      let any = false;
+      fdc.who.forEach((w, wi) => { const pa = pFor(k, w); if (!pa) return; any = true;
+        const pts = series[w + "|" + k].map(q => ({t: q.t, fc: q.fc, v: pctOf(pa, q.v, inv)})).filter(q => q.v != null);
+        g += `<path d="${path(pts)}" fill="none" stroke="${FDC_COL[vi % FDC_COL.length]}" stroke-width="${hourly ? 1.2 : 2}" stroke-dasharray="${DASH[wi % DASH.length]}" stroke-linejoin="round"/>`; });
+      (any ? used : missing).push(label);
+    });
+    g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#0a2a55" stroke-width="1" stroke-dasharray="3 3" style="display:none"/><g class="dots"></g>`;
+    comb = {ty, pctOf, pFor, svg: `<div class="fdc-panel fdc-comb"><div class="fdc-ph"><b>All values together</b><small>percentile vs 2005–2024 (higher = more fire danger)</small><span class="fdc-src">${missing.length ? "Not shown (no history): " + esc(missing.join(", ")) : "Colors: the FDRA's percentile classes"}</span></div>
+      <div class="fdc-cleg">${vars.map(([k, l], vi) => `<span><i style="background:${FDC_COL[vi % FDC_COL.length]}"></i>${esc(l)}</span>`).join("")}${fdc.who.length > 1 ? fdc.who.map((w, wi) => `<span class="ds"><svg width="22" height="6"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--ink)" stroke-width="2" stroke-dasharray="${DASH[wi % DASH.length]}"/></svg>${esc(w === "avg" ? "FDRA average" : titleCase(STATIONS[w]?.name || w))}</span>`).join("") : ""}</div>
+      <svg width="${Wd}" height="${Hc}" role="img" aria-label="All values together">${g}</svg></div>`};
+  }
+  // one chart on the page: "All together" (combined) or "One by one" (tabs, one value at a time)
+  const many = vars.length > 1, showAll = many && fdc.view === "all";
+  if (!vars.some(([k]) => k === fdc.one)) fdc.one = vars[0][0];
+  const viewBar = many ? `<div class="fdc-view"><div class="cc-seg" role="radiogroup" aria-label="View">${[["all", "All together"], ["one", "One by one"]].map(([v, l]) =>
+      `<label><input type="radio" name="fdcView" value="${v}"${fdc.view === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    ${showAll ? "" : `<div class="fdc-tabs" role="tablist">${vars.map(([k, l]) => `<button type="button" role="tab" data-one="${k}" aria-selected="${k === fdc.one}">${esc(l)}</button>`).join("")}</div>`}</div>` : "";
+  stack.innerHTML = viewBar + (showAll ? comb.svg : panels.filter(p => !many || p.k === fdc.one).map(p => p.svg).join(""));
+  stack.querySelectorAll('input[name="fdcView"]').forEach(r => r.onchange = () => { fdc.view = r.value; fdcDraw(body, f, vars, series, climo, x0, x1, rows); });
+  stack.querySelectorAll("[data-one]").forEach(b2 => b2.onclick = () => { fdc.one = b2.dataset.one; fdcDraw(body, f, vars, series, climo, x0, x1, rows); });
   // one hover for every panel: a vertical line through all of them and one card with every value picked
   const times = rows.filter(r => r.t >= x0 && r.t <= x1).map(r => r.t);
   const byT = new Map(rows.map(r => [r.t, r]));
-  const svgs = [...stack.querySelectorAll("svg")];
-  const hide = () => { card.hidden = true; svgs.forEach(s => { s.querySelector(".xh").style.display = "none"; s.querySelector(".dots").innerHTML = ""; }); };
+  const allSvg = [...stack.querySelectorAll(".fdc-panel > svg")], combSvg = showAll ? allSvg[0] : null, svgOf = k => stack.querySelector(`svg[data-k="${k}"]`);
+  const hide = () => { card.hidden = true; allSvg.forEach(s => { s.querySelector(".xh").style.display = "none"; s.querySelector(".dots").innerHTML = ""; }); };
   const move = ev => {
     if (!times.length) return;
-    const r0 = svgs[0].getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r0.left;
+    const r0 = allSvg[0].getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r0.left;
     const t = x0 + (cx - m.l) / iw * (x1 - x0);
     if (cx < m.l - 4 || cx > m.l + iw + 4) return hide();
     let a = 0, b = times.length - 1;
@@ -3406,25 +3451,35 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     const tt = Math.abs(times[a] - t) < Math.abs(times[b] - t) ? times[a] : times[b], row = byT.get(tt), x = tx(tt);
     const di = doyIdx(tt);
     let html = `<div class="fc-h"><div><b>${esc(fdcWeekday(row.d))}</b><span>${esc(mdy(row.d))}${row.h != null ? " · " + fdcHour(row.h) : ""}</span></div><em class="${row.fc ? "f" : "o"}">${row.fc ? "Forecast" : "Observed"}</em></div>`;
-    panels.forEach((p, pi) => {
-      const svg = svgs[pi]; svg.querySelector(".xh").setAttribute("x1", x); svg.querySelector(".xh").setAttribute("x2", x); svg.querySelector(".xh").style.display = "";
+    panels.forEach(p => {
+      const svg = svgOf(p.k);
+      if (svg) { svg.querySelector(".xh").setAttribute("x1", x); svg.querySelector(".xh").setAttribute("x2", x); svg.querySelector(".xh").style.display = ""; }
       let dots = "";
       html += `<div class="fc-v"><div class="fc-vh">${esc(p.label)}${p.unit ? ` <small>${esc(p.unit)}</small>` : ""}</div>`;
       fdc.who.forEach(w => {
         const pt = series[w + "|" + p.k].find(q => q.t === tt), v = pt ? pt.v : null, cls = fdcClassOf(p.B, v);
         if (v != null && !(p.k === "precip" || p.k === "p")) dots += `<circle cx="${x}" cy="${p.ty(v)}" r="4" fill="${fdcColor(w)}" stroke="#fff" stroke-width="1.5"/>`;
-        html += `<div class="fc-r"><i style="background:${fdcColor(w)}"></i><span class="n">${esc(w === "avg" ? "FDRA average" : titleCase(STATIONS[w]?.name || w))}</span><b>${fdcFmt(v, p.k)}</b>${cls ? `<span class="cl" style="background:${cls.c.color}">${esc(cls.c.name)}</span>` : `<span class="cl na"></span>`}</div>`;
+        const pc = comb && v != null ? comb.pctOf(comb.pFor(p.k, w), v, FDC_INV.has(hourly ? (FDC_HIST[p.k] || p.k) : p.k)) : null;
+        html += `<div class="fc-r"><i style="background:${fdcColor(w)}"></i><span class="n">${esc(w === "avg" ? "FDRA average" : titleCase(STATIONS[w]?.name || w))}</span><b>${fdcFmt(v, p.k)}${pc != null ? `<small class="pc">${Math.round(pc)}%</small>` : ""}</b>${cls ? `<span class="cl" style="background:${cls.c.color}">${esc(cls.c.name)}</span>` : `<span class="cl na"></span>`}</div>`;
       });
       if (p.hist) html += `<div class="fc-hist"><span>History max, ${esc(fdcMD(row.d))}</span><b>${fdcFmt(p.hist.max[di], p.k)}</b><span>History average</span><b>${fdcFmt(p.hist.avg[di], p.k)}</b><span>History min</span><b>${fdcFmt(p.hist.min[di], p.k)}</b></div>`;
       html += `</div>`;
-      svg.querySelector(".dots").innerHTML = dots;
+      if (svg) svg.querySelector(".dots").innerHTML = dots;
     });
+    if (combSvg) {   // combined chart: same line, and a dot per line; the card adds each value's percentile
+      combSvg.querySelector(".xh").setAttribute("x1", x); combSvg.querySelector(".xh").setAttribute("x2", x); combSvg.querySelector(".xh").style.display = "";
+      let dots = "";
+      vars.forEach(([k], vi) => { const inv = FDC_INV.has(hourly ? (FDC_HIST[k] || k) : k);
+        fdc.who.forEach(w => { const pt = series[w + "|" + k].find(q => q.t === tt), pc = pt ? comb.pctOf(comb.pFor(k, w), pt.v, inv) : null;
+          if (pc != null) dots += `<circle cx="${x}" cy="${comb.ty(pc)}" r="4" fill="${FDC_COL[vi % FDC_COL.length]}" stroke="#fff" stroke-width="1.5"/>`; }); });
+      combSvg.querySelector(".dots").innerHTML = dots;
+    }
     card.innerHTML = html; card.hidden = false;
     const sr = stack.getBoundingClientRect(), br = body.getBoundingClientRect(), cw = card.offsetWidth;
     const left = x + 18 + cw > Wd ? x - cw - 18 : x + 18;
     card.style.left = Math.max(0, left) + "px"; card.style.top = (sr.top - br.top + 6) + "px";
   };
-  svgs.forEach(s => { s.addEventListener("mousemove", move); s.addEventListener("touchstart", move, {passive: true}); });
+  allSvg.forEach(s => { s.addEventListener("mousemove", move); s.addEventListener("touchstart", move, {passive: true}); });
   stack.addEventListener("mouseleave", hide);
 }
 function renderAll() {
