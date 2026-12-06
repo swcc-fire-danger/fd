@@ -2503,7 +2503,7 @@ function ccTableHtml(f, C, hl) {
     h += `<tr><th>${esc(ccRowName(lab))}</th>` + cols.map(c => {
       const v = F.table[c.k] ? F.table[c.k][i] : null;
       if (v == null) return `<td class="na${gs(c.k)}">–</td>`;
-      const cl = ccClass(f, c.k, v, P[i]);
+      const cl = ccCls(f, c.k, v, P[i]);
       return `<td class="${gs(c.k).trim()}${hr[c.k] === i ? " hl" : ""}" style="background:${cl ? cl.color : "transparent"}">${ccNum(v, c.dec)}</td>`;
     }).join("") + "</tr>";
   });
@@ -2513,7 +2513,7 @@ function ccTableHtml(f, C, hl) {
     h += `<tr><th>${esc(lab)}<span class="rd">${esc(when)}</span></th>` + cols.map(c => {
       const v = R && R.v[c.k];
       if (v == null) return `<td class="na${gs(c.k)}">–</td>`;
-      const cl = ccClass(f, c.k, v, R.rank[c.k]);
+      const cl = ccCls(f, c.k, v, R.rank[c.k]);
       return `<td class="${gs(c.k).trim()}" style="background:${cl ? cl.color : "transparent"}">${ccNum(v, c.dec)}</td>`;
     }).join("") + "</tr>";
   });
@@ -2522,7 +2522,7 @@ function ccTableHtml(f, C, hl) {
   h += `<tr class="rank"><th>Percentile rank<span class="rd">${esc(ccFull((C.dates || {}).today))}</span></th>` + cols.map(c => {
     const r = T && T.rank[c.k];
     if (r == null) return `<td class="na${gs(c.k)}">–</td>`;
-    const cl = ccClass(f, c.k, T.v[c.k], r);
+    const cl = ccCls(f, c.k, T.v[c.k], r);
     return `<td class="${gs(c.k).trim()}" style="background:${cl ? cl.color : "transparent"}">${ccOrd(r)}</td>`;
   }).join("") + "</tr>";
   return h + "</tbody></table></div>";
@@ -2552,12 +2552,12 @@ function ccCardHtml(f, C, hl) {
       <dt>Calculated rating</dt><dd><div class="cc-thr">${[["past" + ccN(), `Past ${ccN()} days`], ["today", "Today"], ["next" + ccN(), `Next ${ccN()} days`]].map(([k, lab]) => { const c = ccRating(f, k);
           return `<span class="nm2">${lab}</span><span class="c" style="background:${c ? c.color : "var(--surface)"}">${c ? esc(c.name) : "–"}</span>`; }).join("")}</div><div>Calculated from FEMS data${f.planner ? ` with the ${esc(ccMethodName(f))}` : ""}. This is not the Official Rating set by FDRA leaders.</div></dd></dl>
     ${ccTableHtml(f, C, hl)}
-    ${ccKeyHtml(true, f)}
+    ${ccKeyBox(f)}
     <div id="lfBox">${lfHtml(f)}</div>
     <div class="cc-notes"><div class="t">Notes</div><ul>
       <li>Each row shows the value reached on that percentage of days in ${ccPeriod(C)}; for example, the 90th row is exceeded on only 10% of days.</li>
       <li>For fuel moisture, relative humidity and GSI, lower values indicate higher fire danger. These columns are ordered by fire danger, so the 90th row shows the value that only 10% of days were at or below.</li>
-      <li>${pm ? `${esc(ixList(ratingKeys(f).map(k => ixName(f, k))))} ${ratingKeys(f).length > 1 ? "are" : "is"} colored by this FDRA's local breakpoints${pm.window > 1 ? ` (the rating uses the ${pm.window}-day average, so single-day colors are for reference)` : ""}. All other indices are colored by the general breakpoints shown in the legend.` : "All indices are colored by the general breakpoints shown in the legend."}</li>
+      <li>${lfNote(f) ? esc(lfNote(f)) : pm ? `${esc(ixList(ratingKeys(f).map(k => ixName(f, k))))} ${ratingKeys(f).length > 1 ? "are" : "is"} colored by this FDRA's local breakpoints${pm.window > 1 ? ` (the rating uses the ${pm.window}-day average, so single-day colors are for reference)` : ""}. All other indices are colored by the general breakpoints shown in the legend.` : "All indices are colored by the general breakpoints shown in the legend."}</li>
       <li>Derived indices: VPD is calculated from maximum temperature and minimum relative humidity; SFDI = ERC × BI; HDWI = VPD (hPa) × maximum wind speed (m/s).</li></ul></div>
     ${wxMissing ? `<div class="cc-pending">Weather percentiles will be added after the historical weather data is loaded.</div>` : ""}`;
 }
@@ -2574,7 +2574,7 @@ async function openClimateCard(key) {
   try { await loadClimate(); } catch (e) { $("#ccBody").innerHTML = `<div class="nodata">The climate card could not be loaded (${esc(e.message)}).</div>`; return; }
   LF.form = null; LF.ask = null; LF.err = "";
   ccPaint();
-  lfLoad(key).then(() => { if (ccCur === key) lfPaint(); });
+  lfLoad(key).then(() => { if (ccCur === key) lfRepaint(); });
 }
 // 3 / 5 / 7-day averages; 3 and 5 need the newer climate data (otherwise the choice is hidden and 7 is used)
 const ccHas35 = () => !!(CLIMATE && CLIMATE.dates && CLIMATE.dates.past3);
@@ -4173,7 +4173,7 @@ async function lfSave() {
     LF.form = null;
     toast(`Added ${name} · ${lfMdy(r.date)}`);
   } catch (e) { Fm.msg = e.tokenExpired ? "Your sign-in expired. Please sign in again, then save." : "Unable to save: " + e.message; }
-  finally { LF.busy = false; lfPaint(); }
+  finally { LF.busy = false; LF.form ? lfPaint() : lfRepaint(); }
 }
 async function lfRemove(id) {
   const f = FDRA[ccCur], list = LF.rows[f.key] || [], r = list.find(x => x.id === id);
@@ -4184,7 +4184,7 @@ async function lfRemove(id) {
     LF.rows[f.key] = list.filter(x => x.id !== id);
     toast(`Removed ${r.name}`);
   } catch (e) { toast(e.tokenExpired ? "Your sign-in expired. Please sign in again." : "Unable to remove: " + e.message); }
-  lfPaint();
+  lfRepaint();
 }
 $("#ccBody").addEventListener("click", e => {
   const b = e.target.closest("[data-lf]"); if (!b || !ccCur) return;
@@ -4216,6 +4216,40 @@ function lfCsvRows(f) {
     ["Large fire average", "", "", ...cols.map(c => r1(av[c.k], c))],
     ["Total acres", "", list.reduce((s, r) => s + (Number(r.acres) || 0), 0)]];
 }
+
+/* Drew's coloring: once an FDRA has large fire days, the Climate Card colors every column by them.
+   Green = below the large fire minimum (no large fire in those conditions), yellow = from the minimum to
+   the average, red = at or beyond the average. Moisture, RH and GSI run the other way (lower = worse). */
+function lfThr(f) {
+  const list = f && lfOn() && LF.rows[f.key];
+  if (!list || !list.length || !CLIMATE) return null;
+  const s = lfStats(list, CLIMATE.cols), inv = {};
+  CLIMATE.cols.forEach(c => inv[c.k] = c.inv);
+  return {mn: s.mn, av: s.av, inv, n: list.length};
+}
+const LF_BANDS = () => [{name: "Below large fire minimum", color: CLASSES[0].color}, {name: "Large fire minimum to average", color: CLASSES[2].color},
+  {name: "At or above large fire average", color: CLASSES[4].color}];
+function ccCls(f, k, v, pct) {
+  const T = lfThr(f);
+  if (!T) return ccClass(f, k, v, pct);
+  const mn = T.mn[k], av = T.av[k];
+  if (v == null || mn == null || av == null) return null;
+  const B = LF_BANDS();
+  if (T.inv[k]) return v > mn ? B[0] : v > av ? B[1] : B[2];
+  return v < mn ? B[0] : v < av ? B[1] : B[2];
+}
+function ccKeyBox(f) {
+  const T = lfThr(f);
+  if (!T) return ccKeyHtml(true, f);
+  return `<div class="cc-key"><div class="t">Legend: large fire days · ${esc(f.name)} (${T.n} fire${T.n === 1 ? "" : "s"})</div><div class="bar">${LF_BANDS().map((b, i) =>
+    `<span style="background:${b.color}"><b>${esc(b.name)}</b>${["No large fire in these conditions", "Large fires have happened here", "Typical large fire conditions"][i]}</span>`).join("")}</div>
+    <div class="cc-ol"><i></i>Outlined cell: the percentile band reached by the period selected under “Highlight percentile band”.</div></div>`;
+}
+function lfNote(f) {
+  return lfThr(f) ? "Colors follow this FDRA's large fire days: each column turns yellow at the large fire minimum and red at the large fire average (for fuel moisture, RH and GSI, lower values). The calculated rating is not changed." : null;
+}
+// repaint the whole card (colors depend on the fire days), keeping the scroll position
+function lfRepaint() { const b = $("#ccBody"), y = b ? b.scrollTop : 0; ccPaint(); if (b) b.scrollTop = y; }
 function renderAll() {
   renderTabs(); renderCrumbs(); renderView();
   const bar = $("#zoneTabs"), cur = bar.querySelector('.ztab[aria-selected="true"]');   // keep the selected tab visible on phones
