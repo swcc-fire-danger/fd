@@ -859,6 +859,10 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .fdc-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
 .fdc-tabs button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border:none;background:none;color:var(--ink-3);border-bottom:3px solid transparent;cursor:pointer}
 .fdc-tabs button[aria-selected="true"]{color:#0a2a55;border-bottom-color:#0a2a55}
+#chPage #fdc{margin-top:6px}
+.fdc-print .fdc-panel{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
+.fdc-print svg{width:100%;height:auto}
+.fdc-print .xh,.fdc-print .dots{display:none}
 /* Forecast Accuracy page */
 .fa-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fa-open .note{font-size:12.5px;color:var(--ink-2)}
@@ -1220,6 +1224,11 @@ footer.site-foot{margin-top:40px;background:var(--hdr-bg);border-top:4px solid #
   <div class="acc-head"><div><h2 id="hpTitle">Historical Percentiles</h2><p id="hpSub"></p></div><div class="btns" id="hpBtns"></div></div>
   <div class="acc-tabs" role="tablist" id="hpRegion"></div>
   <div id="hpBody"><div class="muted">Loading historical percentiles…</div></div>
+</section>
+<section class="wrap acc hp fa ccx" id="chPage" hidden aria-labelledby="chTitle">
+  <button class="acc-back" id="chBack" type="button">← Back to the FDRA</button>
+  <div class="acc-head"><div><h2 id="chTitle">Weather and Fire Danger Charts</h2><p id="chSub"></p></div><div class="btns" id="chBtns"></div></div>
+  <div id="fdc"></div>
 </section>
 <section class="wrap acc hp fa ccx" id="faPage" hidden aria-labelledby="faTitle">
   <button class="acc-back" id="faBack" type="button">← Back to fire danger</button>
@@ -2239,12 +2248,12 @@ function renderView() {
         <button data-range="90" aria-pressed="${chartRange === "90"}">Last 90 days</button></div>
 </div>
       <div class="charts" id="charts"><div class="muted">Loading charts…</div></div></section>
-    <section class="panel" id="fdcPanel"><div class="phead"><h2>Weather and fire danger</h2>
-      <div class="pmeta">Observed values and the forecast for this FDRA, by day or by hour. Pick a year or the last 90 days, the FDRA average or one station.</div></div>
-      <div id="fdc"><div class="muted">Loading…</div></div></section>
+    ${canUseData() ? `<section class="panel ccx"><div class="phead"><h2>Weather and Fire Danger Charts</h2>
+      <div class="pmeta">Every weather and fire danger value for this FDRA and its stations, by day or by hour, with fire danger colors and the 2005–2024 history lines.</div></div>
+      <div class="cc-actions"><button class="btn primary" type="button" id="chOpen">Open charts</button></div></section>` : ""}
     ${canUseData() ? climatePanel(f) : ""}`;
   loadCharts(f);
-  fdcOpen(f);
+  if ($("#chOpen")) $("#chOpen").onclick = () => openCharts(f.key);
 }
 
 /* ---------------- FDRA Climate Card, hourly downloads, all-FDRA historical percentiles ---------------- */
@@ -2551,7 +2560,7 @@ function paintDataAccess() {
   const ok = canUseData();
   if (!ok) {
     if ($("#climDlg").open) $("#climDlg").close();
-    closeHist(); closeAcc();
+    closeHist(); closeAcc(); closeCharts();
   }
   if (ok !== dataAccessShown) { dataAccessShown = ok; if (META) renderView(); }
   if (ok && location.hash === "#percentiles" && $("#histPage").hidden) openHist();
@@ -2559,7 +2568,7 @@ function paintDataAccess() {
 }
 async function openHist() {
   if (!canUseData()) return;
-  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#faPage").hidden = true; $("#histPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; $("#histPage").hidden = false; $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#percentiles"); } catch (e) {}
   window.scrollTo(0, 0);
   try { await loadClimate(); } catch (e) { $("#hpBody").innerHTML = `<div class="nodata">Historical percentiles could not be loaded (${esc(e.message)}).</div>`; return; }
@@ -2776,7 +2785,7 @@ function faSyncNav() { state.zone = faOv.zone; state.fdra = null; renderTabs(); 
 async function openAcc(zone) {
   if (!canUseData()) return;
   faOv.zone = zone || faOv.zone || state.zone || ZONES()[0];
-  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#histPage").hidden = true; $("#faPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#histPage").hidden = true; $("#faPage").hidden = false; $("#drawer").classList.remove("show");
   if (BY_ZONE[faOv.zone]) faSyncNav();
   try { history.replaceState(null, "", "#accuracy/" + encodeURIComponent(faOv.zone)); } catch (e) {}
   window.scrollTo(0, 0);
@@ -3238,7 +3247,6 @@ function fdcControls(f) {
           ${other.length ? `<div class="fdc-sec">Other stations in this FDRA</div>${other.map(id => opt(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}` : ""}
           <div class="fdc-pnote">Show the FDRA average, or up to ${FDC_MAXS} stations to compare. Picking a station clears the FDRA average.</div>
         </div></div>
-      <label class="fdc-f fdc-tog"><input type="checkbox" id="fdcHist"${fdc.hist ? " checked" : ""}><span class="sw"></span><span>History lines (2005–2024)</span></label>
     </div>`;
 }
 
@@ -3284,7 +3292,6 @@ function fdcWire(f) {
     host.querySelector(".fdc-who").outerHTML;   // repaint the picker so colors follow the order picked
     fdcOpenKeepPop(f, keep);
   });
-  $("#fdcHist").onchange = e => { fdc.hist = e.target.checked; fdcPaint(f); };
   const ys = $("#fdcYear");
   ys.onchange = () => { fdc.range = "year"; fdc.year = ys.value; ys.classList.add("on"); host.querySelector(".fdc-90").setAttribute("aria-pressed", "false"); fdcPaint(f); };
   ys.onmousedown = () => { if (fdc.range !== "year") ys.onchange(); };
@@ -3398,7 +3405,7 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     });
     g += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#0a2a55" stroke-width="1" stroke-dasharray="3 3" style="display:none"/><g class="dots"></g>`;
     return {k, label, unit, B, hist, ty, svg: `<div class="fdc-panel"><div class="fdc-ph"><b>${esc(label)}</b>${unit ? `<small>${esc(unit)}</small>` : ""}${B ? `<span class="fdc-src">Colors: ${esc(B.src)}${hourly ? " (daily)" : ""}</span>` : `<span class="fdc-src">No 2005–2024 history for this selection</span>`}</div>
-      <svg data-k="${k}" width="${Wd}" height="${H}" role="img" aria-label="${esc(label)} chart">${g}</svg></div>`};
+      <svg data-k="${k}" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(label)} chart">${g}</svg></div>`};
   });
   // combined chart (2+ values): each value as its 2005-2024 percentile, so they share one 0-100 scale and the class colors
   const DASH = ["", "6 4", "2 3", "10 4 2 4", "1 4", "8 3 2 3"];
@@ -3406,7 +3413,7 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     const lo = pa[i], hi = pa[Math.min(100, i + 1)], x = i + (hi > lo ? Math.min(1, Math.max(0, (v - lo) / (hi - lo))) : 0); return inv ? 100 - x : x; };
   const pFor = (k, w) => { const hk = hourly ? (FDC_HIST[k] || k) : k; return w === "avg" ? climo?.fdra?.[histKey]?.[hk]?.p : climo?.st?.[w]?.[histKey]?.[hk]; };
   let comb = null;
-  if (vars.length > 1) {
+  if (false) {
     const ih = (Wd < 600 ? 230 : 300) - m.t - m.b, Hc = ih + m.t + m.b, ty = v => m.t + ih - v / 100 * ih;
     let g = "", used = [], missing = [];
     otherRanges(f).forEach(([a, b], i) => { g += `<rect x="${m.l}" y="${ty(b + (i < 4 ? 1 : 0))}" width="${iw}" height="${ty(a) - ty(b + (i < 4 ? 1 : 0))}" fill="${CLASSES[i].color}" opacity=".42"/>`;
@@ -3428,12 +3435,12 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
       <svg width="${Wd}" height="${Hc}" role="img" aria-label="All values together">${g}</svg></div>`};
   }
   // one chart on the page: "All together" (combined) or "One by one" (tabs, one value at a time)
-  const many = vars.length > 1, showAll = many && fdc.view === "all";
+  const many = false, showAll = false;
   if (!vars.some(([k]) => k === fdc.one)) fdc.one = vars[0][0];
   const viewBar = many ? `<div class="fdc-view"><div class="cc-seg" role="radiogroup" aria-label="View">${[["all", "All together"], ["one", "One by one"]].map(([v, l]) =>
       `<label><input type="radio" name="fdcView" value="${v}"${fdc.view === v ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
     ${showAll ? "" : `<div class="fdc-tabs" role="tablist">${vars.map(([k, l]) => `<button type="button" role="tab" data-one="${k}" aria-selected="${k === fdc.one}">${esc(l)}</button>`).join("")}</div>`}</div>` : "";
-  stack.innerHTML = viewBar + (showAll ? comb.svg : panels.filter(p => !many || p.k === fdc.one).map(p => p.svg).join(""));
+  stack.innerHTML = panels.map(p => p.svg).join("");
   stack.querySelectorAll('input[name="fdcView"]').forEach(r => r.onchange = () => { fdc.view = r.value; fdcDraw(body, f, vars, series, climo, x0, x1, rows); });
   stack.querySelectorAll("[data-one]").forEach(b2 => b2.onclick = () => { fdc.one = b2.dataset.one; fdcDraw(body, f, vars, series, climo, x0, x1, rows); });
   // one hover for every panel: a vertical line through all of them and one card with every value picked
@@ -3451,8 +3458,11 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     const tt = Math.abs(times[a] - t) < Math.abs(times[b] - t) ? times[a] : times[b], row = byT.get(tt), x = tx(tt);
     const di = doyIdx(tt);
     let html = `<div class="fc-h"><div><b>${esc(fdcWeekday(row.d))}</b><span>${esc(mdy(row.d))}${row.h != null ? " · " + fdcHour(row.h) : ""}</span></div><em class="${row.fc ? "f" : "o"}">${row.fc ? "Forecast" : "Observed"}</em></div>`;
+    const hk = ev.currentTarget && ev.currentTarget.dataset ? ev.currentTarget.dataset.k : null;
     panels.forEach(p => {
       const svg = svgOf(p.k);
+      if (svg && p.k !== hk) { svg.querySelector(".xh").style.display = "none"; svg.querySelector(".dots").innerHTML = ""; }
+      if (p.k !== hk) return;
       if (svg) { svg.querySelector(".xh").setAttribute("x1", x); svg.querySelector(".xh").setAttribute("x2", x); svg.querySelector(".xh").style.display = ""; }
       let dots = "";
       html += `<div class="fc-v"><div class="fc-vh">${esc(p.label)}${p.unit ? ` <small>${esc(p.unit)}</small>` : ""}</div>`;
@@ -3475,13 +3485,43 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
       combSvg.querySelector(".dots").innerHTML = dots;
     }
     card.innerHTML = html; card.hidden = false;
-    const sr = stack.getBoundingClientRect(), br = body.getBoundingClientRect(), cw = card.offsetWidth;
+    const sr = (svgOf(hk) || stack).getBoundingClientRect(), br = body.getBoundingClientRect(), cw = card.offsetWidth;
     const left = x + 18 + cw > Wd ? x - cw - 18 : x + 18;
     card.style.left = Math.max(0, left) + "px"; card.style.top = (sr.top - br.top + 6) + "px";
   };
   allSvg.forEach(s => { s.addEventListener("mousemove", move); s.addEventListener("touchstart", move, {passive: true}); });
-  stack.addEventListener("mouseleave", hide);
+  allSvg.forEach(s => s.addEventListener("mouseleave", hide));
 }
+
+// ---- full page (signed-in Users and above), opened from the FDRA page ----
+let fdcF = null;
+function openCharts(key) {
+  if (!canUseData() || !FDRA[key]) return;
+  const f = fdcF = FDRA[key];
+  ["main.wrap", "#accessPage", "#histPage", "#faPage"].forEach(q => { const e = $(q); if (e) e.hidden = true; });
+  $("#chPage").hidden = false; $("#drawer").classList.remove("show");
+  $("#chTitle").innerHTML = `Weather and Fire Danger Charts<span class="fa-zb">${esc(f.name)} FDRA</span>`;
+  $("#chSub").textContent = `${zoneLabel(f.zone)} · observed values and the forecast, with fire danger colors and the 2005–2024 history lines.`;
+  $("#chBtns").innerHTML = `<button class="btn primary" type="button" id="chPdf">${ICON_PR}Print / Save as PDF</button>`;
+  $("#chPdf").onclick = () => chPrint(f);
+  window.scrollTo(0, 0);
+  fdcOpen(f);
+}
+function closeCharts() {
+  if (!$("#chPage") || $("#chPage").hidden) return;
+  $("#chPage").hidden = true; $("main.wrap").hidden = false; fdcF = null;
+  mapApi?.refresh();
+}
+function chPrint(f) {
+  const stack = $("#fdcBody .fdc-stack"); if (!stack) return;
+  const vars = fdcVars(), who = fdc.who.map(k => fdcWhoName(f, k)).join(", ");
+  const per = fdc.range === "year" ? fdc.year : "Last 90 days";
+  const leg = $("#fdcBody .fdc-leg")?.outerHTML || "";
+  printHtml(`Weather and Fire Danger Charts: ${f.name} FDRA`,
+    `${esc(zoneLabel(f.zone))} · ${esc(fdc.tab === "wx" ? "Weather" : "Fire danger, fuel model " + fdcFm(f))} · ${esc(fdc.res === "hourly" ? "Hourly" : "Daily")} · ${esc(per)}<br>${esc(who)} · colors and history lines from 2005–2024. Data current as of ${esc(ccProcessed())}.`,
+    `<div class="fdc-print">${leg}${stack.innerHTML}</div>`);
+}
+$("#chBack").onclick = () => { const k = fdcF && fdcF.key; closeCharts(); if (k) go(FDRA[k].zone, k); };
 function renderAll() {
   renderTabs(); renderCrumbs(); renderView();
   const bar = $("#zoneTabs"), cur = bar.querySelector('.ztab[aria-selected="true"]');   // keep the selected tab visible on phones
@@ -3494,7 +3534,7 @@ function setHash() {
   try { history.replaceState(null, "", h ? "#" + encodeURIComponent(h).replace("%2F", "/") : location.pathname + location.search); } catch (e) {}
 }
 function go(zone, fdra, {zoom = true} = {}) {
-  closeAccess(); closeHist(); closeAcc();
+  closeAccess(); closeHist(); closeAcc(); closeCharts();
   closeZoneMenu();
   state.zone = zone || null; state.fdra = fdra || null;
   renderAll(); setHash();
@@ -4253,7 +4293,7 @@ function accPaintPending() {
 }
 async function openAccess() {
   if (!canManageAnyone()) return;
-  $("main.wrap").hidden = true; $("#histPage").hidden = true; $("#faPage").hidden = true; $("#accessPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#histPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; $("#accessPage").hidden = false; $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#access"); } catch (e) {}
   window.scrollTo(0, 0);
   const ro = !canGroupAdmin();
