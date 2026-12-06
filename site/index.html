@@ -892,6 +892,7 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .fdc-sum{font-size:17px;font-weight:700;color:var(--ink);margin:2px 0 2px}
 .fdc-side .fdc-tog{display:flex;align-items:center;gap:10px;position:relative;cursor:pointer;font-size:13.5px;font-weight:700}.fdc-side .fdc-tog input{position:absolute;opacity:0;width:1px;height:1px}
 .fdc-top{margin:0 0 14px}
+.fdc-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.fdc-dates label{font-size:11.5px;font-weight:700;color:var(--ink-3);display:grid;gap:3px}.fdc-dates input{font:inherit;font-size:13px;padding:5px 6px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0}
 /* Forecast Accuracy page */
 .fa-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fa-open .note{font-size:12.5px;color:var(--ink-2)}
@@ -3184,6 +3185,8 @@ const fdcFm = f => fdc.fm || fdcOwnFm(f);
 const fdcWhoName = (f, k) => k === "avg" ? `${f.name} FDRA average` : fdcStName(k);
 const fdcColor = k => FDC_COL[Math.max(0, fdc.who.indexOf(k)) % FDC_COL.length];
 
+const fdcDays = () => Math.round((fdcT(fdc.to) - fdcT(fdc.from)) / 864e5) + 1;
+const fdcPerTxt = () => fdc.range === "year" ? fdc.year : fdc.range === "90" ? "last 90 days" : `${mdy(fdc.from)} to ${mdy(fdc.to)}`;
 // files: daily = plain JSON, hourly = gzip JSON (GitHub Pages may already unzip it in transit, so check the first bytes)
 function fdcFile(path) {
   if (!(path in FDC_FILES)) FDC_FILES[path] = fetch(`data/fdra-chart/${path}`, {cache: "no-cache"})
@@ -3255,7 +3258,9 @@ function fdcSide(f) {
   const radio = (name, cur, opts) => `<div class="fdc-seg">${opts.map(([k, l, t]) =>
     `<label${t ? ` title="${esc(t)}"` : ""}><input type="radio" name="${name}" value="${k}"${cur === k ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
   const st = (k, lab, sub) => `<label class="fdc-ck"><input type="checkbox" data-who="${esc(k)}"${fdc.who.includes(k) ? " checked" : ""}><i style="--c:${fdc.who.includes(k) ? fdcColor(k) : "transparent"}"></i><span>${esc(lab)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`;
-  const per = fdc.range === "90" ? "90" : fdc.year;
+  const per = fdc.range === "90" ? "90" : fdc.range === "custom" ? "custom" : fdc.year;
+  // only dates that have data: the oldest saved day to the last forecast day
+  const minD = META.first_obs_date || `${chartYears().slice(-1)[0]}-01-01`, maxD = META.last_fc_date || META.latest_obs_date || "";
   const step = (n, q) => `<div class="fdc-q"><b>${n}</b><span>${esc(q)}</span></div>`;
   const whoTxt = fdc.who.length === 1 ? (fdc.who[0] === "avg" ? "FDRA average" : fdcStName(fdc.who[0])) : `${fdc.who.length} stations`;
   return `${fdc.tab === "fd" ? `<div class="fdc-s"><div class="fdc-q"><span>Fuel model</span></div>${radio("fdcFm", fm, ["V", "W", "X", "Y", "Z"].map(m => [m, m, m === own ? "This FDRA's fuel model" : ""]))}<div class="fdc-n">${esc(own)} is this FDRA's fuel model.</div></div>` : ""}
@@ -3266,7 +3271,8 @@ function fdcSide(f) {
         <div class="fdc-sub">FDRA RAWS</div>${f.sig_raws.map(id => st(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}
         ${other.length ? `<div class="fdc-sub">Other stations in this FDRA</div>${other.map(id => st(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}` : ""}
         <div class="fdc-n">The FDRA average, or up to ${FDC_MAXS} stations to compare.</div></div>` : ""}</div>
-    <div class="fdc-s">${step(3, "When?")}<select id="fdcPer">${chartYears().map(y => `<option value="${y}"${per === y ? " selected" : ""}>${y}</option>`).join("")}<option value="90"${per === "90" ? " selected" : ""}>Last 90 days</option></select>
+    <div class="fdc-s">${step(3, "When?")}<select id="fdcPer">${chartYears().map(y => `<option value="${y}"${per === y ? " selected" : ""}>${y}</option>`).join("")}<option value="90"${per === "90" ? " selected" : ""}>Last 90 days</option><option value="custom"${per === "custom" ? " selected" : ""}>Pick dates…</option></select>
+      ${per === "custom" ? `<div class="fdc-dates"><label>From<input type="date" id="fdcFrom" value="${fdc.from}" min="${minD}" max="${maxD}"></label><label>To<input type="date" id="fdcTo" value="${fdc.to}" min="${minD}" max="${maxD}"></label></div>` : ""}
       <div style="margin-top:8px">${radio("fdcRes", fdc.res, [["daily", "Daily"], ["hourly", "Hourly"]])}</div></div>
     <div class="fdc-s"><label class="fdc-tog"><input type="checkbox" id="fdcHist"${fdc.hist ? " checked" : ""}><span class="sw"></span><span>History lines<small>2005–2024 max, average, min</small></span></label></div>`;
 }
@@ -3293,7 +3299,22 @@ function fdcSideRender(f) {
     fdc.vals.fd = fdc.vals.fd.filter(k => L.some(x => x[0] === k)); if (!fdc.vals.fd.length) fdc.vals.fd = ["erc"];
     fdcSideRender(f); fdcPaint(f);
   });
-  $("#fdcPer").onchange = e => { if (e.target.value === "90") fdc.range = "90"; else { fdc.range = "year"; fdc.year = e.target.value; } fdcPaint(f); };
+  $("#fdcPer").onchange = e => {
+    const v = e.target.value;
+    if (v === "custom") {   // starts as the last 30 days; change either date
+      fdc.range = "custom";
+      if (!fdc.to) { fdc.to = META.latest_obs_date || META.today; fdc.from = new Date(fdcT(fdc.to) - 29 * 864e5).toISOString().slice(0, 10); }
+    } else if (v === "90") fdc.range = "90"; else { fdc.range = "year"; fdc.year = v; }
+    fdcSideRender(f); fdcPaint(f);
+  };
+  const fd = $("#fdcFrom"), td = $("#fdcTo");
+  if (fd) [fd, td].forEach(inp => inp.onchange = () => {
+    if (!fd.value || !td.value) return;
+    let a = fd.value, b = td.value; if (a > b) [a, b] = [b, a];   // picked the wrong way round: swap
+    if (fd.min && a < fd.min) a = fd.min; if (td.max && b > td.max) b = td.max;   // keep inside the dates that have data
+    if (fdc.res === "hourly" && (fdcT(b) - fdcT(a)) / 864e5 > 366) { toast("Hourly shows up to one year at a time."); a = new Date(fdcT(b) - 365 * 864e5).toISOString().slice(0, 10); }
+    fdc.from = a; fdc.to = b; fd.value = a; td.value = b; fdcPaint(f);
+  });
   side.querySelectorAll("[data-val]").forEach(c => c.onchange = () => {
     const v = side.querySelectorAll("[data-val]:checked"); fdc.vals[fdc.tab] = v.length ? [...v].map(x => x.dataset.val) : [c.dataset.val];
     if (!v.length) c.checked = true;
@@ -3315,12 +3336,13 @@ async function fdcPaint(f) {
   const body = $("#fdcBody"); if (!body) return;
   const token = (fdcPaint.n = (fdcPaint.n || 0) + 1);
   const cur = curYear(), vars = fdcVars();
-  const years = fdc.range === "year" ? [fdc.year] : [cur, String(+cur - 1)];
+  const years = fdc.range === "year" ? [fdc.year] : fdc.range === "90" ? [cur, String(+cur - 1)]
+    : Array.from({length: +fdc.to.slice(0, 4) - +fdc.from.slice(0, 4) + 1}, (_, i) => String(+fdc.from.slice(0, 4) + i));
   if (fdc.res === "hourly") {
     const hy = await fdcHourlyYears();
-    if (fdc.range === "year" && !hy.includes(fdc.year)) {
+    if ((fdc.range === "year" && !hy.includes(fdc.year)) || (fdc.range === "custom" && !years.every(y => hy.includes(y)))) {
       if (token !== fdcPaint.n) return;
-      body.innerHTML = `<div class="ch-note">${hy.length ? `<b>Hourly charts are kept for ${esc(hy.join(" and "))}.</b> For ${esc(fdc.year)}, use Daily, or download the hourly data (ZIP) below.`
+      body.innerHTML = `<div class="ch-note">${hy.length ? `<b>Hourly charts are kept for ${esc(hy.join(" and "))}.</b> For ${esc(fdc.range === "year" ? fdc.year : "these dates")}, use Daily, or download the hourly data (ZIP) below.`
         : `<b>Hourly chart data is being prepared.</b> It is added by the daily run; until then use Daily.`}<button type="button" data-fdcdaily="1">Show daily</button></div>`;
       body.querySelector("[data-fdcdaily]").onclick = () => { const r = $('#fdc input[name="fdcRes"][value="daily"]'); r.checked = true; r.onchange(); };
       return;
@@ -3329,8 +3351,8 @@ async function fdcPaint(f) {
   const [rows, climo] = await Promise.all([fdcData(f, years), fdcClimo(f)]);
   if (token !== fdcPaint.n) return;
   const lastT = rows.length ? rows[rows.length - 1].t : fdcT(META.today || new Date().toISOString());
-  const x0 = fdc.range === "year" ? Date.UTC(+fdc.year, 0, 1) : lastT - 90 * 864e5;
-  const x1 = fdc.range === "year" ? Date.UTC(+fdc.year, 11, 31, 23, 59) : lastT;
+  const x0 = fdc.range === "year" ? Date.UTC(+fdc.year, 0, 1) : fdc.range === "custom" ? fdcT(fdc.from) - 12 * 3600e3 : lastT - 90 * 864e5;
+  const x1 = fdc.range === "year" ? Date.UTC(+fdc.year, 11, 31, 23, 59) : fdc.range === "custom" ? fdcT(fdc.to) + 12 * 3600e3 - 1 : lastT;
   const vis = rows.filter(r => r.t >= x0 && r.t <= x1);
   // planner's N-day average line for ERC/BI (own fuel model, FDRA average, daily), as on the FDRA tables
   const W = fdc.tab === "fd" && fdcFm(f) === fdcOwnFm(f) && fdc.res === "daily" && f.planner && f.planner.window > 1 ? f.planner.window : 0;
@@ -3347,10 +3369,10 @@ async function fdcPaint(f) {
     ? `<b>${esc(cur)} observed values start with ${esc(faLong(cur + "-01-01"))}</b>, added on ${esc(faLong(cur + "-01-02"))} when the day is complete.${vis.length ? " Until then the chart shows the forecast." : ""}`
     : `<b>No ${fdc.res} values were saved for this selection in ${esc(fdc.year)}.</b>`}<button type="button" data-fdc90="1">Show last 90 days</button></div>`;
   const histP = climo && climo.period ? `${climo.period[0]}–${climo.period[1]}` : "2005–2024";
-  const shownTxt = fdc.range === "year" ? `${fdc.year} observed${vis.some(r => r.fc) ? " and forecast" : ""}` : "Last 90 days, observed" + (vis.some(r => r.fc) ? " and forecast" : "");
+  const shownTxt = (fdc.range === "year" ? `${fdc.year} observed` : fdc.range === "90" ? "Last 90 days, observed" : `${mdy(fdc.from)} to ${mdy(fdc.to)}, observed`) + (vis.some(r => r.fc) ? " and forecast" : "");
   const and = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
   const sumWho = fdc.who.map(k => k === "avg" ? `${f.name} FDRA average` : titleCase(STATIONS[k]?.name || k));
-  const summary = `${and(vars.map(v => v[1]))} · ${and(sumWho)} · ${fdc.res}${fdc.tab === "fd" ? ` · fuel model ${fdcFm(f)}` : ""} · ${fdc.range === "year" ? fdc.year : "last 90 days"}`;
+  const summary = `${and(vars.map(v => v[1]))} · ${and(sumWho)} · ${fdc.res}${fdc.tab === "fd" ? ` · fuel model ${fdcFm(f)}` : ""} · ${fdcPerTxt()}`;
   body.innerHTML = `${note}<div class="fdc-sum">${esc(summary)}</div><div class="fdc-cap"><span>${esc(shownTxt)}. Colors and history lines from ${esc(histP)}${fdc.res === "hourly" ? " daily values" : ""}.</span></div>
     <div class="fdc-leg">${fdc.who.map(k => `<span><i class="sl" style="background:${fdcColor(k)}"></i>${esc(fdcWhoName(f, k))}${W && k === "avg" && vars.some(([c]) => ["erc", "bi"].includes(c)) ? ` <em>(ERC/BI: ${W}-day average)</em>` : ""}</span>`).join("")}
       ${vis.some(r => r.fc) ? `<span><i class="sl dash"></i>Forecast</span>` : ""}
@@ -3393,7 +3415,8 @@ function fdcDraw(body, f, vars, series, climo, x0, x1, rows) {
     for (let v = lo; v <= hi + 1e-9; v += step) g += `<line class="gl" x1="${m.l}" x2="${m.l + iw}" y1="${ty(v)}" y2="${ty(v)}"/><text class="tk" x="${m.l - 6}" y="${ty(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`;
     if (fdc.range === "year") MON.forEach((mn, i) => { const x = tx(Date.UTC(+fdc.year, i, 1)); g += `<line class="gl v" x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ih}"/>` + (vi === n - 1 ? `<text class="tk" x="${x + 4}" y="${H - 8}">${Wd < 600 ? mn[0] : mn}</text>` : ""); });
     else { const s = new Date(x0); s.setUTCHours(0, 0, 0, 0);
-      for (let t = s.getTime() + 864e5; t <= x1; t += (Wd < 600 ? 21 : 7) * 864e5) { const d = new Date(t), x = tx(t);
+      const span = (x1 - x0) / 864e5, stepD = span <= 10 ? 1 : span <= 31 ? (Wd < 600 ? 7 : 3) : span <= 120 ? (Wd < 600 ? 21 : 7) : span <= 400 ? 30 : 61;
+      for (let t = s.getTime() + 864e5; t <= x1; t += stepD * 864e5) { const d = new Date(t), x = tx(t);
         g += `<line class="gl v" x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ih}"/>` + (vi === n - 1 ? `<text class="tk" x="${x + 4}" y="${H - 8}">${MON[d.getUTCMonth()]} ${d.getUTCDate()}</text>` : ""); } }
     const gap = hourly ? 1.6 * 3600e3 : 1.6 * 864e5;
     const path = arr => { let s = "", prev = null; arr.forEach(p => { s += `${prev && p.t - prev.t <= gap ? "L" : "M"}${tx(p.t).toFixed(1)},${ty(p.v).toFixed(1)}`; prev = p; }); return s; };
@@ -3522,7 +3545,7 @@ function closeCharts() {
 function chPrint(f) {
   const stack = $("#fdcBody .fdc-stack"); if (!stack) return;
   const vars = fdcVars(), who = fdc.who.map(k => fdcWhoName(f, k)).join(", ");
-  const per = fdc.range === "year" ? fdc.year : "Last 90 days";
+  const per = fdcPerTxt();
   const leg = $("#fdcBody .fdc-leg")?.outerHTML || "";
   printHtml(`Weather and Fire Danger Charts: ${f.name} FDRA`,
     `${esc(zoneLabel(f.zone))} · ${esc(fdc.tab === "wx" ? "Weather" : "Fire danger, fuel model " + fdcFm(f))} · ${esc(fdc.res === "hourly" ? "Hourly" : "Daily")} · ${esc(per)}<br>${esc(who)} · colors and history lines from 2005–2024. Data current as of ${esc(ccProcessed())}.`,
