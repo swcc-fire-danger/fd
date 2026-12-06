@@ -863,6 +863,35 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .fdc-print .fdc-panel{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
 .fdc-print svg{width:100%;height:auto}
 .fdc-print .xh,.fdc-print .dots{display:none}
+/* charts page: side panel + charts */
+.fdc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.fdc-side{position:sticky;top:180px;max-height:calc(100vh - 200px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fdc-s{padding:10px 0;border-bottom:1px solid var(--line)}.fdc-s:last-child{border-bottom:none}.fdc-s:first-child{padding-top:2px}
+.fdc-h{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.fdc-sub{font-size:11.5px;font-weight:700;color:var(--ink-2);margin:8px 0 2px}
+.fdc-n{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.4}
+.fdc-seg{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.fdc-seg label{flex:1;cursor:pointer}.fdc-seg input{position:absolute;opacity:0}
+.fdc-seg span{display:block;text-align:center;font-size:13px;font-weight:600;padding:6px 4px;color:var(--ink)}
+.fdc-seg label+label span{border-left:1px solid var(--line-strong)}
+.fdc-seg input:checked+span{background:#0a2a55;color:#fff}
+.fdc-side select{width:100%;font:inherit;font-size:13.5px;font-weight:600;padding:6px 10px;height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink)}
+.fdc-ck{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:13.5px;cursor:pointer;border-radius:6px}
+.fdc-ck:hover{background:var(--surface-2)}.fdc-ck input{margin:0;accent-color:#0a2a55;flex:none}
+.fdc-ck i{width:11px;height:11px;border-radius:50%;background:var(--c);border:1px solid var(--line-strong);flex:none}
+.fdc-ck small{display:block;font-size:11px;color:var(--ink-3)}.fdc-ck small.u{display:inline}
+.fdc-side .fdc-tog small{display:block;font-size:11px;font-weight:400;color:var(--ink-3)}
+@media (max-width:900px){.fdc-layout{grid-template-columns:1fr}.fdc-side{position:static;max-height:none}}
+.fdc-q{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.fdc-q b{width:22px;height:22px;border-radius:50%;background:#0a2a55;color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+.fdc-q span{font-size:14px;font-weight:700;color:var(--ink)}
+.fdc-wbtn{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left}
+.fdc-wbtn .dots{display:flex;gap:3px}.fdc-wbtn .dots i{width:10px;height:10px;border-radius:50%}
+.fdc-wbtn .t{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fdc-wbtn .c{font-size:12.5px;font-weight:700;color:#0a2a55}
+.fdc-wlist{margin-top:6px}
+.fdc-sum{font-size:17px;font-weight:700;color:var(--ink);margin:2px 0 2px}
+.fdc-side .fdc-tog{display:flex;align-items:center;gap:10px;position:relative;cursor:pointer;font-size:13.5px;font-weight:700}.fdc-side .fdc-tog input{position:absolute;opacity:0;width:1px;height:1px}
+.fdc-top{margin:0 0 14px}
 /* Forecast Accuracy page */
 .fa-open{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .fa-open .note{font-size:12.5px;color:var(--ink-2)}
@@ -3220,91 +3249,66 @@ function fdcBands(f, k, climo) {
 }
 const fdcClassOf = (B, v) => v == null || !B ? null : B.bands.find(b => v > b.lo && v <= b.hi) || B.bands.find(b => v >= b.lo && v <= b.hi) || null;
 
-function fdcControls(f) {
-  const own = fdcOwnFm(f), fm = fdcFm(f), L = fdcList(), on = fdc.vals[fdc.tab];
-  const seg = (name, cur, opts) => `<div class="cc-seg" role="radiogroup">${opts.map(([k, l, t]) =>
+// side panel: every control listed top to bottom, all visible
+function fdcSide(f) {
+  const own = fdcOwnFm(f), fm = fdcFm(f), L = fdcList(), on = fdc.vals[fdc.tab], other = fdcOther(f);
+  const radio = (name, cur, opts) => `<div class="fdc-seg">${opts.map(([k, l, t]) =>
     `<label${t ? ` title="${esc(t)}"` : ""}><input type="radio" name="${name}" value="${k}"${cur === k ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
-  const nWho = fdc.who.length, whoTxt = nWho === 1 ? fdcWhoName(f, fdc.who[0]) : `${nWho} selected`;
-  const opt = (k, lab, sub) => `<label class="fdc-opt"><input type="checkbox" value="${esc(k)}"${fdc.who.includes(k) ? " checked" : ""}><i style="--c:${fdc.who.includes(k) ? fdcColor(k) : "transparent"}"></i><span>${esc(lab)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`;
-  const other = fdcOther(f);
-  return `<div class="fdc-bar">
-      <div class="fdc-f">${seg("fdcTab", fdc.tab, [["wx", "Weather"], ["fd", "Fire danger"]])}</div>
-      ${fdc.tab === "fd" ? `<div class="fdc-f"><span class="hp-l">Fuel model</span>${seg("fdcFm", fm, ["V", "W", "X", "Y", "Z"].map(m => [m, m, m === own ? "This FDRA's fuel model" : ""]))}</div>` : ""}
-      <div class="fdc-f"><span class="hp-l">Data</span>${seg("fdcRes", fdc.res, [["daily", "Daily"], ["hourly", "Hourly"]])}</div>
-      <div class="fdc-f"><span class="hp-l">Year shown</span><select id="fdcYear" class="${fdc.range === "year" ? "on" : ""}">${chartYears().map(y => `<option${y === fdc.year ? " selected" : ""}>${y}</option>`).join("")}</select>
-        <button type="button" class="fdc-90" aria-pressed="${fdc.range === "90"}">Last 90 days</button></div>
-    </div>
-    <div class="fdc-bar">
-      <div class="fdc-f fdc-vals"><span class="hp-l">Values</span><div class="fdc-chips">${L.map(([k, l, u]) =>
-        `<label class="fdc-chip${on.includes(k) ? " on" : ""}"><input type="checkbox" value="${k}"${on.includes(k) ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div></div>
-    </div>
-    <div class="fdc-bar">
-      <div class="fdc-f fdc-who"><span class="hp-l">Stations</span>
-        <button type="button" class="fdc-whob" aria-expanded="false">${fdc.who.slice(0, 4).map(k => `<i style="background:${fdcColor(k)}"></i>`).join("")}<span>${esc(whoTxt)}</span><b>▾</b></button>
-        <div class="fdc-pop" hidden>
-          <div class="fdc-sec">FDRA</div>${opt("avg", `${f.name} FDRA average`, `${f.sig_raws.length} station${f.sig_raws.length === 1 ? "" : "s"}`)}
-          <div class="fdc-sec">FDRA RAWS</div>${f.sig_raws.map(id => opt(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}
-          ${other.length ? `<div class="fdc-sec">Other stations in this FDRA</div>${other.map(id => opt(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}` : ""}
-          <div class="fdc-pnote">Show the FDRA average, or up to ${FDC_MAXS} stations to compare. Picking a station clears the FDRA average.</div>
-        </div></div>
-    </div>`;
+  const st = (k, lab, sub) => `<label class="fdc-ck"><input type="checkbox" data-who="${esc(k)}"${fdc.who.includes(k) ? " checked" : ""}><i style="--c:${fdc.who.includes(k) ? fdcColor(k) : "transparent"}"></i><span>${esc(lab)}${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`;
+  const per = fdc.range === "90" ? "90" : fdc.year;
+  const step = (n, q) => `<div class="fdc-q"><b>${n}</b><span>${esc(q)}</span></div>`;
+  const whoTxt = fdc.who.length === 1 ? (fdc.who[0] === "avg" ? "FDRA average" : fdcStName(fdc.who[0])) : `${fdc.who.length} stations`;
+  return `${fdc.tab === "fd" ? `<div class="fdc-s"><div class="fdc-q"><span>Fuel model</span></div>${radio("fdcFm", fm, ["V", "W", "X", "Y", "Z"].map(m => [m, m, m === own ? "This FDRA's fuel model" : ""]))}<div class="fdc-n">${esc(own)} is this FDRA's fuel model.</div></div>` : ""}
+    <div class="fdc-s">${step(1, "Which values?")}${L.map(([k, l, u]) => `<label class="fdc-ck"><input type="checkbox" data-val="${k}"${on.includes(k) ? " checked" : ""}><span>${esc(l)}${u ? ` <small class="u">${esc(u)}</small>` : ""}</span></label>`).join("")}</div>
+    <div class="fdc-s">${step(2, "Where?")}
+      <button type="button" class="fdc-wbtn" aria-expanded="${!!fdc.stOpen}"><span class="dots">${fdc.who.slice(0, 6).map(k => `<i style="background:${fdcColor(k)}"></i>`).join("")}</span><span class="t">${esc(whoTxt)}</span><span class="c">${fdc.stOpen ? "Close" : "Change"}</span></button>
+      ${fdc.stOpen ? `<div class="fdc-wlist"><div class="fdc-sub">FDRA</div>${st("avg", "FDRA average", `${f.sig_raws.length} station${f.sig_raws.length === 1 ? "" : "s"}`)}
+        <div class="fdc-sub">FDRA RAWS</div>${f.sig_raws.map(id => st(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}
+        ${other.length ? `<div class="fdc-sub">Other stations in this FDRA</div>${other.map(id => st(id, titleCase(STATIONS[id]?.name || "Station"), id)).join("")}` : ""}
+        <div class="fdc-n">The FDRA average, or up to ${FDC_MAXS} stations to compare.</div></div>` : ""}</div>
+    <div class="fdc-s">${step(3, "When?")}<select id="fdcPer">${chartYears().map(y => `<option value="${y}"${per === y ? " selected" : ""}>${y}</option>`).join("")}<option value="90"${per === "90" ? " selected" : ""}>Last 90 days</option></select>
+      <div style="margin-top:8px">${radio("fdcRes", fdc.res, [["daily", "Daily"], ["hourly", "Hourly"]])}</div></div>
+    <div class="fdc-s"><label class="fdc-tog"><input type="checkbox" id="fdcHist"${fdc.hist ? " checked" : ""}><span class="sw"></span><span>History lines<small>2005–2024 max, average, min</small></span></label></div>`;
 }
-
 async function fdcOpen(f) {
   const host = $("#fdc"); if (!host) return;
   if (fdc.slug !== f.slug) { fdc.slug = f.slug; fdc.who = ["avg"]; fdc.fm = ""; }
   fdc.year ||= curYear();
-  host.innerHTML = fdcControls(f) + `<div id="fdcBody"><div class="muted" style="padding:40px 0">Loading…</div></div>`;
-  fdcWire(f);
+  host.innerHTML = `<div class="acc-tabs fdc-top" role="tablist" aria-label="Weather or fire danger">${[["wx", "Weather"], ["fd", "Fire danger"]].map(([k, l]) =>
+    `<button role="tab" type="button" data-fdctab="${k}" aria-selected="${fdc.tab === k}">${l}</button>`).join("")}</div><div class="fdc-layout"><aside class="fdc-side"></aside><div id="fdcBody"><div class="muted" style="padding:40px 0">Loading…</div></div></div>`;
+  host.querySelectorAll("[data-fdctab]").forEach(b => b.onclick = () => { if (fdc.tab === b.dataset.fdctab) return; fdc.tab = b.dataset.fdctab;
+    host.querySelectorAll("[data-fdctab]").forEach(x => x.setAttribute("aria-selected", x === b)); fdcSideRender(f); fdcPaint(f); });
+  fdcSideRender(f);
   fdcPaint(f);
 }
-function fdcWire(f) {
-  const host = $("#fdc");
-  host.querySelectorAll('input[name="fdcTab"]').forEach(r => r.onchange = () => { fdc.tab = r.value; fdcOpen(f); });
-  host.querySelectorAll('input[name="fdcFm"]').forEach(r => r.onchange = () => { fdc.fm = r.value; fdcPaint(f); });
-  host.querySelectorAll('input[name="fdcRes"]').forEach(r => r.onchange = () => {
+function fdcSideRender(f) {
+  const side = $("#fdc .fdc-side"); if (!side) return;
+  side.innerHTML = fdcSide(f);
+  side.querySelectorAll('input[name="fdcTab"]').forEach(r => r.onchange = () => { fdc.tab = r.value; fdcSideRender(f); fdcPaint(f); });
+  side.querySelectorAll('input[name="fdcFm"]').forEach(r => r.onchange = () => { fdc.fm = r.value; fdcPaint(f); });
+  side.querySelectorAll('input[name="fdcRes"]').forEach(r => r.onchange = () => {
     fdc.res = r.value;
     const map = fdc.res === "hourly" ? FDC_TO_H : FDC_TO_D, L = fdc.res === "hourly" ? FDC_FD_H : FDC_FD_D;
     fdc.vals.wx = [...new Set(fdc.vals.wx.map(k => map[k] || k))];
     fdc.vals.fd = fdc.vals.fd.filter(k => L.some(x => x[0] === k)); if (!fdc.vals.fd.length) fdc.vals.fd = ["erc"];
-    fdcOpen(f);
+    fdcSideRender(f); fdcPaint(f);
   });
-  host.querySelectorAll(".fdc-chip input").forEach(c => c.onchange = () => {
-    let v = fdc.vals[fdc.tab];
-    if (c.checked) { v = [...v, c.value]; if (v.length > FDC_MAXV) { v.shift(); toast(`Up to ${FDC_MAXV} values at a time.`); } }
-    else v = v.filter(x => x !== c.value);
-    fdc.vals[fdc.tab] = v.length ? v : [c.value];
-    host.querySelectorAll(".fdc-chip").forEach(l => { const i = l.querySelector("input"); i.checked = fdc.vals[fdc.tab].includes(i.value); l.classList.toggle("on", i.checked); });
+  $("#fdcPer").onchange = e => { if (e.target.value === "90") fdc.range = "90"; else { fdc.range = "year"; fdc.year = e.target.value; } fdcPaint(f); };
+  side.querySelectorAll("[data-val]").forEach(c => c.onchange = () => {
+    const v = side.querySelectorAll("[data-val]:checked"); fdc.vals[fdc.tab] = v.length ? [...v].map(x => x.dataset.val) : [c.dataset.val];
+    if (!v.length) c.checked = true;
     fdcPaint(f);
   });
-  const btn = host.querySelector(".fdc-whob"), pop = host.querySelector(".fdc-pop");
-  btn.onclick = e => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute("aria-expanded", !pop.hidden); };
-  pop.onclick = e => e.stopPropagation();
-  document.addEventListener("click", () => { if (pop && !pop.hidden) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
-  pop.querySelectorAll("input").forEach(c => c.onchange = () => {
-    // either the FDRA average or stations, never both: picking one clears the other
-    let w = fdc.who;
-    if (c.value === "avg") w = ["avg"];
-    else if (c.checked) { w = [...w.filter(x => x !== "avg"), c.value]; if (w.length > FDC_MAXS) { w.shift(); toast(`Up to ${FDC_MAXS} stations at a time.`); } }
-    else w = w.filter(x => x !== c.value);
+  side.querySelectorAll("[data-who]").forEach(c => c.onchange = () => {
+    const k = c.dataset.who; let w = fdc.who;   // either the FDRA average or stations, never both
+    if (k === "avg") w = ["avg"];
+    else if (c.checked) { w = [...w.filter(x => x !== "avg"), k]; if (w.length > FDC_MAXS) { w.shift(); toast(`Up to ${FDC_MAXS} stations at a time.`); } }
+    else w = w.filter(x => x !== k);
     fdc.who = w.length ? w : ["avg"];
-    const keep = !pop.hidden;
-    host.querySelector(".fdc-who").outerHTML;   // repaint the picker so colors follow the order picked
-    fdcOpenKeepPop(f, keep);
+    fdcSideRender(f); fdcPaint(f);
   });
-  const ys = $("#fdcYear");
-  ys.onchange = () => { fdc.range = "year"; fdc.year = ys.value; ys.classList.add("on"); host.querySelector(".fdc-90").setAttribute("aria-pressed", "false"); fdcPaint(f); };
-  ys.onmousedown = () => { if (fdc.range !== "year") ys.onchange(); };
-  host.querySelector(".fdc-90").onclick = () => { fdc.range = "90"; ys.classList.remove("on"); host.querySelector(".fdc-90").setAttribute("aria-pressed", "true"); fdcPaint(f); };
-}
-function fdcOpenKeepPop(f, keep) {
-  const host = $("#fdc"), body = $("#fdcBody");
-  const tmp = document.createElement("div"); tmp.innerHTML = fdcControls(f);
-  host.querySelectorAll(".fdc-bar").forEach(b => b.remove());
-  [...tmp.children].reverse().forEach(c => host.prepend(c));
-  fdcWire(f);
-  if (keep) { host.querySelector(".fdc-pop").hidden = false; host.querySelector(".fdc-whob").setAttribute("aria-expanded", "true"); }
-  if (body) fdcPaint(f);
+  $("#fdcHist").onchange = e => { fdc.hist = e.target.checked; fdcPaint(f); };
+  side.querySelector(".fdc-wbtn").onclick = () => { fdc.stOpen = !fdc.stOpen; fdcSideRender(f); };
 }
 
 async function fdcPaint(f) {
@@ -3344,12 +3348,15 @@ async function fdcPaint(f) {
     : `<b>No ${fdc.res} values were saved for this selection in ${esc(fdc.year)}.</b>`}<button type="button" data-fdc90="1">Show last 90 days</button></div>`;
   const histP = climo && climo.period ? `${climo.period[0]}–${climo.period[1]}` : "2005–2024";
   const shownTxt = fdc.range === "year" ? `${fdc.year} observed${vis.some(r => r.fc) ? " and forecast" : ""}` : "Last 90 days, observed" + (vis.some(r => r.fc) ? " and forecast" : "");
-  body.innerHTML = `${note}<div class="fdc-cap"><b>${esc(shownTxt)}</b><span>Colors and history lines from ${esc(histP)}${fdc.res === "hourly" ? " daily values" : ""}</span>${fdc.tab === "fd" ? `<span>Fuel model ${esc(fdcFm(f))}</span>` : ""}</div>
+  const and = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  const sumWho = fdc.who.map(k => k === "avg" ? `${f.name} FDRA average` : titleCase(STATIONS[k]?.name || k));
+  const summary = `${and(vars.map(v => v[1]))} · ${and(sumWho)} · ${fdc.res}${fdc.tab === "fd" ? ` · fuel model ${fdcFm(f)}` : ""} · ${fdc.range === "year" ? fdc.year : "last 90 days"}`;
+  body.innerHTML = `${note}<div class="fdc-sum">${esc(summary)}</div><div class="fdc-cap"><span>${esc(shownTxt)}. Colors and history lines from ${esc(histP)}${fdc.res === "hourly" ? " daily values" : ""}.</span></div>
     <div class="fdc-leg">${fdc.who.map(k => `<span><i class="sl" style="background:${fdcColor(k)}"></i>${esc(fdcWhoName(f, k))}${W && k === "avg" && vars.some(([c]) => ["erc", "bi"].includes(c)) ? ` <em>(ERC/BI: ${W}-day average)</em>` : ""}</span>`).join("")}
       ${vis.some(r => r.fc) ? `<span><i class="sl dash"></i>Forecast</span>` : ""}
       ${fdc.hist && climo && fdc.who.includes("avg") && climo.fdra?.[fdc.tab === "wx" ? "wx" : fdcFm(f)] ? `<span><i class="sl" style="background:#8b8b8b"></i>History average</span><span><i class="sl" style="background:#d9534f"></i>History max</span><span><i class="sl" style="background:#3c9a5f"></i>History min</span>` : ""}</div>
     <div class="fdc-stack"></div><div class="fdc-card" hidden></div>`;
-  body.querySelector("[data-fdc90]")?.addEventListener("click", () => $("#fdc .fdc-90").click());
+  body.querySelector("[data-fdc90]")?.addEventListener("click", () => { fdc.range = "90"; $("#fdcPer").value = "90"; fdcPaint(f); });
   fdcDraw(body, f, vars, series, climo, x0, x1, rows);
 }
 
