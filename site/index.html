@@ -242,6 +242,13 @@ table.bpt td{color:var(--cls-ink)}
 table.bpt.mtx th{white-space:nowrap}
 table.bpt.mtx tbody th{text-align:left;color:var(--ink-2);font-size:12.5px}
 table.bpt.mtx td{min-width:64px;border:2px solid var(--surface)}
+table.bpt.mx2{border-collapse:separate;border-spacing:3px;margin:2px 0 0}
+table.bpt.mx2 td{min-width:58px;height:34px;padding:0 6px;border:0;border-radius:5px;font-size:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+table.bpt.mx2 th{border:0;background:none;padding:0 8px;font-weight:600}
+table.bpt.mx2 tbody th.rl{text-align:left;color:var(--ink-2);font-size:12.5px}
+table.bpt.mx2 tr.xr th{padding:5px 4px 0;text-align:center;color:var(--ink-2);font-size:12.5px;vertical-align:top}
+table.bpt.mx2 th.axl{text-align:left;padding:0 8px 2px 2px;font-size:12px;letter-spacing:.04em;color:var(--ink);font-weight:700}
+table.bpt.mx2 tr.xr th.axl{vertical-align:top;padding-top:5px}
 .footnote{font-size:12px;color:var(--ink-3);margin-top:8px}
 
 /* station drawer */
@@ -1377,9 +1384,9 @@ function pctClass(f, v, key) {
 }
 const avgTag = P => P && P.window > 1 ? ` (${P.window}-day average)` : "";   // averaged methods: "ERC-Y (7-day average)"
 const PLANNER_COLS = [{key: "ic", label: "IC", group: "Fuels", pct: true}, {key: "sc", label: "SC", group: "Fuels", pct: true}];
-const plannerRange = (lim, i) => { if (i < lim.length) return "≤ " + lim[i];
-  const step = lim.some(x => x % 1) ? 0.1 : 1, t = lim[lim.length - 1] + step;   // 61.9 -> 62, 62 -> 63
-  return "≥ " + +t.toFixed(1); };
+// each number is the top of its class: 0–31, 31.1–45, 45.1–51, 51.1–56, 56.1+ (as on the planners' sheet)
+const plannerRange = (lim, i) => { const lo = i === 0 ? 0 : +(lim[i - 1] + 0.1).toFixed(1);
+  return i < lim.length ? `${lo}\u2013${lim[i]}` : `${lo}+`; };
 
 let META, CLASSES, BY_ZONE = {}, FDRA = {}, STATIONS = {};
 let ratings = {};          // FDRA_ZONE -> today's official rating {rating, note, by, at, role}
@@ -2064,16 +2071,20 @@ function plannerMatrix(f) {
   if (!P.grid) {   // ERC-only method: one row, the ERC class is the rating
     const tj = ((f.report.find(r => r.label === "Today") || {}).values || {}).erc_cls, ab = ["L", "M", "H", "VH", "E"];
     return `<div class="bp"><h3>Fire Danger Matrix · ${esc(P.label)}${avgTag(P)}</h3><table class="bpt mtx"><thead>
-      <tr><th>ERC-${esc(fm)} →</th>${CLASSES.map((_, j) => `<th>${plannerRange(P.erc, j)}</th>`).join("")}</tr></thead><tbody>
+      <tr><th>ERC-${esc(fm)}</th>${CLASSES.map((_, j) => `<th>${plannerRange(P.erc, j)}</th>`).join("")}</tr></thead><tbody>
       <tr><th>Fire Danger</th>${CLASSES.map((c, j) => `<td class="${j === tj ? "now" : ""}" style="background:${c.color}" title="${esc(c.name)}${j === tj ? " (today)" : ""}"><b>${ab[j]}</b></td>`).join("")}</tr>
     </tbody></table><div class="footnote">The fire danger rating is the ERC-${esc(fm)} class. ${P.window > 1 ? `Ratings use the ${P.window}-day average ending on each day.` : "7-day ratings use 7-day averages."}${tj != null ? ` <span class="nowkey"></span> Today` : ""}</div></div>`;
   }
   const tv = (f.report.find(r => r.label === "Today") || {}).values || {};
   const ti = tv.bi_cls, tj = tv.erc_cls, ab = ["L", "M", "H", "VH", "E"];
+  // P.grid rows = BI class, columns = ERC class; drawn as on the planners' sheet: ERC rows on the left (lowest on top), BI columns along the bottom (lowest on the left)
+  const n = P.grid.length, ercRows = [...Array(n).keys()];
+  const cell = (e, b) => { const c = P.grid[b][e], now = b === ti && e === tj;
+    return `<td class="${now ? "now" : ""}" style="background:${CLASSES[c].color}" title="${esc(CLASSES[c].name)} · ERC-${esc(fm)} ${plannerRange(P.erc, e)} · BI-${esc(fm)} ${plannerRange(P.bi, b)}${now ? " (today)" : ""}"><b>${ab[c]}</b></td>`; };
   return `<div class="bp"><h3>Fire Danger Matrix · ${esc(P.label)}${avgTag(P)}</h3><table class="bpt mtx"><thead>
-      <tr><th>BI-${esc(fm)} ↓ / ERC-${esc(fm)} →</th>${P.grid[0].map((_, j) => `<th>${plannerRange(P.erc, j)}</th>`).join("")}</tr></thead><tbody>
-      ${P.grid.map((row, i) => `<tr><th>${plannerRange(P.bi, i)}</th>${row.map((c, j) => `<td class="${i === ti && j === tj ? "now" : ""}" style="background:${CLASSES[c].color}" title="${esc(CLASSES[c].name)}${i === ti && j === tj ? " (today)" : ""}"><b>${ab[c]}</b></td>`).join("")}</tr>`).join("")}
-    </tbody></table><div class="footnote">The fire danger rating is where the ERC-${esc(fm)} column and the BI-${esc(fm)} row meet. ${P.window > 1 ? `Ratings use the ${P.window}-day average ending on each day.` : "7-day ratings use 7-day averages."}${ti != null && tj != null ? ` <span class="nowkey"></span> Today` : ""}</div></div>`;
+      <tr><th>ERC-${esc(fm)} ↓ / BI-${esc(fm)} →</th>${P.grid.map((_, b) => `<th>${plannerRange(P.bi, b)}</th>`).join("")}</tr></thead><tbody>
+      ${ercRows.map(e => `<tr><th>${plannerRange(P.erc, e)}</th>${P.grid.map((_, b) => cell(e, b)).join("")}</tr>`).join("")}
+    </tbody></table><div class="footnote">The fire danger rating is where the ERC-${esc(fm)} row and the BI-${esc(fm)} column meet. ${P.window > 1 ? `Ratings use the ${P.window}-day average ending on each day.` : "7-day ratings use 7-day averages."}${ti != null && tj != null ? ` <span class="nowkey"></span> Today` : ""}</div></div>`;
 }
 function breakpointTable(f) {
   if (f.planner) return plannerBreakpoints(f);
@@ -2492,8 +2503,8 @@ function ccCsv() {
   const L = [[`${zoneLabel(f.zone)} ${f.name} FDRA Climate Card`], ["Reporting stations", ccStations(f)], ["Fuel model", f.fuel_model],
     ["Data source", "Fire Environment Mapping System (FEMS)"], ["Historical period", ccPeriod(C)], ["Data current as of", ccProcessed()],
     ["Rating method", f.planner ? ccMethodName(f) : `${ixList(ratingKeys(f).map(k => ixName(f, k)))} percentile rating matrix (${CLASSES.map((c, i) => `${c.name} ${otherRanges(f)[i][0]}-${otherRanges(f)[i][1]}`).join(", ")})`],
-    ...(f.planner ? [[`ERC-${f.fuel_model} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${i === 0 ? "<= " + f.planner.erc[0] : i < f.planner.erc.length ? "> " + f.planner.erc[i - 1] + " - " + f.planner.erc[i] : "> " + f.planner.erc[f.planner.erc.length - 1]}`)],
-      ...(f.planner.bi ? [[`BI-${f.fuel_model} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${i === 0 ? "<= " + f.planner.bi[0] : i < f.planner.bi.length ? "> " + f.planner.bi[i - 1] + " - " + f.planner.bi[i] : "> " + f.planner.bi[f.planner.bi.length - 1]}`)]] : [])] : []),
+    ...(f.planner ? [[`ERC-${f.fuel_model} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${plannerRange(f.planner.erc, i).replace("\u2013", "-")}`)],
+      ...(f.planner.bi ? [[`BI-${f.fuel_model} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${plannerRange(f.planner.bi, i).replace("\u2013", "-")}`)]] : [])] : []),
     ["Other indices (percentile)", ...CLASSES.map((c, i) => `${c.name} ${otherRangeText(f)[i]}`)], ["", otherNote(f)],
     ["Calculated rating (FEMS data, not the Official Rating)", ...[["past" + ccN(), `Past ${ccN()} days`], ["today", "Today"], ["next" + ccN(), `Next ${ccN()} days`]].map(([k, lab]) => `${lab}: ${ccRating(f, k)?.name || "-"}`)], [],
     ["", ...cols.map(c => c.group)], ["Percentile", ...head]];
@@ -2661,7 +2672,7 @@ function hpKeyHtml() {
   if (f && f.planner && (k === "erc" || k === "bi") && f.planner[k]) {    // ERC / BI are colored by the thresholds themselves
     const lim = f.planner[k], lab = `${k.toUpperCase()}-${f.fuel_model}`;
     return `<div class="cc-key"><div class="t">${esc(`Legend: ${f.name} ${lab} rating thresholds`)}</div><div class="bar">${CLASSES.map((c, i) =>
-      `<span style="background:${c.color}"><b>${esc(c.name)}</b>${lab} ${i === 0 ? `≤ ${lim[0]}` : i < lim.length ? `> ${lim[i - 1]} – ${lim[i]}` : `> ${lim[lim.length - 1]}`}</span>`).join("")}</div></div>`;
+      `<span style="background:${c.color}"><b>${esc(c.name)}</b>${lab} ${plannerRange(lim, i)}</span>`).join("")}</div></div>`;
   }
   if (f) return ccKeyHtml(false, f) + `<div class="cc-pending">${esc(otherNote(f))}</div>`;
   const own = Object.entries((META.other_pct || {}).zones || {}).filter(([z, r]) => JSON.stringify(r) !== JSON.stringify(otherRanges(null)));
@@ -3242,7 +3253,7 @@ function fdcBands(f, k, climo) {
     const lim = f.planner && f.planner[k], bpIdx = META.breakpoint_indices.indexOf(k);
     const b = lim ? CLASSES.map((c, i) => ({c, hi: i === CLASSES.length - 1 ? Infinity : lim[Math.min(i, lim.length - 1)], lo: i ? lim[i - 1] : -Infinity}))
       : bpIdx >= 0 && f.breakpoints ? f.breakpoints.map((x, i) => ({c: CLASSES[i], hi: i === f.breakpoints.length - 1 ? Infinity : x[k][1], lo: i ? f.breakpoints[i - 1][k][1] : -Infinity})) : null;
-    if (b) return {bands: b.map((x, i) => ({...x, lab: i === b.length - 1 ? `>${Math.round(x.lo)}` : `≤${Math.round(x.hi)}`})), src: "the FDRA's adopted thresholds"};
+    if (b) return {bands: b.map((x, i) => ({...x, lab: lim ? plannerRange(lim, i) : i === b.length - 1 ? `>${Math.round(x.lo)}` : `≤${Math.round(x.hi)}`})), src: "the FDRA's adopted thresholds"};
   }
   const key = fdc.tab === "wx" ? "wx" : fdcFm(f);
   const one = fdc.who.length === 1 && fdc.who[0] !== "avg" ? fdc.who[0] : null;
