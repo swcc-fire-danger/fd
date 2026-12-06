@@ -45,6 +45,7 @@ jobs:
           gh release download $H -D data --clobber -p 'history_*_daily_weather.csv' || echo "No weather history yet (run 'Weather History (one time)'); Climate Card weather percentiles left blank"
           gh release download $H -D data --clobber -p 'chart_climo.json.gz' || echo "No chart history yet (run the history workflows); the FDRA page chart shows without history colors"
           gh release download $H -D data --clobber -p 'bp_check.json.gz' || echo "No Breakpoint Check history yet (run 'FDRA History 2005-2024 (one time)')"
+          gh release download $H -D data --clobber -p 'fireday_hist.json.gz' || echo "No Large Fire Days history yet (run 'Breakpoint Check and Large Fire Days History (one time)')"
           # hourly downloads per FDRA (built by the daily run); served from the website itself
           mkdir -p site/data/hourly
           gh release download $D -D site/data/hourly --clobber -p '*_[0-9][0-9][0-9][0-9].zip' || echo "No hourly FDRA downloads yet (built by the next Obs Daily run)"

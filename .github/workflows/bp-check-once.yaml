@@ -1,6 +1,7 @@
-name: Breakpoint Check History (one time)
+name: Breakpoint Check and Large Fire Days History (one time)
 
 # Run by hand only. Builds the daily FDRA history used by the Breakpoint Check page (Admins)
+# and the daily FDRA values for Large Fire Days (Climate Card)
 # from the 2005-2024 file already saved in the History release. Nothing is pulled from FEMS.
 # The FDRA History 2005-2024 workflow also builds this file, so this only needs to run once.
 on:
@@ -36,7 +37,7 @@ jobs:
           python scripts/build_bp_check.py
 
       - name: Save to the History release
-        run: gh release upload history data/bp_check.json.gz --clobber
+        run: gh release upload history data/bp_check.json.gz data/fireday_hist.json.gz --clobber
 
       - name: Rebuild the website
         run: gh workflow run website.yaml
