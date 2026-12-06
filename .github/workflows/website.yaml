@@ -32,19 +32,20 @@ jobs:
 
       - name: Download release files (small ones only)
         run: |
-          python scripts/archive.py organize
+          H=$(python scripts/archive.py tag history fdra-climo)
+          D=$(python scripts/archive.py tag downloads-hourly-by-fdra hourly-by-fdra)
           # every saved year of daily forecasts and observations (small files), the last week of hourly weather
           python scripts/archive.py get obs_daily forecast_daily --all
           python scripts/archive.py get obs_hourly_weather --days 8
-          gh release download history -D data --clobber -p r3_fdra_daily_climo.csv || echo "No FDRA history yet (charts show without Average/Max lines)"
-          gh release download history -D data --clobber -p r3_fdra_percentile_historical.csv || echo "Using the percentile history in the repository"
-          gh release download history -D data --clobber -p r3_fdra_percentile_extra.csv || echo "No SFDI/VPD/HDWI percentiles yet (re-run the one-time history workflow)"
+          gh release download $H -D data --clobber -p r3_fdra_daily_climo.csv || echo "No FDRA history yet (charts show without Average/Max lines)"
+          gh release download $H -D data --clobber -p r3_fdra_percentile_historical.csv || echo "Using the percentile history in the repository"
+          gh release download $H -D data --clobber -p r3_fdra_percentile_extra.csv || echo "No SFDI/VPD/HDWI percentiles yet (re-run the one-time history workflow)"
           # history period files: every period in the release is downloaded; the scripts use the newest (e.g. 2005-2025)
-          gh release download history -D data --clobber -p 'history_*_daily_erc_bi.csv' || echo "No daily history (7-day average percentiles left blank)"
-          gh release download history -D data --clobber -p 'history_*_daily_weather.csv' || echo "No weather history yet (run 'Weather History (one time)'); Climate Card weather percentiles left blank"
+          gh release download $H -D data --clobber -p 'history_*_daily_erc_bi.csv' || echo "No daily history (7-day average percentiles left blank)"
+          gh release download $H -D data --clobber -p 'history_*_daily_weather.csv' || echo "No weather history yet (run 'Weather History (one time)'); Climate Card weather percentiles left blank"
           # hourly downloads per FDRA (built by the daily run); served from the website itself
           mkdir -p site/data/hourly
-          gh release download downloads-hourly-by-fdra -D site/data/hourly --clobber -p '*.zip' || echo "No hourly FDRA downloads yet (built by the next Obs Daily run)"
+          gh release download $D -D site/data/hourly --clobber -p '*.zip' || echo "No hourly FDRA downloads yet (built by the next Obs Daily run)"
 
       - name: Build observed daily FDRA values
         continue-on-error: true

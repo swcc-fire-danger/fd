@@ -1,0 +1,61 @@
+name: Catch Up Observed Data (one time)
+
+# Run by hand only. Pulls every observed hour and day from FEMS for a past period (default: all of 2026)
+# and saves it into the yearly / monthly releases ("2026 · Hourly observed", "2026 · Daily data").
+# Hourly first (one week at a time), then daily (one month at a time); each month is saved as soon as it is done.
+# It can take a few hours. If it stops, run it again with "First day" set to the month shown last in the log.
+# Forecasts cannot be caught up: FEMS does not keep past forecasts.
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "First day (YYYY-MM-DD)"
+        default: "2026-01-01"
+      end_date:
+        description: "Last day (YYYY-MM-DD, empty = today)"
+        default: ""
+      parts:
+        description: "What to catch up"
+        type: choice
+        options: ["hourly and daily", "hourly only", "daily only"]
+        default: "hourly and daily"
+
+permissions:
+  contents: write
+  actions: write        # lets this run start the website rebuild
+
+# Same group as the observed pulls: they wait while this runs, so two runs never save the same file at once
+concurrency:
+  group: fems-data
+  cancel-in-progress: false
+
+jobs:
+  catch-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350        # GitHub's limit is 6 hours; months finished before a stop are already saved
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare (private code + Python)
+        uses: ./.github/actions/prepare
+        with:
+          code-key: ${{ secrets.CODE_DEPLOY_KEY }}
+
+      - name: Catch up observed data
+        env:
+          FEMS_USERNAME: ${{ secrets.FEMS_USERNAME }}
+          FEMS_API_KEY: ${{ secrets.FEMS_API_KEY }}
+        run: |
+          ARGS="--start ${{ inputs.start_date }}"
+          [ -n "${{ inputs.end_date }}" ] && ARGS="$ARGS --end ${{ inputs.end_date }}"
+          [ "${{ inputs.parts }}" = "hourly only" ] && ARGS="$ARGS --skip-daily"
+          [ "${{ inputs.parts }}" = "daily only" ] && ARGS="$ARGS --skip-hourly"
+          python scripts/backfill.py $ARGS
+
+      - name: Refresh the website
+        if: always()
+        run: gh workflow run website.yaml

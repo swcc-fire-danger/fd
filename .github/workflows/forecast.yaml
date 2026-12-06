@@ -10,7 +10,7 @@ permissions:
   actions: write        # lets this run start the website rebuild
 
 concurrency:
-  group: fems-data
+  group: fems-forecast      # its own group: forecast files are never touched by the observed runs
   cancel-in-progress: false
 
 jobs:
