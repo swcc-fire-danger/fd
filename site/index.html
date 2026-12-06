@@ -3398,7 +3398,7 @@ function renderLegend() {
       <div class="lg-sec"><h5>Station ERC-Y Percentile</h5><div class="sub">Today (forecast) vs. each station's 2005–2024 record</div>
         ${ramp(ST_CLASSES.map(c => c.color))}
         <div class="ticks">${ticks.map((t, i) => `<span style="left:${i * 20}%">${t}</span>`).join("")}</div>
-        <div class="row" style="margin-top:4px"><span class="it">${ic("circle", null, null)}No data</span></div></div>
+        <div class="row" style="margin-top:4px"><span class="it">${ic("circle", null, null)}No data, or new station without 2005–2024 history</span></div></div>
       <div class="lg-sec"><h5>Station Markers</h5><div class="sub">Arrow shows the ERC-Y change over the last 3 observed days</div>
         <div class="row"><span class="it">${ic("circle", NEUTRAL, null)}FDRA station</span><span class="it">${ic("diamond", NEUTRAL, null)}Other station</span></div>
         <div class="row"><span class="it">${ic("circle", NEUTRAL, "up")}Increase</span><span class="it">${ic("circle", NEUTRAL, "down")}Decrease</span><span class="it">${ic("circle", NEUTRAL, "flat")}No change</span></div></div>
@@ -4620,7 +4620,8 @@ function startMap() {
       if (id !== hoverSt) {
         hoverSt = id; drawStations();
         const s = META.stations.find(x => x.id === id) || {};
-        tip.innerHTML = `<b>${esc(s.name || "Station")}</b><span>Station ${esc(id)}</span>`;
+        const noHist = s.map && s.map.pct == null && (s.map.erc != null || s.map.erc_obs != null);
+        tip.innerHTML = `<b>${esc(s.name || "Station")}</b><span>Station ${esc(id)}</span>${noHist ? `<span>New station: no 2005–2024 history in FEMS, so no percentile color yet</span>` : ""}`;
       }
       const sp = view.toScreen(st.graphic.geometry);   // anchor the tip just above the marker
       tip.style.left = sp.x + "px"; tip.style.top = (sp.y - 18) + "px";
