@@ -870,6 +870,52 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .fdc-print .fdc-panel{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px}
 .fdc-print svg{width:100%;height:auto}
 .fdc-print .xh,.fdc-print .dots{display:none}
+/* Breakpoint Check page (Admins) */
+.fdc-side.bp-side{position:static;max-height:none;overflow:visible}
+.bp-side .bp-lims{margin-top:4px}
+.bp-lim{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px}
+.bp-lim i{width:11px;height:11px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.12)}
+.bp-lim span{flex:1;color:var(--ink-2)}
+.bp-lim input{width:74px;font:inherit;font-size:13.5px;font-weight:700;padding:4px 8px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--ink);text-align:right}
+.bp-lim.ex span{color:var(--ink-3);font-size:12.5px}
+.bp-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bp-btns .btn.sm{font-size:12.5px;padding:5px 10px;height:auto}
+.bp-err{color:#a32d2d;font-size:12.5px;font-weight:600;margin-top:6px}.bp-err:empty{display:none}
+.bp-yrs{display:flex;align-items:center;gap:6px}.bp-yrs select{flex:1}.bp-yrs span{font-size:12.5px;color:var(--ink-3)}
+.bp-mon{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px}
+.bp-mon button{font:inherit;font-size:12px;font-weight:600;padding:5px 0;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink-3);cursor:pointer}
+.bp-mon button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.bp-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bp-lead{font-size:14.5px;line-height:1.55;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:0 10px 10px 0;padding:10px 14px}
+.bp-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bp-card h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bp-card h3 small{font-size:12px;font-weight:500;color:var(--ink-3)}
+.bp-card h3 select{margin-left:auto;font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--ink)}
+.bp-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.bp-bar{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.bp-bar .b{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.bp-bar .b i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:700;color:var(--cls-ink);border-right:1px solid rgba(255,255,255,.7)}
+.bp-tbl{width:100%}.bp-tbl td,.bp-tbl th{padding:5px 8px}
+.bp-chip{display:inline-block;min-width:78px;padding:2px 8px;border-radius:5px;font-weight:700;font-size:12.5px;color:var(--cls-ink)}
+.bp-fit tr.sel td{background:rgba(10,42,85,.06)}.bp-fit td small{color:var(--ink-3);font-weight:600}
+.bp-v{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.bp-v.ok{background:#e3f1d4;color:#27500a}.bp-v.lo{background:#fde3e3;color:#791f1f}.bp-v.hi{background:#fcefd6;color:#633806}.bp-v.best{background:var(--navy);color:#fff}
+.bp-mx td{cursor:pointer;min-width:58px}.bp-mx td:hover{outline:2px solid var(--navy);outline-offset:-2px}
+.bp-srow{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;margin:4px 0;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.bp-strip{width:100%;height:18px;border-radius:4px;display:block}
+.bp-srow.ax div{display:grid;grid-template-columns:repeat(12,1fr)}.bp-srow.ax em{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-3)}
+.bp-ms{display:flex;gap:6px;align-items:flex-end;height:120px;padding-top:16px}
+.bp-m{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.bp-m i{width:100%;max-width:34px;background:#f4b183;border-radius:4px 4px 0 0}
+.bp-m span{font-size:11px;font-weight:700;color:var(--ink-3);margin-top:3px}.bp-m em{position:absolute;top:0;font-style:normal;font-size:10.5px;color:var(--ink-2)}
+.bp-print .bp-mx td{cursor:default}.bp-print .bp-card,.bp-print .bp-lead{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px}
+.bp-fit td.fmc{vertical-align:middle;text-align:left;white-space:nowrap}.bp-fit td.fmc small{display:block;font-size:11px;color:var(--ink-3);font-weight:600}
+.bp-fit td.fmc .bp-v{margin:3px 0 0}.bp-fit tr.g0 td{border-top:2px solid var(--line-strong)}.bp-fit td.ix{font-weight:700;color:var(--ink-2)}
+.bp-fit td.tb{font-weight:700;color:var(--navy)}
+.bp-at{margin-top:10px;font-size:13px;line-height:1.7;color:var(--ink-2)}.bp-at b{color:var(--ink)}
+.bp-mx td small{display:block;font-size:10.5px;font-weight:600;opacity:.8;margin-top:1px}
+.bp-yb{display:flex;align-items:center;gap:6px;min-width:160px}.bp-yb i{display:block;height:12px;border-radius:3px;min-width:1px}.bp-yb em{font-style:normal;font-size:12px;color:var(--ink-2)}
+.bp-yrs-t td{padding:3px 8px}
 /* charts page: side panel + charts */
 .fdc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
 .fdc-side{position:sticky;top:180px;max-height:calc(100vh - 200px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -1257,6 +1303,11 @@ footer.site-foot{margin-top:40px;background:var(--hdr-bg);border-top:4px solid #
     <div class="acc-tools"><input type="search" id="accHQ" placeholder="Search history" autocomplete="off"></div>
     <div class="tbl-scroll"><table class="acc-hist"><thead><tr><th>When</th><th>Done by</th><th>Change</th><th>Person</th><th>Access</th></tr></thead><tbody id="accHist"></tbody></table></div>
   </div>
+</section>
+<section class="wrap acc hp fa ccx" id="bpPage" hidden aria-labelledby="bpTitle">
+  <button class="acc-back" id="bpBack" type="button">← Back to fire danger</button>
+  <div class="acc-head"><div><h2 id="bpTitle">Breakpoint Check</h2><p id="bpSub"></p></div><div class="btns"><button class="btn" type="button" id="bpCsv">Download daily ratings (CSV)</button><button class="btn" type="button" id="bpPrint">Print / Save as PDF</button></div></div>
+  <div id="bp"><div class="muted">Loading…</div></div>
 </section>
 <section class="wrap acc hp ccx" id="histPage" hidden aria-labelledby="hpTitle">
   <button class="acc-back" id="hpBack" type="button">← Back to fire danger</button>
@@ -1851,6 +1902,7 @@ async function refreshOfficial(quiet) {
     await loadLeaders(); accessReady = true; await loadRatings();
     redrawOfficial();
     $("#adminBtn").hidden = !canManageAnyone();
+    bpAccess();
     paintWho();
     if (canManageAnyone()) preloadMembers();
   } catch (e) {
@@ -2247,9 +2299,10 @@ function renderView() {
   if (!state.zone) {               // leadership view
     el.innerHTML = `<section class="panel"><div class="phead hp-phead"><div><h2>Southwest fire danger outlook</h2>
         <div class="pmeta">${META.fdras.length} FDRAs across ${ZONES().length} zones. Select a zone above or a row below for details.</div></div>
-        ${canUseData() ? `<span class="ccx"><button class="btn primary" type="button" id="hpOpen" title="Historical percentiles and percentile rankings for every FDRA">${ICON_CHART}Historical Percentiles</button></span>` : ""}</div>
+        ${canUseData() ? `<span class="ccx"><button class="btn primary" type="button" id="hpOpen" title="Historical percentiles and percentile rankings for every FDRA">${ICON_CHART}Historical Percentiles</button></span>` : ""}${canBp() ? `<span class="ccx"><button class="btn" type="button" id="bpOpen" title="Admins only: test fire danger breakpoints against 2005–2024 history">Breakpoint Check</button></span>` : ""}</div>
         ${legendHtml(null)}${stateBlocks()}</section>`;
     if ($("#hpOpen")) $("#hpOpen").onclick = openHist;
+    if ($("#bpOpen")) $("#bpOpen").onclick = () => openBp();
     return;
   }
   if (!state.fdra) {               // zone view
@@ -2608,13 +2661,15 @@ function paintDataAccess() {
     if ($("#climDlg").open) $("#climDlg").close();
     closeHist(); closeAcc(); closeCharts();
   }
+  if (!canBp()) closeBp();
+  else if (location.hash === "#breakpoints" && $("#bpPage").hidden) openBp();
   if (ok !== dataAccessShown) { dataAccessShown = ok; if (META) renderView(); }
   if (ok && location.hash === "#percentiles" && $("#histPage").hidden) openHist();
   if (ok && location.hash.startsWith("#accuracy") && $("#faPage").hidden) openAcc(decodeURIComponent(location.hash.split("/")[1] || ""));
 }
 async function openHist() {
   if (!canUseData()) return;
-  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; $("#histPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#histPage").hidden = false; $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#percentiles"); } catch (e) {}
   window.scrollTo(0, 0);
   try { await loadClimate(); } catch (e) { $("#hpBody").innerHTML = `<div class="nodata">Historical percentiles could not be loaded (${esc(e.message)}).</div>`; return; }
@@ -2842,7 +2897,7 @@ async function openAcc(zone) {
 }
 function closeAcc() {
   if ($("#faPage").hidden) return;
-  $("#faPage").hidden = true; $("main.wrap").hidden = false; faTipHide();
+  $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("main.wrap").hidden = false; faTipHide();
   setHash(); mapApi?.refresh();
 }
 $("#faBack").onclick = () => { closeAcc(); go(state.zone, null); };
@@ -3573,6 +3628,307 @@ function chPrint(f) {
     `<div class="fdc-print">${leg}${stack.innerHTML}</div>`);
 }
 $("#chBack").onclick = () => { const k = fdcF && fdcF.key; closeCharts(); if (k) go(FDRA[k].zone, k); };
+/* ---------- Breakpoint Check (Admins only): test breakpoints against each FDRA's 2005-2024 FEMS history ----------
+   Nothing typed here changes the site; it only shows what the numbers would have meant in the past. */
+const canBp = () => !!auth.user && (isRoot(ME()) || isAdminU(ME()));
+const BP_GRID = [[0, 0, 0, 1, 1], [0, 1, 1, 1, 2], [1, 1, 2, 2, 3], [1, 2, 3, 3, 4], [2, 3, 3, 4, 4]];   // starting matrix (rows = BI class, columns = ERC class)
+const BP_PCTS = [35, 65, 85, 98];   // the interim percentile legend: Low <35th, Moderate 35-64, High 65-84, Very High 85-97, Extreme 98+
+const BP_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const BP_AB = ["L", "M", "H", "VH", "E"];
+const BP_CACHE = {};
+let bp = null;   // this person's settings, in memory only
+let bpShown = null;
+function bpAccess() {   // after sign-in and access load: show or hide the Overview button and the page
+  const v = canBp();
+  if (v !== bpShown) { bpShown = v; if (META && !state.zone) renderView(); }
+  if (!v) closeBp(); else if (location.hash === "#breakpoints" && $("#bpPage").hidden) openBp();
+}
+
+const bpData = async f => BP_CACHE[f.slug] ||= fetch(`data/bpcheck/${encodeURIComponent(f.slug)}.json`, {cache: "no-cache"})
+  .then(r => r.ok ? r.json() : null).catch(() => null);
+const bpCls = (v, lim) => { if (v == null) return null; for (let i = 0; i < lim.length; i++) if (v <= lim[i]) return i; return lim.length; };
+const bpRound = v => v == null ? null : v >= 20 ? Math.round(v) : Math.round(v * 10) / 10;
+function bpRoll(arr, w) {   // w-day average ending on each day; any missing day leaves that window blank
+  if (w <= 1) return arr;
+  const out = new Array(arr.length).fill(null); let s = 0, n = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const a = arr[i]; if (a != null) { s += a; n++; }
+    if (i >= w) { const b = arr[i - w]; if (b != null) { s -= b; n--; } }
+    if (i >= w - 1 && n === w) out[i] = Math.round(s / w * 100) / 100;
+  }
+  return out;
+}
+const bpPct = (sorted, p) => { if (!sorted.length) return null; const x = (sorted.length - 1) * p / 100, lo = Math.floor(x), hi = Math.ceil(x);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (x - lo); };
+const bpDate = (D, i) => new Date(Date.UTC(+D.start.slice(0, 4), +D.start.slice(5, 7) - 1, +D.start.slice(8, 10) + i));
+
+function bpDefaults(f, D) {
+  const P = f.planner, own = f.fuel_model || "Y";
+  const fm = D && D.fm[own] ? own : D ? Object.keys(D.fm)[0] : own;
+  const s = {key: f.key, fm, win: P && P.window > 1 ? P.window : 1, y0: D ? D.period[0] : 2005, y1: D ? D.period[1] : 2024,
+    months: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), year: D ? D.period[1] : 2024, err: ""};
+  if (P) Object.assign(s, {method: P.grid ? "matrix" : "erc", erc: P.erc.slice(), bi: P.bi ? P.bi.slice() : null, grid: (P.grid || BP_GRID).map(r => r.slice())});
+  else Object.assign(s, {method: "matrix", erc: null, bi: null, grid: BP_GRID.map(r => r.slice())});
+  s.cur = P ? {method: P.grid ? "matrix" : "erc", fm: own, win: P.window > 1 ? P.window : 1, erc: P.erc.slice(), bi: P.bi ? P.bi.slice() : null, grid: P.grid} : null;
+  if (D && (!s.erc || !s.bi)) { const sug = bpSuggest(s, D); s.erc ||= sug.erc; s.bi ||= sug.bi; }
+  return s;
+}
+// the days in the chosen years and months, with the chosen average, for one fuel model
+function bpSeries(D, fm, win, s) {
+  const d = D.fm[fm]; if (!d) return null;
+  const erc = bpRoll(d.erc, win), bi = bpRoll(d.bi, win), idx = [];
+  for (let i = 0; i < erc.length; i++) {
+    const t = bpDate(D, i), y = t.getUTCFullYear(), m = t.getUTCMonth() + 1;
+    if (y >= s.y0 && y <= s.y1 && s.months.has(m)) idx.push(i);
+  }
+  return {erc, bi, idx, rule: d.rule};
+}
+function bpSuggest(s, D) {
+  const S = bpSeries(D, s.fm, s.win, s);
+  const tops = k => { const v = S ? S.idx.map(i => S[k][i]).filter(x => x != null).sort((a, b) => a - b) : [];
+    if (!v.length) return [10, 20, 30, 40];
+    const out = BP_PCTS.map(p => bpRound(bpPct(v, p)));
+    for (let i = 1; i < out.length; i++) if (out[i] <= out[i - 1]) out[i] = bpRound(out[i - 1] + (out[i - 1] >= 20 ? 1 : 0.1));
+    return out; };
+  return {erc: tops("erc"), bi: tops("bi")};
+}
+// share of days in each rating for one set of breakpoints
+function bpRate(S, t) {
+  const n = [0, 0, 0, 0, 0], byMon = Array.from({length: 12}, () => [0, 0]), day = new Map(), cells = Array.from({length: 5}, () => [0, 0, 0, 0, 0]); let tot = 0;
+  for (const i of S.idx) {
+    const e = bpCls(S.erc[i], t.erc); if (e == null) continue;
+    let r = e;
+    if (t.method === "matrix") { const b = bpCls(S.bi[i], t.bi); if (b == null) continue; r = t.grid[b][e]; cells[b][e]++; }
+    n[r]++; tot++; day.set(i, r);
+    const m = S.mon[i]; byMon[m][1]++; if (r >= 2) byMon[m][0]++;
+  }
+  return {n, tot, share: n.map(x => tot ? x / tot : 0), byMon, day, cells};
+}
+function bpValid(s) {
+  const bad = lim => !lim || lim.length !== 4 || lim.some(v => v == null || isNaN(v)) || lim.some((v, i) => i && v <= lim[i - 1]);
+  if (bad(s.erc)) return "ERC: enter 4 numbers, each higher than the one before.";
+  if (s.method === "matrix" && bad(s.bi)) return "BI: enter 4 numbers, each higher than the one before.";
+  if (!s.months.size) return "Pick at least one month.";
+  if (s.y0 > s.y1) return "The first year must be before the last year.";
+  return "";
+}
+
+async function openBp(key) {
+  if (!canBp()) return;
+  closeHist(); closeAcc(); closeCharts();
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#bpPage").hidden = false; $("#drawer").classList.remove("show");
+  try { history.replaceState(null, "", "#breakpoints"); } catch (e) {}
+  window.scrollTo(0, 0);
+  const list = META.fdras.filter(f => !f.noData);
+  const f = FDRA[key] || (bp && FDRA[bp.key]) || FDRA[state.fdra] || list.sort((a, b) => zoneLabel(a.zone).localeCompare(zoneLabel(b.zone)) || a.name.localeCompare(b.name))[0];
+  await bpPick(f.key);
+}
+function closeBp() {
+  if (!$("#bpPage") || $("#bpPage").hidden) return;
+  $("#bpPage").hidden = true; $("main.wrap").hidden = false;
+  setHash(); mapApi?.refresh();
+}
+async function bpPick(key) {
+  const f = FDRA[key]; $("#bp").innerHTML = `<div class="muted">Loading ${esc(f.name)} history…</div>`;
+  const D = await bpData(f);
+  bp = bpDefaults(f, D); bp.D = D;
+  bpRender();
+}
+
+function bpSide(f) {
+  const s = bp, D = s.D, fms = D ? Object.keys(D.fm).sort() : [];
+  const opts = Object.entries(BY_ZONE).sort((a, b) => zoneLabel(a[0]).localeCompare(zoneLabel(b[0])))
+    .map(([z, l]) => `<optgroup label="${esc(zoneLabel(z))}">${l.filter(x => !x.noData).map(x => `<option value="${esc(x.key)}"${x.key === s.key ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("");
+  const seg = (name, items, val) => `<div class="fdc-seg">${items.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${String(v) === String(val) ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
+  const yrs = D ? Array.from({length: D.period[1] - D.period[0] + 1}, (_, i) => D.period[0] + i) : [];
+  const ysel = (id, v) => `<select id="${id}">${yrs.map(y => `<option${y === v ? " selected" : ""}>${y}</option>`).join("")}</select>`;
+  const lims = (k, lab) => `<div class="bp-lims"><div class="fdc-sub">${lab}</div>${CLASSES.slice(0, 4).map((c, i) =>
+      `<label class="bp-lim"><i style="background:${c.color}"></i><span>${esc(c.name)} up to</span><input type="number" step="0.1" data-lim="${k}" data-i="${i}" value="${s[k] ? s[k][i] : ""}"></label>`).join("")}
+    <div class="bp-lim ex"><i style="background:${CLASSES[4].color}"></i><span>${esc(CLASSES[4].name)}: above ${s[k] ? s[k][3] : "—"}</span></div></div>`;
+  return `<div class="fdc-side bp-side">
+    <div class="fdc-s"><div class="fdc-q"><b>1</b><span>FDRA</span></div><select id="bpFdra">${opts}</select>
+      <div class="fdc-n">${f.planner ? `Uses its own breakpoints (${esc(f.planner.label)}).` : "Uses the VPD × SFDI method now; start from the suggested numbers."}</div></div>
+    <div class="fdc-s"><div class="fdc-q"><b>2</b><span>Method and fuel model</span></div>
+      ${seg("bpM", [["erc", "ERC only"], ["matrix", "ERC × BI"]], s.method)}
+      <div class="fdc-sub">Fuel model</div>${fms.length ? seg("bpFm", fms.map(x => [x, x]), s.fm) : `<div class="fdc-n">No history for this FDRA yet.</div>`}
+      <div class="fdc-sub">Values</div>${seg("bpW", [[1, "Daily"], [3, "3-day avg"], [7, "7-day avg"]], s.win)}</div>
+    <div class="fdc-s"><div class="fdc-q"><b>3</b><span>Breakpoints</span></div>
+      ${lims("erc", `ERC-${esc(s.fm)}`)}${s.method === "matrix" ? lims("bi", `BI-${esc(s.fm)}`) : ""}
+      <div class="bp-btns">${s.cur ? `<button class="btn sm" type="button" id="bpReset">Use current</button>` : ""}<button class="btn sm" type="button" id="bpSug" title="Numbers at the 35th, 65th, 85th and 98th percentiles of the chosen years and months">Suggest from history</button></div>
+      <div class="bp-err" id="bpErr">${esc(s.err)}</div></div>
+    <div class="fdc-s"><div class="fdc-q"><b>4</b><span>Years and months</span></div>
+      <div class="bp-yrs">${ysel("bpY0", s.y0)}<span>to</span>${ysel("bpY1", s.y1)}</div>
+      <div class="bp-mon">${BP_MON.map((m, i) => `<button type="button" class="${s.months.has(i + 1) ? "on" : ""}" data-mon="${i + 1}">${m}</button>`).join("")}</div>
+      <div class="bp-btns"><button class="btn sm" type="button" data-mset="all">All year</button><button class="btn sm" type="button" data-mset="fire">Apr–Jul</button></div></div>
+  </div>`;
+}
+function bpMatrixEd(s, T) {
+  if (s.method !== "matrix") return "";
+  const cols = [0, 1, 2, 3, 4];
+  return `<div class="fdc-panel bp-card"><h3>Test matrix <small>Click a cell to change its rating</small></h3>
+    <table class="bpt mtx bp-mx"><thead><tr><th>ERC-${esc(s.fm)} ↓ / BI-${esc(s.fm)} →</th>${cols.map(b => `<th>${plannerRange(s.bi, b)}</th>`).join("")}</tr></thead><tbody>
+    ${cols.map(e => `<tr><th>${plannerRange(s.erc, e)}</th>${cols.map(b => { const c = s.grid[b][e];
+      const sh = T && T.tot ? T.cells[b][e] / T.tot * 100 : null;
+      return `<td style="background:${CLASSES[c].color}" data-cell="${b},${e}" title="${esc(CLASSES[c].name)}: click to change"><b>${BP_AB[c]}</b>${sh != null ? `<small>${sh === 0 ? "0" : sh < 1 ? "<1" : Math.round(sh)}% of days</small>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table>${s.cur && s.cur.grid ? `<div class="bp-btns"><button class="btn sm" type="button" id="bpGridReset">Use current matrix</button></div>` : ""}</div>`;
+}
+function bpBars(rows) {
+  return `<div class="bp-bars">${rows.map(([lab, R]) => `<div class="bp-bar"><span class="l">${esc(lab)}</span><span class="b">${R.share.map((x, i) => x > 0 ?
+    `<i style="width:${(x * 100).toFixed(2)}%;background:${CLASSES[i].color}" title="${esc(CLASSES[i].name)} ${(x * 100).toFixed(1)}%">${x >= 0.06 ? Math.round(x * 100) + "%" : ""}</i>` : "").join("")}</span></div>`).join("")}</div>`;
+}
+function bpStrip(D, R, y) {
+  const days = [];
+  for (const [i, r] of R.day) { const t = bpDate(D, i); if (t.getUTCFullYear() === y) days.push([Math.round((t - Date.UTC(y, 0, 1)) / 864e5), r]); }
+  const W = 732, cw = W / 366;
+  return `<svg viewBox="0 0 ${W} 16" class="bp-strip" preserveAspectRatio="none"><rect width="${W}" height="16" fill="var(--surface-2)"/>${days.map(([d, r]) =>
+    `<rect x="${(d * cw).toFixed(1)}" width="${(cw + .4).toFixed(1)}" height="16" fill="${CLASSES[r].color}"/>`).join("")}</svg>`;
+}
+function bpResults(f) {
+  const s = bp, D = s.D;
+  if (!D) return `<div class="nodata"><b>No 2005–2024 history for this FDRA yet.</b><br>Run "Breakpoint Check History (one time)" in GitHub Actions, then rebuild the website.</div>`;
+  if (s.err) return `<div class="nodata">${esc(s.err)}</div>`;
+  const mon = new Array(D.fm[s.fm].erc.length);
+  for (let i = 0; i < mon.length; i++) mon[i] = bpDate(D, i).getUTCMonth();
+  const S = bpSeries(D, s.fm, s.win, s); S.mon = mon;
+  const T = bpRate(S, s), C = s.cur && D.fm[s.cur.fm] ? bpRate(Object.assign(bpSeries(D, s.cur.fm, s.cur.win, s), {mon}), s.cur) : null;
+  if (!T.tot) return `<div class="nodata">No days with values for these settings.</div>`;
+  const pctTxt = x => (x * 100 < 1 && x > 0 ? (x * 100).toFixed(1) : Math.round(x * 100)) + "%";
+  const nYrs = s.y1 - s.y0 + 1, hi = R => R.share[2] + R.share[3] + R.share[4];
+  const idx = s.method === "matrix" ? `ERC-${s.fm} × BI-${s.fm}` : `ERC-${s.fm}`, avg = s.win > 1 ? `, ${s.win}-day average` : "";
+  const per = `${s.y0}–${s.y1}${s.months.size < 12 ? ", " + [...s.months].sort((a, b) => a - b).map(m => BP_MON[m - 1]).join(" ") : ""}`;
+  // fuel model fit: the full spread of each fuel model, and how often it passes the top (Extreme) breakpoint
+  const SPREAD = [["Lowest", 0], ["25th", 25], ["Normal", 50], ["75th", 75], ["90th", 90], ["97th", 97], ["Highest", 100]];
+  const keys = s.method === "matrix" ? ["erc", "bi"] : ["erc"];
+  const fit = Object.keys(D.fm).sort().map(fm => {
+    const X = bpSeries(D, fm, s.win, s), q = {};
+    for (const k of keys) {
+      const v = X.idx.map(i => X[k][i]).filter(x => x != null).sort((a, b) => a - b), top = s[k][3];
+      q[k] = {n: v.length, sp: SPREAD.map(([, p]) => bpPct(v, p)), above: v.length ? v.filter(x => x > top).length / v.length : null,
+        at: v.length ? s[k].map(t => { let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; v[m] <= t ? lo = m + 1 : hi = m; } return Math.round(lo / v.length * 100); }) : null};
+    }
+    const score = keys.reduce((a, k) => a + Math.abs(Math.log(((q[k].above ?? 0) + 0.001) / 0.03)), 0);
+    return {fm, q, score, rule: X.rule};
+  });
+  const best = fit.filter(x => x.q.erc.n >= 365).sort((a, b) => a.score - b.score)[0];
+  const verdict = x => x == null || x.above == null ? "" : x.above < 0.003 ? `<span class="bp-v lo">Rarely reached</span>` : x.above > 0.15 ? `<span class="bp-v hi">Reached often</span>` : `<span class="bp-v ok">Fits</span>`;
+  const n1 = v => v == null ? "—" : fmtNum(v, v < 20 ? 1 : 0);
+  const KN = {erc: "ERC", bi: "BI"};
+  const fitRows = fit.map(x => keys.map((k, j) => { const r = x.q[k];
+    return `<tr class="${x.fm === s.fm ? "sel" : ""}${j === 0 ? " g0" : ""}">${j === 0 ? `<td rowspan="${keys.length}" class="fmc"><b>${esc(x.fm)}</b>${x.fm === (f.fuel_model || "Y") ? `<small>current</small>` : ""}${best && x.fm === best.fm ? `<span class="bp-v best">Best fit</span>` : ""}</td>` : ""}
+      <td class="ix">${KN[k]}-${esc(x.fm)}</td>${r.sp.map(v => `<td>${n1(v)}</td>`).join("")}<td class="tb">${esc(String(s[k][3]))}</td><td>${r.above == null ? "—" : pctTxt(r.above)} ${verdict(r)}</td></tr>`; }).join("")).join("");
+  const sel = fit.find(x => x.fm === s.fm);
+  const atTxt = sel ? keys.map(k => `${KN[k]}-${esc(s.fm)} ${s[k].map((t, i) => `<b>${esc(String(t))}</b> = ${sel.q[k].at[i]}th`).join(" · ")}`).join("<br>") : "";
+  const sentence = `With these breakpoints, ${esc(f.name)} would have been <b>High or above on ${pctTxt(hi(T))} of days</b> (about ${Math.round(hi(T) * T.tot / nYrs)} days a year) and <b>Extreme on ${pctTxt(T.share[4])}</b>`
+    + (C ? `. Its current breakpoints give High or above on ${pctTxt(hi(C))} and Extreme on ${pctTxt(C.share[4])}.` : ".")
+    + (best && best.fm !== s.fm ? ` These numbers fit fuel model <b>${esc(best.fm)}</b> better than ${esc(s.fm)}.` : "");
+  const ystrip = Math.min(Math.max(s.year, s.y0), s.y1);
+  const ysel = `<select id="bpYear">${Array.from({length: nYrs}, (_, i) => s.y0 + i).map(y => `<option${y === ystrip ? " selected" : ""}>${y}</option>`).join("")}</select>`;
+  const mBars = R => R.byMon.map(([h, t], m) => s.months.has(m + 1) ? `<div class="bp-m"><i style="height:${t ? Math.max(2, h / t * 100) : 0}%"></i><span>${BP_MON[m][0]}</span><em>${t ? Math.round(h / t * 100) + "%" : ""}</em></div>` : "").join("");
+  return `<div class="fdc-sum">${esc(f.name)} · ${esc(idx)}${esc(avg)} · ${esc(per)}</div>
+    <div class="bp-lead">${sentence}</div>
+    ${S.rule === "some" ? `<div class="fdc-n">Some days use only the stations that reported (a station in this FDRA has no full 2005–2024 history in FEMS).</div>` : ""}
+    <div class="fdc-panel bp-card"><h3>How often each rating would have happened <small>${fmtNum(T.tot)} days</small></h3>
+      ${bpBars([["Test", T], ...(C ? [["Current", C]] : [])])}
+      <table class="bpt bp-tbl"><thead><tr><th>Fire Danger</th><th>Test</th><th>Days a year</th>${C ? "<th>Current</th><th>Change</th>" : ""}</tr></thead><tbody>
+      ${CLASSES.map((c, i) => `<tr><td><span class="bp-chip" style="background:${c.color}">${esc(c.name)}</span></td><td>${pctTxt(T.share[i])}</td><td>${Math.round(T.n[i] / nYrs)}</td>
+        ${C ? `<td>${pctTxt(C.share[i])}</td><td>${(() => { const d = Math.round((T.share[i] - C.share[i]) * 100); return d ? (d > 0 ? "+" : "") + d + " pts" : "same"; })()}</td>` : ""}</tr>`).join("")}</tbody></table>
+      ${C && (C.tot !== T.tot || s.cur.fm !== s.fm || s.cur.win !== s.win) ? `<div class="fdc-n">Current uses its own setup (fuel model ${esc(s.cur.fm)}${s.cur.win > 1 ? `, ${s.cur.win}-day average` : ""}) over the same years and months.</div>` : ""}</div>
+    ${bpMatrixEd(s, T)}
+    <div class="fdc-panel bp-card"><h3>Which fuel model fits these breakpoints <small>Days above the top (Extreme) breakpoint: about 2–5% is typical</small></h3>
+      <div class="tbl-scroll"><table class="bpt bp-tbl bp-fit"><thead><tr><th>Fuel model</th><th>Index</th>${SPREAD.map(([l]) => `<th>${l}</th>`).join("")}<th>Top breakpoint</th><th>Days above top</th></tr></thead><tbody>${fitRows}</tbody></table></div>
+      <div class="bp-at"><div class="fdc-sub">Where your breakpoints fall in fuel model ${esc(s.fm)}'s history (percentile)</div>${atTxt}
+        <div class="fdc-n">For comparison, the interim percentile legend puts the breaks near the 35th, 65th, 85th and 98th. Normal = middle (50th percentile) day. FDRA values are the average of its reporting stations, ${esc(per)}${esc(avg)}.</div></div></div>
+    <div class="fdc-panel bp-card"><h3>Season view <small>Each day's rating</small> ${ysel}</h3>
+      <div class="bp-srow"><span>Test</span>${bpStrip(D, T, ystrip)}</div>${C ? `<div class="bp-srow"><span>Current</span>${bpStrip(D, C, ystrip)}</div>` : ""}
+      <div class="bp-srow ax"><span></span><div>${BP_MON.map(m => `<em>${m}</em>`).join("")}</div></div>
+      <div class="fdc-sub" style="margin-top:12px">High or above, by month (test)</div><div class="bp-ms">${mBars(T)}</div></div>
+    ${bpYears(D, T, C, s)}
+    ${bpWorst(D, S, T, C, s)}`;
+}
+function bpYears(D, T, C, s) {
+  const Y = {}; const add = (R, key) => { for (const [i, r] of R.day) { const y = bpDate(D, i).getUTCFullYear(), o = Y[y] ||= {t: [0, 0, 0], c: [0, 0, 0]}; o[key][2]++; if (r >= 2) o[key][0]++; if (r === 4) o[key][1]++; } };
+  add(T, "t"); if (C) add(C, "c");
+  const ys = Object.keys(Y).sort(), mx = Math.max(1, ...ys.map(y => Math.max(Y[y].t[0], Y[y].c[0])));
+  const bar = (v, col) => `<span class="bp-yb"><i style="width:${v / mx * 100}%;background:${col}"></i><em>${v}</em></span>`;
+  return `<div class="fdc-panel bp-card"><h3>Year by year <small>Days rated High or above, and Extreme</small></h3>
+    <div class="tbl-scroll"><table class="bpt bp-tbl bp-yrs-t"><thead><tr><th>Year</th><th>Test: High or above</th><th>Test: Extreme</th>${C ? "<th>Current: High or above</th><th>Current: Extreme</th>" : ""}</tr></thead><tbody>
+    ${ys.map(y => `<tr><td><b>${y}</b></td><td>${bar(Y[y].t[0], CLASSES[2].color)}</td><td>${Y[y].t[1]}</td>${C ? `<td>${bar(Y[y].c[0], CLASSES[2].color)}</td><td>${Y[y].c[1]}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
+}
+function bpWorst(D, S, T, C, s) {
+  const top = S.idx.filter(i => S.erc[i] != null).sort((a, b) => S.erc[b] - S.erc[a] || (S.bi[b] ?? 0) - (S.bi[a] ?? 0)).slice(0, 20);
+  const chip = r => r == null ? "—" : `<span class="bp-chip" style="background:${CLASSES[r].color}">${esc(CLASSES[r].name)}</span>`;
+  const md = i => bpDate(D, i).toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
+  const ext = top.filter(i => T.day.get(i) === 4).length;
+  return `<div class="fdc-panel bp-card"><h3>Highest 20 days in the history <small>Ranked by ERC-${esc(s.fm)}${s.win > 1 ? ` (${s.win}-day average)` : ""}; ${ext} of 20 rated Extreme with the test numbers</small></h3>
+    <div class="tbl-scroll"><table class="bpt bp-tbl"><thead><tr><th>#</th><th>Date</th><th>ERC-${esc(s.fm)}</th><th>BI-${esc(s.fm)}</th><th>Test</th>${C ? "<th>Current</th>" : ""}</tr></thead><tbody>
+    ${top.map((i, k) => `<tr><td>${k + 1}</td><td style="text-align:left">${esc(md(i))}</td><td>${fmtNum(S.erc[i], 1)}</td><td>${S.bi[i] == null ? "—" : fmtNum(S.bi[i], 1)}</td><td>${chip(T.day.get(i))}</td>${C ? `<td>${chip(C.day.get(i))}</td>` : ""}</tr>`).join("")}
+    </tbody></table></div><div class="fdc-n">Check these against fires and busy days you remember: the worst days should rate Very High or Extreme.</div></div>`;
+}
+function bpCsv() {
+  if (!bp || !bp.D || bp.err) return;
+  const s = bp, D = s.D, f = FDRA[s.key], mon = new Array(D.fm[s.fm].erc.length).fill(0).map((_, i) => bpDate(D, i).getUTCMonth());
+  const S = Object.assign(bpSeries(D, s.fm, s.win, s), {mon}), T = bpRate(S, s);
+  const C = s.cur && D.fm[s.cur.fm] ? bpRate(Object.assign(bpSeries(D, s.cur.fm, s.cur.win, s), {mon}), s.cur) : null;
+  const rows = [["Date", `ERC-${s.fm}${s.win > 1 ? ` (${s.win}-day avg)` : ""}`, `BI-${s.fm}${s.win > 1 ? ` (${s.win}-day avg)` : ""}`, "Test rating", ...(C ? ["Current rating"] : [])]];
+  for (const i of S.idx) { const t = T.day.get(i); if (t == null) continue;
+    rows.push([bpDate(D, i).toISOString().slice(0, 10), S.erc[i] ?? "", S.bi[i] ?? "", CLASSES[t].name, ...(C ? [C.day.has(i) ? CLASSES[C.day.get(i)].name : ""] : [])]); }
+  const head = [`# Breakpoint Check (test only) - ${zoneLabel(f.zone)} ${f.name} FDRA`, `# Test breakpoints: ERC-${s.fm} ${s.erc.join(", ")}${s.method === "matrix" ? ` | BI-${s.fm} ${s.bi.join(", ")}` : ""} (each number is the top of its class)`, "# Source: FEMS 2005-2024 daily history, FDRA average of its reporting stations"];
+  const csv = head.join("\n") + "\n" + rows.map(r => r.map(x => /[",]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+  a.download = `breakpoint-check_${f.slug}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function bpRender() {
+  const f = FDRA[bp.key];
+  $("#bpSub").textContent = "Test fire danger breakpoints against each FDRA's 2005–2024 FEMS history. Nothing here changes the site.";
+  $("#bp").innerHTML = `<div class="fdc-layout">${bpSide(f)}<div class="bp-main" id="bpMain">${bpResults(f)}</div></div>`;
+}
+function bpRefresh() {   // results only, so typing in the boxes keeps its place
+  bp.err = bpValid(bp);
+  $("#bpErr") && ($("#bpErr").textContent = bp.err);
+  document.querySelectorAll(".bp-lims").forEach(box => { const inp = box.querySelector("input[data-lim]"); if (!inp) return; const k = inp.dataset.lim, el = box.querySelector(".bp-lim.ex span");
+    if (el && bp[k]) el.textContent = `${CLASSES[4].name}: above ${bp[k][3] ?? "—"}`; });
+  $("#bpMain").innerHTML = bpResults(FDRA[bp.key]);
+}
+document.addEventListener("change", e => {
+  if (!bp || !e.target.closest("#bpPage")) return;
+  const t = e.target;
+  if (t.id === "bpFdra") return bpPick(t.value);
+  if (t.name === "bpM") { bp.method = t.value; if (bp.method === "matrix" && !bp.bi) bp.bi = bpSuggest(bp, bp.D).bi; }
+  else if (t.name === "bpFm") bp.fm = t.value;
+  else if (t.name === "bpW") bp.win = +t.value;
+  else if (t.id === "bpY0") bp.y0 = +t.value;
+  else if (t.id === "bpY1") bp.y1 = +t.value;
+  else if (t.id === "bpYear") { bp.year = +t.value; return bpRefresh(); }
+  else return;
+  bp.err = bpValid(bp); bpRender();
+});
+document.addEventListener("input", e => {
+  const t = e.target; if (!bp || !t.dataset || !t.dataset.lim || !t.closest("#bpPage")) return;
+  const k = t.dataset.lim, i = +t.dataset.i; bp[k] = bp[k] ? bp[k].slice() : [null, null, null, null];
+  bp[k][i] = t.value === "" ? null : +t.value;
+  bpRefresh();
+});
+document.addEventListener("click", e => {
+  if (!bp || !e.target.closest("#bpPage")) return;
+  const t = e.target.closest("button,td[data-cell]"); if (!t) return;
+  if (t.id === "bpBack") return;
+  if (t.dataset.cell) { const [b, c] = t.dataset.cell.split(",").map(Number); bp.grid[b][c] = (bp.grid[b][c] + 1) % 5; return bpRefresh(); }
+  if (t.dataset.mon) { const m = +t.dataset.mon; bp.months.has(m) ? bp.months.delete(m) : bp.months.add(m); }
+  else if (t.dataset.mset) bp.months = new Set(t.dataset.mset === "all" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [4, 5, 6, 7]);
+  else if (t.id === "bpReset" && bp.cur) Object.assign(bp, {method: bp.cur.method, fm: bp.cur.fm, win: bp.cur.win, erc: bp.cur.erc.slice(), bi: bp.cur.bi ? bp.cur.bi.slice() : bpSuggest(bp, bp.D).bi, grid: (bp.cur.grid || BP_GRID).map(r => r.slice())});
+  else if (t.id === "bpSug") Object.assign(bp, bpSuggest(bp, bp.D));
+  else if (t.id === "bpGridReset" && bp.cur && bp.cur.grid) bp.grid = bp.cur.grid.map(r => r.slice());
+  else return;
+  bp.err = bpValid(bp); bpRender();
+});
+$("#bpBack").onclick = closeBp;
+$("#bpCsv").onclick = bpCsv;
+$("#bpPrint").onclick = () => {
+  if (!bp || !$("#bpMain")) return;
+  const f = FDRA[bp.key], s = bp;
+  const set = `<div class="fdc-n">Breakpoints tested: ERC-${esc(s.fm)} ${s.erc.join(", ")}${s.method === "matrix" ? ` · BI-${esc(s.fm)} ${s.bi.join(", ")}` : ""} (each number is the top of its class). Test only; not the FDRA's adopted values.</div>`;
+  printHtml(`Breakpoint Check · ${zoneLabel(f.zone)} ${f.name} FDRA`, "Fire danger breakpoints tested against 2005–2024 FEMS history", set + `<div class="bp-print">${$("#bpMain").innerHTML}</div>`);
+};
 function renderAll() {
   renderTabs(); renderCrumbs(); renderView();
   const bar = $("#zoneTabs"), cur = bar.querySelector('.ztab[aria-selected="true"]');   // keep the selected tab visible on phones
@@ -3585,7 +3941,7 @@ function setHash() {
   try { history.replaceState(null, "", h ? "#" + encodeURIComponent(h).replace("%2F", "/") : location.pathname + location.search); } catch (e) {}
 }
 function go(zone, fdra, {zoom = true} = {}) {
-  closeAccess(); closeHist(); closeAcc(); closeCharts();
+  closeAccess(); closeHist(); closeAcc(); closeCharts(); closeBp();
   closeZoneMenu();
   state.zone = zone || null; state.fdra = fdra || null;
   renderAll(); setHash();
@@ -4344,7 +4700,7 @@ function accPaintPending() {
 }
 async function openAccess() {
   if (!canManageAnyone()) return;
-  $("main.wrap").hidden = true; $("#histPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; $("#accessPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#histPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#accessPage").hidden = false; $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#access"); } catch (e) {}
   window.scrollTo(0, 0);
   const ro = !canGroupAdmin();
@@ -4924,7 +5280,8 @@ function startMap() {
   state.fdra = (state.zone && hf && BY_ZONE[state.zone].find(f => f.slug === hf)?.key) || null;
   renderAll(); renderLegend();
   if (state.zone && window.innerWidth >= 900) openPanelForState();   // a shared link to a zone or FDRA opens its popup too
-  if (location.hash === "#percentiles") openHist();   // opens once sign-in confirms access (see paintDataAccess)
+  if (location.hash === "#percentiles") openHist();
+  if (location.hash === "#breakpoints") openBp();   // opens once sign-in confirms access (see paintDataAccess)
   if (hz === "accuracy") openAcc(hf || "");          // same: Forecast Accuracy for a zone
   startMap();
   initOfficial();
