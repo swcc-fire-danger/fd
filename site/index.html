@@ -680,7 +680,7 @@ nav.zones{position:relative}
 .cc-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .cc-actions .note{font-size:12.5px;color:var(--ink-3);flex-basis:100%}
 /* dialog: header and footer fixed, one scrolling area */
-dialog.cc-dlg{width:min(1560px,calc(100vw - 24px));max-width:none;height:calc(100vh - 24px);max-height:none;padding:0;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog.cc-dlg{width:min(1800px,calc(100vw - 16px));max-width:none;height:calc(100vh - 24px);max-height:none;padding:0;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 dialog.cc-dlg[open]{display:flex;flex-direction:column}
 dialog.cc-dlg::backdrop{background:rgba(1,24,48,.55)}
 .cc-head{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--cc-h1);color:var(--cc-hink);flex:none}
@@ -920,16 +920,18 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .bp-yb{display:flex;align-items:center;gap:6px;min-width:160px}.bp-yb i{display:block;height:12px;border-radius:3px;min-width:1px}.bp-yb em{font-style:normal;font-size:12px;color:var(--ink-2)}
 .bp-yrs-t td{padding:3px 8px}
 /* Large Fire Days (Climate Card) */
-.lf{margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.lf{margin:18px 0 4px}
 .lf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .lf-head h4{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cc-secink,var(--ink-2))}
 .lf-sub{font-size:12.5px;color:var(--ink-2);margin-top:3px;max-width:760px}
 .lf-msg{font-size:13px;color:var(--ink-2);margin:6px 0}
 .lf-msg.lf-bad{color:#a32d2d;font-weight:600}
 .lf-msg.lf-ok{color:var(--ink)}
-.lf-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface)}
-.lf-form label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:650;color:var(--ink-2)}
-.lf-form input{height:32px;padding:0 9px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;font-weight:400}
+.lf-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.lf-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--ink-3)}
+.lf-form input{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:400}
+.lf-form input::placeholder{color:var(--ink-3);opacity:.7}
+.lf-form .btn{padding:6px 14px;font-size:13px;font-weight:500}
 .lf-form #lfName{width:210px}.lf-form #lfAcres{width:120px}
 .lf-form input:focus{outline:2px solid var(--focus);outline-offset:0}
 .lf-btns{display:flex;gap:8px}
@@ -938,12 +940,18 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 #climDlg table.lf-t tbody th,#climDlg table.lf-t thead th.corner{position:static}
 table.lf-t tbody th{border-right:1px solid var(--line)}
 table.lf-t tbody th.lf-ac{text-align:right;border-right:2px solid var(--line-strong)}
-table.lf-t tbody th.lf-dt{font-weight:500}
+table.lf-t tbody th.lf-dt,table.lf-t tbody th.lf-nm,table.lf-t tbody th.lf-ac{font-weight:500}
+table.lf-t tr.lf-mn th,table.lf-t tr.lf-av th,table.lf-t tr.lf-tot th{font-weight:600}
+table.lf-t tr.lf-mn td,table.lf-t tr.lf-av td{font-weight:600!important}
 table.lf-t tr.lf-mn th,table.lf-t tr.lf-av th{background:var(--cc-sec);color:var(--cc-secink);border-right:2px solid var(--line-strong)}
-table.lf-t tr.lf-mn td,table.lf-t tr.lf-av td{font-weight:700;color:#1b1a17}
+table.lf-t tr.lf-mn td,table.lf-t tr.lf-av td{color:#1b1a17}
 table.lf-t tr.lf-mn td{border-top:2px solid var(--line-strong)}
 table.lf-t td{background:var(--surface);color:var(--ink)}
-table.lf-t th.lf-nm .lf-del,table.lf-t th.lf-nm .lf-ask{margin-left:10px;vertical-align:middle}
+table.lf-t th.lf-nm .lf-ask{margin-left:6px;vertical-align:middle}
+#climDlg table.lf-t tbody th.lf-nm,table.lf-t th.lf-nm{position:relative}
+#climDlg table.lf-t tbody th.lf-nm{padding-right:22px}
+table.lf-t th.lf-nm .lf-del{position:absolute;right:2px;top:50%;transform:translateY(-50%)}
+#climDlg table.lf-t tbody th.lf-ac,#climDlg table.lf-t tbody th.lf-dt{padding:4px 5px}
 .lf-del{border:0;background:none;color:var(--ink-3);font-size:17px;line-height:1;cursor:pointer;padding:0 5px;border-radius:4px}
 .lf-del:hover{color:#a32d2d;background:var(--cc-hover)}
 .lf-ask{font-size:12px;font-weight:600;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
@@ -954,6 +962,17 @@ table.lf-t th.lf-nm .lf-del,table.lf-t th.lf-nm .lf-ask{margin-left:10px;vertica
 table.lf-t tr.lf-tot th{background:var(--cc-sec);color:var(--cc-secink);border-right:2px solid var(--line-strong)}
 table.lf-t tr.lf-tot td{background:var(--surface)}
 .lf-head{align-items:center}
+table.lf-t th.lf-nm{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
+/* Climate Card: the percentile table and the large fire table share the same columns */
+#climDlg table.cc{table-layout:fixed;min-width:1280px}
+#climDlg table.cc col.c-lab{width:290px}
+#climDlg table.cc col.c-fire{width:130px}
+#climDlg table.cc col.c-date{width:76px}
+#climDlg table.cc col.c-ac{width:84px}
+#climDlg table.cc thead tr.cols th{white-space:normal;line-height:1.15;padding:4px 2px}
+#climDlg table.cc td{padding:4px 2px}
+#climDlg table.lf-t tbody th{padding:4px 8px}
 /* charts page: side panel + charts */
 .fdc-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
 .fdc-side{position:sticky;top:180px;max-height:calc(100vh - 200px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -2477,7 +2496,7 @@ function ccTableHtml(f, C, hl) {
   const gs = k => first.has(k) ? " gs" : "";
   const hlRank = hl && F.recent[hl] ? F.recent[hl].rank : null;
   const hlRow = k => { const r = hlRank && hlRank[k]; if (r == null) return -1; let i = 0; P.forEach((p, j) => { if (p <= r) i = j; }); return i; };
-  let h = `<div class="cc-wrap"><table class="cc"><thead><tr class="grp"><th class="corner" rowspan="2">Percentile</th>${groups.map((g, i) => `<th colspan="${g.n}" class="${i ? "gs" : ""}">${esc(g.name)}</th>`).join("")}</tr>
+  let h = `<div class="cc-wrap"><table class="cc"><colgroup><col class="c-lab">${cols.map(() => "<col>").join("")}</colgroup><thead><tr class="grp"><th class="corner" rowspan="2">Percentile</th>${groups.map((g, i) => `<th colspan="${g.n}" class="${i ? "gs" : ""}">${esc(g.name)}</th>`).join("")}</tr>
     <tr class="cols">${cols.map(c => `<th class="${gs(c.k).trim()}">${esc(c.label)}${CC_UNITS[c.k] ? `<small>${esc(CC_UNITS[c.k])}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
   const hr = {}; cols.forEach(c => hr[c.k] = hlRow(c.k));
   rows.forEach((lab, i) => {
@@ -3974,7 +3993,7 @@ $("#bpPrint").onclick = () => {
   printHtml(`Breakpoint Check · ${zoneLabel(f.zone)} ${f.name} FDRA`, "Fire danger breakpoints tested against 2005–2024 FEMS history", set + `<div class="bp-print">${$("#bpMain").innerHTML}</div>`);
 };
 /* ---------------- Large Fire Days (Climate Card) ----------------
-   Leaders (the same people who set the Official Rating) add a fire: name, date of the first big run, acres.
+   Leaders (the same people who set the Official Rating) add a fire: name, date of significant fire growth, acres.
    Every value fills in from FEMS for that day (FDRA average of the reporting stations).
    Saved in the FDRA_Large_Fire_Days table (add only; a removal is a new "Removed" row). */
 const LF = {rows: {}, data: {}, range: {}, form: null, err: "", busy: false, ask: null, dateIsDate: null};
@@ -4073,7 +4092,7 @@ function lfHtml(f) {
     const p = Fm.prev;
     h += `<form class="lf-form lf-act" id="lfForm" novalidate>
       <label>Fire name<input id="lfName" maxlength="80" value="${esc(Fm.name)}" placeholder="Fire name" autocomplete="off"></label>
-      <label>Date of first big run<input id="lfDate" type="date" min="${rg.from}" max="${rg.to}" value="${esc(Fm.date)}"></label>
+      <label>Date of Significant Fire Growth<input id="lfDate" type="date" min="${rg.from}" max="${rg.to}" value="${esc(Fm.date)}"></label>
       <label>Acres<input id="lfAcres" type="number" min="1" step="any" inputmode="decimal" value="${esc(Fm.acres)}" placeholder="Final size"></label>
       <div class="lf-btns"><button class="btn primary" type="submit" ${LF.busy ? "disabled" : ""}>${LF.busy ? "Saving…" : "Save"}</button><button class="btn" type="button" data-lf="cancel">Cancel</button></div>
       ${Fm.msg ? `<div class="lf-msg lf-bad" role="alert">${esc(Fm.msg)}</div>` : ""}
@@ -4083,7 +4102,7 @@ function lfHtml(f) {
   }
   if (!list.length) return h + (Fm ? "" : `<div class="lf-msg">Add the large fires from ${rg.from.slice(0, 4)} to ${rg.to.slice(0, 4)}.</div>`) + `</div>`;
   const {mn, av} = lfStats(list, cols);
-  h += `<div class="cc-wrap lf-wrap"><table class="cc lf-t"><thead><tr class="grp"><th class="corner" colspan="3">${list.length} large fire${list.length === 1 ? "" : "s"}</th>${groups.map(g => `<th colspan="${g.n}" class="gs">${esc(g.name)}</th>`).join("")}</tr>
+  h += `<div class="cc-wrap lf-wrap"><table class="cc lf-t"><colgroup><col class="c-fire"><col class="c-date"><col class="c-ac">${cols.map(() => "<col>").join("")}</colgroup><thead><tr class="grp"><th class="corner" colspan="3">${list.length} large fire${list.length === 1 ? "" : "s"}</th>${groups.map(g => `<th colspan="${g.n}" class="gs">${esc(g.name)}</th>`).join("")}</tr>
     <tr class="cols"><th class="l">Fire</th><th>Date</th><th>Acres</th>${cols.map(c => `<th class="${first.has(c.k) ? "gs" : ""}">${esc(c.label)}${CC_UNITS[c.k] ? `<small>${esc(CC_UNITS[c.k])}</small>` : ""}</th>`).join("")}</tr></thead><tbody>`;
   list.forEach(r => {
     const asking = LF.ask === r.id;
@@ -4136,7 +4155,7 @@ async function lfSave() {
   const name = Fm.name.trim().replace(/\s+/g, " "), acres = Fm.acres === "" ? NaN : Number(Fm.acres), list = LF.rows[f.key] || [];
   const say = m => { Fm.msg = m; lfPaint(); };
   if (!name) return say("Enter the fire name.");
-  if (!/^\d{4}-\d\d-\d\d$/.test(Fm.date)) return say("Pick the date of the first big run.");
+  if (!/^\d{4}-\d\d-\d\d$/.test(Fm.date)) return say("Pick the date of significant fire growth.");
   const rg = lfRng(f);
   if (Fm.date < rg.from || Fm.date > rg.to) return say(`Pick a date from ${lfMdy(rg.from)} to ${lfMdy(rg.to)}.`);
   if (!(acres > 0)) return say("Enter the fire size in acres.");
@@ -4190,7 +4209,7 @@ function lfCsvRows(f) {
   const list = LF.rows[f.key];
   if (!lfOn() || !list || !list.length) return [];
   const cols = CLIMATE.cols, {mn, av} = lfStats(list, cols), r1 = (v, c) => v == null ? "" : Number(v).toFixed(c.dec);
-  return [[], ["Large fire days (day of the first big run; FEMS values for that day, average of the FDRA's reporting stations)"],
+  return [[], ["Large fire days (date of significant fire growth; FEMS values for that day, average of the FDRA's reporting stations)"],
     ["Fire", "Date", "Acres", ...cols.map(c => c.label + (CC_UNITS[c.k] ? ` (${CC_UNITS[c.k]})` : ""))],
     ...list.map(r => [r.name, lfMdy(r.date), r.acres ?? "", ...cols.map(c => r1(r.v && r.v[c.k], c))]),
     ["Large fire minimum", "", "", ...cols.map(c => r1(mn[c.k], c))],
