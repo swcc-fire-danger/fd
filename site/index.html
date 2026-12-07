@@ -944,6 +944,11 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .bp-mx td small{display:block;font-size:10.5px;font-weight:600;opacity:.8;margin-top:1px}
 .bp-yb{display:flex;align-items:center;gap:6px;min-width:160px}.bp-yb i{display:block;height:12px;border-radius:3px;min-width:1px}.bp-yb em{font-style:normal;font-size:12px;color:var(--ink-2)}
 .bp-yrs-t td{padding:3px 8px}
+.bp-meth .fdc-seg{display:grid;grid-template-columns:1fr 1fr}
+.bp-meth .fdc-seg label span{display:block;text-align:center}
+.bp-lims .fdc-sub small{font-weight:500;color:var(--ink-3)}
+.bp-meth .fdc-seg label:nth-child(n+3) span{border-top:1px solid var(--line-strong)}
+.bp-meth .fdc-seg label:nth-child(3) span{border-left:0}
 /* Large Fire Days (Climate Card) */
 .lf{margin:18px 0 4px}
 .lf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -3753,46 +3758,77 @@ const bpPct = (sorted, p) => { if (!sorted.length) return null; const x = (sorte
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (x - lo); };
 const bpDate = (D, i) => new Date(Date.UTC(+D.start.slice(0, 4), +D.start.slice(5, 7) - 1, +D.start.slice(8, 10) + i));
 
-const bpKeys = s => s.method === "matrix" ? ["erc", "bi"] : s.method === "bi" ? ["bi"] : ["erc"];
+// methods: "erc", "bi", "matrix" (ERC x BI) and "vs" (VPD x SFDI). Each index has its own fuel model (fmE for ERC, fmB for BI);
+// SFDI = ERC x BI with those fuel models; VPD is weather (no fuel model).
+const bpKeys = s => s.method === "matrix" ? ["erc", "bi"] : s.method === "vs" ? ["sfdi", "vpd"] : s.method === "bi" ? ["bi"] : ["erc"];
+const bpShow = s => s.method === "vs" ? ["vpd", "sfdi"] : bpKeys(s);          // order of the breakpoint boxes
+const bpUses = (s, k) => k === "erc" ? s.method !== "bi" : s.method !== "erc";   // index needs a fuel model row
+const BP_KN = {erc: "ERC", bi: "BI", sfdi: "SFDI", vpd: "VPD"};
+const bpLab = (s, k) => k === "erc" ? `ERC-${s.fmE}` : k === "bi" ? `BI-${s.fmB}` : k === "vpd" ? "VPD"
+  : s.fmE === s.fmB ? `SFDI-${s.fmE}` : `SFDI (ERC-${s.fmE} × BI-${s.fmB})`;
+const bpIdx = s => s.method === "matrix" ? `${bpLab(s, "erc")} × ${bpLab(s, "bi")}` : s.method === "vs" ? `VPD × ${bpLab(s, "sfdi")}` : bpLab(s, bpKeys(s)[0]);
+const bpN = v => v == null ? "—" : Math.abs(v) >= 20 ? Math.round(v).toLocaleString("en-US") : String(Math.round(v * 10) / 10);
+const bpRange = (lim, i) => { const lo = i === 0 ? 0 : lim[i - 1] >= 20 ? Math.floor(lim[i - 1]) + 1 : +(lim[i - 1] + 0.1).toFixed(1);
+  return i < lim.length ? `${bpN(lo)}–${bpN(lim[i])}` : `${bpN(lo)}+`; };
+// current VPD x SFDI values are where the next class starts; the boxes show "up to" the whole number below it
+const bpUpTo = lim => lim.map(v => v >= 20 ? Math.ceil(v) - 1 : Math.round((v - 0.1) * 10) / 10);
+
 function bpDefaults(f, D) {
   const P = f.planner, own = f.fuel_model || "Y";
   const fm = D && D.fm[own] ? own : D ? Object.keys(D.fm)[0] : own;
-  const s = {key: f.key, fm, win: P && P.window > 1 ? P.window : 1, y0: D ? D.period[0] : 2005, y1: D ? D.period[1] : 2024,
-    months: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), year: D ? D.period[1] : 2024, err: ""};
+  const s = {key: f.key, fmE: fm, fmB: fm, win: P && P.window > 1 ? P.window : 1, y0: D ? D.period[0] : 2005, y1: D ? D.period[1] : 2024,
+    months: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), year: D ? D.period[1] : 2024, err: "", erc: null, bi: null, sfdi: null, vpd: null};
   const pmM = P ? (P.grid ? "matrix" : P.erc ? "erc" : "bi") : null;
-  if (P) Object.assign(s, {method: pmM, erc: P.erc ? P.erc.slice() : null, bi: P.bi ? P.bi.slice() : null, grid: (P.grid || BP_GRID).map(r => r.slice())});
-  else Object.assign(s, {method: "matrix", erc: null, bi: null, grid: BP_GRID.map(r => r.slice())});
-  s.cur = P ? {method: pmM, fm: own, win: P.window > 1 ? P.window : 1, erc: P.erc ? P.erc.slice() : null, bi: P.bi ? P.bi.slice() : null, grid: P.grid} : null;
-  if (D && (!s.erc || !s.bi)) { const sug = bpSuggest(s, D); s.erc ||= sug.erc; s.bi ||= sug.bi; }
+  if (P) {
+    Object.assign(s, {method: pmM, erc: P.erc ? P.erc.slice() : null, bi: P.bi ? P.bi.slice() : null, grid: (P.grid || BP_GRID).map(r => r.slice())});
+    s.cur = {method: pmM, fmE: own, fmB: own, win: P.window > 1 ? P.window : 1, erc: P.erc ? P.erc.slice() : null, bi: P.bi ? P.bi.slice() : null, grid: P.grid};
+  } else if (f.vs && D && D.vpd) {   // rated with VPD x SFDI today: start from its current numbers
+    const M = (META.fd_matrix || BP_GRID).map(r => r.slice());
+    Object.assign(s, {method: "vs", vpd: bpUpTo(f.vs.vpd), sfdi: bpUpTo(f.vs.sfdi), grid: M});
+    s.cur = {method: "vs", fmE: own, fmB: own, win: 1, vpd: f.vs.vpd.slice(), sfdi: f.vs.sfdi.slice(), grid: M.map(r => r.slice()), strict: true};
+  } else {
+    Object.assign(s, {method: "matrix", grid: BP_GRID.map(r => r.slice())});
+    s.cur = null;
+  }
+  if (D) { const sug = bpSuggest(s, D); for (const k of ["erc", "bi", "sfdi", "vpd"]) s[k] ||= sug[k]; }
   return s;
 }
-// the days in the chosen years and months, with the chosen average, for one fuel model
-function bpSeries(D, fm, win, s) {
-  const d = D.fm[fm]; if (!d) return null;
-  const erc = bpRoll(d.erc, win), bi = bpRoll(d.bi, win), idx = [];
+// the days in the chosen years and months, with the chosen average
+function bpSeries(D, fmE, fmB, win, s) {
+  const e = D.fm[fmE], b = D.fm[fmB]; if (!e || !b) return null;
+  const erc = bpRoll(e.erc, win), bi = bpRoll(b.bi, win), vpd = D.vpd ? bpRoll(D.vpd, win) : null, idx = [];
+  // SFDI = ERC x BI (a multi-day row uses the averages, like the FDRA tables)
+  const sfdi = erc.map((x, i) => x == null || bi[i] == null ? null : Math.round(x * bi[i] * 100) / 100);
   for (let i = 0; i < erc.length; i++) {
     const t = bpDate(D, i), y = t.getUTCFullYear(), m = t.getUTCMonth() + 1;
     if (y >= s.y0 && y <= s.y1 && s.months.has(m)) idx.push(i);
   }
-  return {erc, bi, idx, rule: d.rule};
+  return {erc, bi, sfdi, vpd, idx, rule: e.rule === "some" || b.rule === "some" ? "some" : "all"};
 }
 function bpSuggest(s, D) {
-  const S = bpSeries(D, s.fm, s.win, s);
-  const tops = k => { const v = S ? S.idx.map(i => S[k][i]).filter(x => x != null).sort((a, b) => a - b) : [];
-    if (!v.length) return [10, 20, 30, 40];
+  const S = bpSeries(D, s.fmE, s.fmB, s.win, s);
+  const tops = k => { const v = S && S[k] ? S.idx.map(i => S[k][i]).filter(x => x != null).sort((a, b) => a - b) : [];
+    if (!v.length) return null;
     const out = BP_PCTS.map(p => bpRound(bpPct(v, p)));
     for (let i = 1; i < out.length; i++) if (out[i] <= out[i - 1]) out[i] = bpRound(out[i - 1] + (out[i - 1] >= 20 ? 1 : 0.1));
     return out; };
-  return {erc: tops("erc"), bi: tops("bi")};
+  const o = {}; for (const k of ["erc", "bi", "sfdi", "vpd"]) { const t = tops(k); if (t) o[k] = t; }
+  return o;
 }
 // share of days in each rating for one set of breakpoints
 function bpRate(S, t) {
   const n = [0, 0, 0, 0, 0], byMon = Array.from({length: 12}, () => [0, 0]), day = new Map(), cells = Array.from({length: 5}, () => [0, 0, 0, 0, 0]); let tot = 0;
-  const k1 = t.method === "bi" ? "bi" : "erc";   // single-index methods rate on that index; the matrix on ERC x BI
+  // current VPD x SFDI: a value at the start of a class is in that class (same as the FDRA percentiles)
+  const cl = (v, lim) => { if (v == null) return null; for (let i = 0; i < lim.length; i++) if (t.strict ? v < lim[i] : v <= lim[i]) return i; return lim.length; };
+  const two = t.method === "matrix" ? ["erc", "bi"] : t.method === "vs" ? ["sfdi", "vpd"] : null;   // [columns, rows] of the grid
+  const k1 = t.method === "bi" ? "bi" : "erc";
   for (const i of S.idx) {
-    const e = bpCls(S[k1][i], t[k1]); if (e == null) continue;
-    let r = e;
-    if (t.method === "matrix") { const b = bpCls(S.bi[i], t.bi); if (b == null) continue; r = t.grid[b][e]; cells[b][e]++; }
+    let r;
+    if (two) {
+      if (!S[two[0]] || !S[two[1]]) break;
+      const a = cl(S[two[0]][i], t[two[0]]), b = cl(S[two[1]][i], t[two[1]]); if (a == null || b == null) continue;
+      r = t.grid[b][a]; cells[b][a]++;
+    } else { r = cl(S[k1][i], t[k1]); if (r == null) continue; }
     n[r]++; tot++; day.set(i, r);
     const m = S.mon[i]; byMon[m][1]++; if (r >= 2) byMon[m][0]++;
   }
@@ -3800,8 +3836,8 @@ function bpRate(S, t) {
 }
 function bpValid(s) {
   const bad = lim => !lim || lim.length !== 4 || lim.some(v => v == null || isNaN(v)) || lim.some((v, i) => i && v <= lim[i - 1]);
-  if (s.method !== "bi" && bad(s.erc)) return "ERC: enter 4 numbers, each higher than the one before.";
-  if (s.method !== "erc" && bad(s.bi)) return "BI: enter 4 numbers, each higher than the one before.";
+  for (const k of bpShow(s)) if (bad(s[k])) return `${BP_KN[k]}: enter 4 numbers, each higher than the one before.`;
+  if (s.method === "vs" && !(s.D && s.D.vpd)) return "No VPD history for this FDRA yet.";
   if (!s.months.size) return "Pick at least one month.";
   if (s.y0 > s.y1) return "The first year must be before the last year.";
   return "";
@@ -3836,18 +3872,24 @@ function bpSide(f) {
   const seg = (name, items, val) => `<div class="fdc-seg">${items.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}"${String(v) === String(val) ? " checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div>`;
   const yrs = D ? Array.from({length: D.period[1] - D.period[0] + 1}, (_, i) => D.period[0] + i) : [];
   const ysel = (id, v) => `<select id="${id}">${yrs.map(y => `<option${y === v ? " selected" : ""}>${y}</option>`).join("")}</select>`;
-  const lims = (k, lab) => `<div class="bp-lims"><div class="fdc-sub">${lab}</div>${CLASSES.slice(0, 4).map((c, i) =>
-      `<label class="bp-lim"><i style="background:${c.color}"></i><span>${esc(c.name)} up to</span><input type="number" step="0.1" data-lim="${k}" data-i="${i}" value="${s[k] ? s[k][i] : ""}"></label>`).join("")}
-    <div class="bp-lim ex"><i style="background:${CLASSES[4].color}"></i><span>${esc(CLASSES[4].name)}: above ${s[k] ? s[k][3] : "—"}</span></div></div>`;
+  const UNIT = {vpd: "Pa", sfdi: "ERC × BI"};
+  const lims = k => `<div class="bp-lims"><div class="fdc-sub">${esc(bpLab(s, k))}${UNIT[k] ? ` <small>(${UNIT[k]})</small>` : ""}</div>${CLASSES.slice(0, 4).map((c, i) =>
+      `<label class="bp-lim"><i style="background:${c.color}"></i><span>${esc(c.name)} up to</span><input type="number" step="${k === "vpd" || k === "sfdi" ? 1 : 0.1}" data-lim="${k}" data-i="${i}" value="${s[k] ? s[k][i] : ""}"></label>`).join("")}
+    <div class="bp-lim ex"><i style="background:${CLASSES[4].color}"></i><span>${esc(CLASSES[4].name)}: above ${s[k] ? bpN(s[k][3]) : "—"}</span></div></div>`;
+  const methods = [["erc", "ERC only"], ["bi", "BI only"], ["matrix", "ERC × BI"], ...(D && D.vpd ? [["vs", "VPD × SFDI"]] : [])];
+  const two = s.method === "matrix" || s.method === "vs";
+  const fmRow = (k, name, val) => `<div class="fdc-sub">${two ? BP_KN[k] + " fuel model" : "Fuel model"}</div>${seg(name, fms.map(x => [x, x]), val)}`;
+  const note = f.planner ? `Uses its own breakpoints (${esc(f.planner.label)}).` : f.vs ? "Uses VPD × SFDI with its zone's percentile ranges." : "Uses the VPD × SFDI method now; start from the suggested numbers.";
   return `<div class="fdc-side bp-side">
     <div class="fdc-s"><div class="fdc-q"><b>1</b><span>FDRA</span></div><select id="bpFdra">${opts}</select>
-      <div class="fdc-n">${f.planner ? `Uses its own breakpoints (${esc(f.planner.label)}).` : "Uses the VPD × SFDI method now; start from the suggested numbers."}</div></div>
+      <div class="fdc-n">${note}</div></div>
     <div class="fdc-s"><div class="fdc-q"><b>2</b><span>Method and fuel model</span></div>
-      ${seg("bpM", [["erc", "ERC only"], ["bi", "BI only"], ["matrix", "ERC × BI"]], s.method)}
-      <div class="fdc-sub">Fuel model</div>${fms.length ? seg("bpFm", fms.map(x => [x, x]), s.fm) : `<div class="fdc-n">No history for this FDRA yet.</div>`}
+      <div class="bp-meth">${seg("bpM", methods, s.method)}</div>
+      ${fms.length ? (bpUses(s, "erc") ? fmRow("erc", "bpFmE", s.fmE) : "") + (bpUses(s, "bi") ? fmRow("bi", "bpFmB", s.fmB) : "") : `<div class="fdc-n">No history for this FDRA yet.</div>`}
+      ${s.method === "vs" ? `<div class="fdc-n">VPD is weather, so it has no fuel model.</div>` : ""}
       <div class="fdc-sub">Values</div>${seg("bpW", [[1, "Daily"], [3, "3-day avg"], [7, "7-day avg"]], s.win)}</div>
     <div class="fdc-s"><div class="fdc-q"><b>3</b><span>Breakpoints</span></div>
-      ${s.method !== "bi" ? lims("erc", `ERC-${esc(s.fm)}`) : ""}${s.method !== "erc" ? lims("bi", `BI-${esc(s.fm)}`) : ""}
+      ${bpShow(s).map(lims).join("")}
       <div class="bp-btns">${s.cur ? `<button class="btn sm" type="button" id="bpReset">Use current</button>` : ""}<button class="btn sm" type="button" id="bpSug" title="Numbers at the 35th, 65th, 85th and 98th percentiles of the chosen years and months">Suggest from history</button></div>
       <div class="bp-err" id="bpErr">${esc(s.err)}</div></div>
     <div class="fdc-s"><div class="fdc-q"><b>4</b><span>Years and months</span></div>
@@ -3856,15 +3898,19 @@ function bpSide(f) {
       <div class="bp-btns"><button class="btn sm" type="button" data-mset="all">All year</button><button class="btn sm" type="button" data-mset="fire">Apr–Jul</button></div></div>
   </div>`;
 }
+// test matrix: ERC x BI shows ERC down the side and BI across; VPD x SFDI shows VPD down the side and SFDI across.
+// The grid is stored as grid[row index][column index] = grid[BI class][ERC class] or grid[VPD class][SFDI class].
 function bpMatrixEd(s, T) {
-  if (s.method !== "matrix") return "";
-  const cols = [0, 1, 2, 3, 4];
+  if (s.method !== "matrix" && s.method !== "vs") return "";
+  const vs = s.method === "vs", I = [0, 1, 2, 3, 4];
+  const side = vs ? "vpd" : "erc", top = vs ? "sfdi" : "bi";
+  const at = (r, c) => vs ? [r, c] : [c, r];   // [grid row, grid column] for a displayed cell
   return `<div class="fdc-panel bp-card"><h3>Test matrix <small>Click a cell to change its rating</small></h3>
-    <table class="bpt mtx bp-mx"><thead><tr><th>ERC-${esc(s.fm)} ↓ / BI-${esc(s.fm)} →</th>${cols.map(b => `<th>${plannerRange(s.bi, b)}</th>`).join("")}</tr></thead><tbody>
-    ${cols.map(e => `<tr><th>${plannerRange(s.erc, e)}</th>${cols.map(b => { const c = s.grid[b][e];
-      const sh = T && T.tot ? T.cells[b][e] / T.tot * 100 : null;
-      return `<td style="background:${CLASSES[c].color}" data-cell="${b},${e}" title="${esc(CLASSES[c].name)}: click to change"><b>${BP_AB[c]}</b>${sh != null ? `<small>${sh === 0 ? "0" : sh < 1 ? "<1" : Math.round(sh)}% of days</small>` : ""}</td>`; }).join("")}</tr>`).join("")}
-    </tbody></table>${s.cur && s.cur.grid ? `<div class="bp-btns"><button class="btn sm" type="button" id="bpGridReset">Use current matrix</button></div>` : ""}</div>`;
+    <table class="bpt mtx bp-mx"><thead><tr><th>${esc(bpLab(s, side))} ↓ / ${esc(bpLab(s, top))} →</th>${I.map(c => `<th>${bpRange(s[top], c)}</th>`).join("")}</tr></thead><tbody>
+    ${I.map(r => `<tr><th>${bpRange(s[side], r)}</th>${I.map(c => { const [g0, g1] = at(r, c), v = s.grid[g0][g1];
+      const sh = T && T.tot ? T.cells[g0][g1] / T.tot * 100 : null;
+      return `<td style="background:${CLASSES[v].color}" data-cell="${g0},${g1}" title="${esc(CLASSES[v].name)}: click to change"><b>${BP_AB[v]}</b>${sh != null ? `<small>${sh === 0 ? "0" : sh < 1 ? "<1" : Math.round(sh)}% of days</small>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table>${s.cur && s.cur.grid && s.cur.method === s.method ? `<div class="bp-btns"><button class="btn sm" type="button" id="bpGridReset">Use current matrix</button></div>` : ""}</div>`;
 }
 function bpBars(rows) {
   return `<div class="bp-bars">${rows.map(([lab, R]) => `<div class="bp-bar"><span class="l">${esc(lab)}</span><span class="b">${R.share.map((x, i) => x > 0 ?
@@ -3877,47 +3923,54 @@ function bpStrip(D, R, y) {
   return `<svg viewBox="0 0 ${W} 16" class="bp-strip" preserveAspectRatio="none"><rect width="${W}" height="16" fill="var(--surface-2)"/>${days.map(([d, r]) =>
     `<rect x="${(d * cw).toFixed(1)}" width="${(cw + .4).toFixed(1)}" height="16" fill="${CLASSES[r].color}"/>`).join("")}</svg>`;
 }
+const bpMon = D => { const n = Object.values(D.fm)[0].erc.length, mon = new Array(n); for (let i = 0; i < n; i++) mon[i] = bpDate(D, i).getUTCMonth(); return mon; };
+const bpCurSeries = (s, D, mon) => s.cur && D.fm[s.cur.fmE] && D.fm[s.cur.fmB] && (s.cur.method !== "vs" || D.vpd)
+  ? Object.assign(bpSeries(D, s.cur.fmE, s.cur.fmB, s.cur.win, s), {mon}) : null;
 function bpResults(f) {
   const s = bp, D = s.D;
   if (!D) return `<div class="nodata"><b>No 2005–2024 history for this FDRA yet.</b><br>Run "Breakpoint Check History (one time)" in GitHub Actions, then rebuild the website.</div>`;
   if (s.err) return `<div class="nodata">${esc(s.err)}</div>`;
-  const mon = new Array(D.fm[s.fm].erc.length);
-  for (let i = 0; i < mon.length; i++) mon[i] = bpDate(D, i).getUTCMonth();
-  const S = bpSeries(D, s.fm, s.win, s); S.mon = mon;
-  const T = bpRate(S, s), C = s.cur && D.fm[s.cur.fm] ? bpRate(Object.assign(bpSeries(D, s.cur.fm, s.cur.win, s), {mon}), s.cur) : null;
+  const mon = bpMon(D), S = bpSeries(D, s.fmE, s.fmB, s.win, s);
+  if (!S) return `<div class="nodata">No history for this fuel model.</div>`;
+  S.mon = mon;
+  const CS = bpCurSeries(s, D, mon), T = bpRate(S, s), C = CS ? bpRate(CS, s.cur) : null;
   if (!T.tot) return `<div class="nodata">No days with values for these settings.</div>`;
   const pctTxt = x => (x * 100 < 1 && x > 0 ? (x * 100).toFixed(1) : Math.round(x * 100)) + "%";
   const nYrs = s.y1 - s.y0 + 1, hi = R => R.share[2] + R.share[3] + R.share[4];
-  const idx = s.method === "matrix" ? `ERC-${s.fm} × BI-${s.fm}` : s.method === "bi" ? `BI-${s.fm}` : `ERC-${s.fm}`, avg = s.win > 1 ? `, ${s.win}-day average` : "";
+  const idx = bpIdx(s), avg = s.win > 1 ? `, ${s.win}-day average` : "";
   const per = `${s.y0}–${s.y1}${s.months.size < 12 ? ", " + [...s.months].sort((a, b) => a - b).map(m => BP_MON[m - 1]).join(" ") : ""}`;
-  // fuel model fit: the full spread of each fuel model, and how often it passes the top (Extreme) breakpoint
+  const sameFm = s.fmE === s.fmB, own = f.fuel_model || "Y";
+  // fuel model fit: the full spread of each fuel model, and how often it passes the top (Extreme) breakpoint (VPD has no fuel model)
   const SPREAD = [["Lowest", 0], ["25th", 25], ["Normal", 50], ["75th", 75], ["90th", 90], ["97th", 97], ["Highest", 100]];
-  const keys = bpKeys(s);
+  const keys = bpKeys(s).filter(k => k !== "vpd");
+  const selFm = k => k === "bi" ? s.fmB : s.fmE;
   const fit = Object.keys(D.fm).sort().map(fm => {
-    const X = bpSeries(D, fm, s.win, s), q = {};
+    const X = bpSeries(D, fm, fm, s.win, s), q = {};
     for (const k of keys) {
       const v = X.idx.map(i => X[k][i]).filter(x => x != null).sort((a, b) => a - b), top = s[k][3];
-      q[k] = {n: v.length, sp: SPREAD.map(([, p]) => bpPct(v, p)), above: v.length ? v.filter(x => x > top).length / v.length : null,
-        at: v.length ? s[k].map(t => { let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; v[m] <= t ? lo = m + 1 : hi = m; } return Math.round(lo / v.length * 100); }) : null};
+      q[k] = {n: v.length, sp: SPREAD.map(([, p]) => bpPct(v, p)), above: v.length ? v.filter(x => x > top).length / v.length : null};
     }
     const score = keys.reduce((a, k) => a + Math.abs(Math.log(((q[k].above ?? 0) + 0.001) / 0.03)), 0);
-    return {fm, q, score, rule: X.rule};
+    return {fm, q, score};
   });
   const best = fit.filter(x => x.q[keys[0]].n >= 365).sort((a, b) => a.score - b.score)[0];
   const verdict = x => x == null || x.above == null ? "" : x.above < 0.003 ? `<span class="bp-v lo">Rarely reached</span>` : x.above > 0.15 ? `<span class="bp-v hi">Reached often</span>` : `<span class="bp-v ok">Fits</span>`;
-  const n1 = v => v == null ? "—" : fmtNum(v, v < 20 ? 1 : 0);
-  const KN = {erc: "ERC", bi: "BI"};
-  const fitRows = fit.map(x => keys.map((k, j) => { const r = x.q[k];
-    return `<tr class="${x.fm === s.fm ? "sel" : ""}${j === 0 ? " g0" : ""}">${j === 0 ? `<td rowspan="${keys.length}" class="fmc"><b>${esc(x.fm)}</b>${x.fm === (f.fuel_model || "Y") ? `<small>current</small>` : ""}${best && x.fm === best.fm ? `<span class="bp-v best">Best fit</span>` : ""}</td>` : ""}
-      <td class="ix">${KN[k]}-${esc(x.fm)}</td>${r.sp.map(v => `<td>${n1(v)}</td>`).join("")}<td class="tb">${esc(String(s[k][3]))}</td><td>${r.above == null ? "—" : pctTxt(r.above)} ${verdict(r)}</td></tr>`; }).join("")).join("");
-  const sel = fit.find(x => x.fm === s.fm);
-  const atTxt = sel ? keys.map(k => `${KN[k]}-${esc(s.fm)} ${s[k].map((t, i) => `<b>${esc(String(t))}</b> = ${sel.q[k].at[i]}th`).join(" · ")}`).join("<br>") : "";
+  const n1 = v => v == null ? "—" : fmtNum(v, Math.abs(v) < 20 ? 1 : 0);
+  const fitRows = fit.map(x => keys.map((k, j) => { const r = x.q[k], isSel = k === "sfdi" ? sameFm && x.fm === s.fmE : x.fm === selFm(k);
+    return `<tr class="${isSel ? "sel" : ""}${j === 0 ? " g0" : ""}">${j === 0 ? `<td rowspan="${keys.length}" class="fmc"><b>${esc(x.fm)}</b>${x.fm === own ? `<small>current</small>` : ""}${best && x.fm === best.fm ? `<span class="bp-v best">Best fit</span>` : ""}</td>` : ""}
+      <td class="ix">${BP_KN[k]}-${esc(x.fm)}</td>${r.sp.map(v => `<td>${n1(v)}</td>`).join("")}<td class="tb">${esc(bpN(s[k][3]))}</td><td>${r.above == null ? "—" : pctTxt(r.above)} ${verdict(r)}</td></tr>`; }).join("")).join("");
+  // where each breakpoint falls in the history being tested (percentile)
+  const atOf = k => { const v = S[k] ? S.idx.map(i => S[k][i]).filter(x => x != null).sort((a, b) => a - b) : [];
+    return v.length ? s[k].map(t => { let lo = 0, h = v.length; while (lo < h) { const m = (lo + h) >> 1; v[m] <= t ? lo = m + 1 : h = m; } return Math.round(lo / v.length * 100); }) : null; };
+  const atTxt = bpShow(s).map(k => { const a = atOf(k); return a ? `${esc(bpLab(s, k))} ${s[k].map((t, i) => `<b>${esc(bpN(t))}</b> = ${a[i]}th`).join(" · ")}` : ""; }).filter(Boolean).join("<br>");
+  const curLab = s.cur ? bpIdx(s.cur) : "";
   const sentence = `With these breakpoints, ${esc(f.name)} would have been <b>High or above on ${pctTxt(hi(T))} of days</b> (about ${Math.round(hi(T) * T.tot / nYrs)} days a year) and <b>Extreme on ${pctTxt(T.share[4])}</b>`
-    + (C ? `. Its current breakpoints give High or above on ${pctTxt(hi(C))} and Extreme on ${pctTxt(C.share[4])}.` : ".")
-    + (best && best.fm !== s.fm ? ` These numbers fit fuel model <b>${esc(best.fm)}</b> better than ${esc(s.fm)}.` : "");
+    + (C ? `. Its current setup (${esc(curLab)}) gives High or above on ${pctTxt(hi(C))} and Extreme on ${pctTxt(C.share[4])}.` : ".")
+    + (best && sameFm && best.fm !== s.fmE ? ` These numbers fit fuel model <b>${esc(best.fm)}</b> better than ${esc(s.fmE)}.` : "");
   const ystrip = Math.min(Math.max(s.year, s.y0), s.y1);
   const ysel = `<select id="bpYear">${Array.from({length: nYrs}, (_, i) => s.y0 + i).map(y => `<option${y === ystrip ? " selected" : ""}>${y}</option>`).join("")}</select>`;
   const mBars = R => R.byMon.map(([h, t], m) => s.months.has(m + 1) ? `<div class="bp-m"><i style="height:${t ? Math.max(2, h / t * 100) : 0}%"></i><span>${BP_MON[m][0]}</span><em>${t ? Math.round(h / t * 100) + "%" : ""}</em></div>` : "").join("");
+  const curDiff = C && (C.tot !== T.tot || s.cur.method !== s.method || s.cur.fmE !== s.fmE || s.cur.fmB !== s.fmB || s.cur.win !== s.win);
   return `<div class="fdc-sum">${esc(f.name)} · ${esc(idx)}${esc(avg)} · ${esc(per)}</div>
     <div class="bp-lead">${sentence}</div>
     ${S.rule === "some" ? `<div class="fdc-n">Some days use only the stations that reported (a station in this FDRA has no full 2005–2024 history in FEMS).</div>` : ""}
@@ -3926,12 +3979,12 @@ function bpResults(f) {
       <table class="bpt bp-tbl"><thead><tr><th>Fire Danger</th><th>Test</th><th>Days a year</th>${C ? "<th>Current</th><th>Change</th>" : ""}</tr></thead><tbody>
       ${CLASSES.map((c, i) => `<tr><td><span class="bp-chip" style="background:${c.color}">${esc(c.name)}</span></td><td>${pctTxt(T.share[i])}</td><td>${Math.round(T.n[i] / nYrs)}</td>
         ${C ? `<td>${pctTxt(C.share[i])}</td><td>${(() => { const d = Math.round((T.share[i] - C.share[i]) * 100); return d ? (d > 0 ? "+" : "") + d + " pts" : "same"; })()}</td>` : ""}</tr>`).join("")}</tbody></table>
-      ${C && (C.tot !== T.tot || s.cur.fm !== s.fm || s.cur.win !== s.win) ? `<div class="fdc-n">Current uses its own setup (fuel model ${esc(s.cur.fm)}${s.cur.win > 1 ? `, ${s.cur.win}-day average` : ""}) over the same years and months.</div>` : ""}</div>
+      ${curDiff ? `<div class="fdc-n">Current uses its own setup (${esc(curLab)}${s.cur.win > 1 ? `, ${s.cur.win}-day average` : ""}) over the same years and months.</div>` : ""}</div>
     ${bpMatrixEd(s, T)}
-    <div class="fdc-panel bp-card"><h3>Which fuel model fits these breakpoints <small>Days above the top (Extreme) breakpoint: about 2–5% is typical</small></h3>
+    ${keys.length ? `<div class="fdc-panel bp-card"><h3>Which fuel model fits these breakpoints <small>Days above the top (Extreme) breakpoint: about 2–5% is typical</small></h3>
       <div class="tbl-scroll"><table class="bpt bp-tbl bp-fit"><thead><tr><th>Fuel model</th><th>Index</th>${SPREAD.map(([l]) => `<th>${l}</th>`).join("")}<th>Top breakpoint</th><th>Days above top</th></tr></thead><tbody>${fitRows}</tbody></table></div>
-      <div class="bp-at"><div class="fdc-sub">Where your breakpoints fall in fuel model ${esc(s.fm)}'s history (percentile)</div>${atTxt}
-        <div class="fdc-n">For comparison, the interim percentile legend puts the breaks near the 35th, 65th, 85th and 98th. Normal = middle (50th percentile) day. FDRA values are the average of its reporting stations, ${esc(per)}${esc(avg)}.</div></div></div>
+      <div class="bp-at"><div class="fdc-sub">Where your breakpoints fall in the history (percentile)</div>${atTxt}
+        <div class="fdc-n">${s.method === "vs" ? "SFDI rows use the same fuel model for ERC and BI. VPD is weather and does not change with the fuel model. " : ""}For comparison, the interim percentile legend puts the breaks near the 35th, 65th, 85th and 98th. Normal = middle (50th percentile) day. FDRA values are the average of its reporting stations, ${esc(per)}${esc(avg)}.</div></div></div>` : ""}
     <div class="fdc-panel bp-card"><h3>Season view <small>Each day's rating</small> ${ysel}</h3>
       <div class="bp-srow"><span>Test</span>${bpStrip(D, T, ystrip)}</div>${C ? `<div class="bp-srow"><span>Current</span>${bpStrip(D, C, ystrip)}</div>` : ""}
       <div class="bp-srow ax"><span></span><div>${BP_MON.map(m => `<em>${m}</em>`).join("")}</div></div>
@@ -3949,25 +4002,28 @@ function bpYears(D, T, C, s) {
     ${ys.map(y => `<tr><td><b>${y}</b></td><td>${bar(Y[y].t[0], CLASSES[2].color)}</td><td>${Y[y].t[1]}</td>${C ? `<td>${bar(Y[y].c[0], CLASSES[2].color)}</td><td>${Y[y].c[1]}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
 }
 function bpWorst(D, S, T, C, s) {
-  const k1 = s.method === "bi" ? "bi" : "erc", k2 = k1 === "bi" ? "erc" : "bi";
-  const top = S.idx.filter(i => S[k1][i] != null).sort((a, b) => S[k1][b] - S[k1][a] || (S[k2][b] ?? 0) - (S[k2][a] ?? 0)).slice(0, 20);
+  const k1 = s.method === "vs" ? "sfdi" : s.method === "bi" ? "bi" : "erc", k2 = k1 === "erc" ? "bi" : k1 === "bi" ? "erc" : "vpd";
+  const top = S.idx.filter(i => S[k1][i] != null).sort((a, b) => S[k1][b] - S[k1][a] || ((S[k2] && S[k2][b]) ?? 0) - ((S[k2] && S[k2][a]) ?? 0)).slice(0, 20);
   const chip = r => r == null ? "—" : `<span class="bp-chip" style="background:${CLASSES[r].color}">${esc(CLASSES[r].name)}</span>`;
   const md = i => bpDate(D, i).toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
-  const ext = top.filter(i => T.day.get(i) === 4).length;
-  return `<div class="fdc-panel bp-card"><h3>Highest 20 days in the history <small>Ranked by ${k1 === "bi" ? "BI" : "ERC"}-${esc(s.fm)}${s.win > 1 ? ` (${s.win}-day average)` : ""}; ${ext} of 20 rated Extreme with the test numbers</small></h3>
-    <div class="tbl-scroll"><table class="bpt bp-tbl"><thead><tr><th>#</th><th>Date</th><th>ERC-${esc(s.fm)}</th><th>BI-${esc(s.fm)}</th><th>Test</th>${C ? "<th>Current</th>" : ""}</tr></thead><tbody>
-    ${top.map((i, k) => `<tr><td>${k + 1}</td><td style="text-align:left">${esc(md(i))}</td><td>${fmtNum(S.erc[i], 1)}</td><td>${S.bi[i] == null ? "—" : fmtNum(S.bi[i], 1)}</td><td>${chip(T.day.get(i))}</td>${C ? `<td>${chip(C.day.get(i))}</td>` : ""}</tr>`).join("")}
+  const ext = top.filter(i => T.day.get(i) === 4).length, vs = s.method === "vs";
+  const cols = ["erc", "bi", ...(vs ? ["sfdi", "vpd"] : [])];
+  return `<div class="fdc-panel bp-card"><h3>Highest 20 days in the history <small>Ranked by ${esc(bpLab(s, k1))}${s.win > 1 ? ` (${s.win}-day average)` : ""}; ${ext} of 20 rated Extreme with the test numbers</small></h3>
+    <div class="tbl-scroll"><table class="bpt bp-tbl"><thead><tr><th>#</th><th>Date</th>${cols.map(k => `<th>${esc(k === "sfdi" ? "SFDI" : bpLab(s, k))}</th>`).join("")}<th>Test</th>${C ? "<th>Current</th>" : ""}</tr></thead><tbody>
+    ${top.map((i, n) => `<tr><td>${n + 1}</td><td style="text-align:left">${esc(md(i))}</td>${cols.map(k => `<td>${S[k] && S[k][i] != null ? fmtNum(S[k][i], k === "sfdi" || k === "vpd" ? 0 : 1) : "—"}</td>`).join("")}<td>${chip(T.day.get(i))}</td>${C ? `<td>${chip(C.day.get(i))}</td>` : ""}</tr>`).join("")}
     </tbody></table></div><div class="fdc-n">Check these against fires and busy days you remember: the worst days should rate Very High or Extreme.</div></div>`;
 }
+const bpSetTxt = s => bpShow(s).map(k => `${bpLab(s, k)} ${s[k].map(bpN).join(", ")}`).join(" | ");
 function bpCsv() {
   if (!bp || !bp.D || bp.err) return;
-  const s = bp, D = s.D, f = FDRA[s.key], mon = new Array(D.fm[s.fm].erc.length).fill(0).map((_, i) => bpDate(D, i).getUTCMonth());
-  const S = Object.assign(bpSeries(D, s.fm, s.win, s), {mon}), T = bpRate(S, s);
-  const C = s.cur && D.fm[s.cur.fm] ? bpRate(Object.assign(bpSeries(D, s.cur.fm, s.cur.win, s), {mon}), s.cur) : null;
-  const rows = [["Date", `ERC-${s.fm}${s.win > 1 ? ` (${s.win}-day avg)` : ""}`, `BI-${s.fm}${s.win > 1 ? ` (${s.win}-day avg)` : ""}`, "Test rating", ...(C ? ["Current rating"] : [])]];
+  const s = bp, D = s.D, f = FDRA[s.key], mon = bpMon(D);
+  const S = bpSeries(D, s.fmE, s.fmB, s.win, s); if (!S) return; S.mon = mon;
+  const T = bpRate(S, s), CS = bpCurSeries(s, D, mon), C = CS ? bpRate(CS, s.cur) : null;
+  const av = s.win > 1 ? ` (${s.win}-day avg)` : "", cols = ["erc", "bi", ...(s.method === "vs" ? ["sfdi", "vpd"] : [])];
+  const rows = [["Date", ...cols.map(k => bpLab(s, k) + av), "Test rating", ...(C ? ["Current rating"] : [])]];
   for (const i of S.idx) { const t = T.day.get(i); if (t == null) continue;
-    rows.push([bpDate(D, i).toISOString().slice(0, 10), S.erc[i] ?? "", S.bi[i] ?? "", CLASSES[t].name, ...(C ? [C.day.has(i) ? CLASSES[C.day.get(i)].name : ""] : [])]); }
-  const head = [`# Breakpoint Check (test only) - ${zoneLabel(f.zone)} ${f.name} FDRA`, `# Test breakpoints: ${bpKeys(s).map(k => `${k.toUpperCase()}-${s.fm} ${s[k].join(", ")}`).join(" | ")} (each number is the top of its class)`, "# Source: FEMS 2005-2024 daily history, FDRA average of its reporting stations"];
+    rows.push([bpDate(D, i).toISOString().slice(0, 10), ...cols.map(k => S[k] && S[k][i] != null ? S[k][i] : ""), CLASSES[t].name, ...(C ? [C.day.has(i) ? CLASSES[C.day.get(i)].name : ""] : [])]); }
+  const head = [`# Breakpoint Check (test only) - ${zoneLabel(f.zone)} ${f.name} FDRA`, `# Method: ${bpIdx(s)}. Test breakpoints: ${bpSetTxt(s)} (each number is the top of its class)`, "# Source: FEMS 2005-2024 daily history, FDRA average of its reporting stations"];
   const csv = head.join("\n") + "\n" + rows.map(r => r.map(x => /[",]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
   a.download = `breakpoint-check_${f.slug}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -3981,15 +4037,17 @@ function bpRefresh() {   // results only, so typing in the boxes keeps its place
   bp.err = bpValid(bp);
   $("#bpErr") && ($("#bpErr").textContent = bp.err);
   document.querySelectorAll(".bp-lims").forEach(box => { const inp = box.querySelector("input[data-lim]"); if (!inp) return; const k = inp.dataset.lim, el = box.querySelector(".bp-lim.ex span");
-    if (el && bp[k]) el.textContent = `${CLASSES[4].name}: above ${bp[k][3] ?? "—"}`; });
+    if (el && bp[k]) el.textContent = `${CLASSES[4].name}: above ${bp[k][3] == null ? "—" : bpN(bp[k][3])}`; });
   $("#bpMain").innerHTML = bpResults(FDRA[bp.key]);
 }
+const bpFill = () => { const sg = bpSuggest(bp, bp.D); for (const k of bpShow(bp)) if (!bp[k] && sg[k]) bp[k] = sg[k]; };
 document.addEventListener("change", e => {
   if (!bp || !e.target.closest("#bpPage")) return;
   const t = e.target;
   if (t.id === "bpFdra") return bpPick(t.value);
-  if (t.name === "bpM") { bp.method = t.value; const sg = (!bp.bi || !bp.erc) ? bpSuggest(bp, bp.D) : null; if (!bp.bi) bp.bi = sg.bi; if (!bp.erc) bp.erc = sg.erc; }
-  else if (t.name === "bpFm") bp.fm = t.value;
+  if (t.name === "bpM") { bp.method = t.value; if (bp.method === "vs" && bp.cur && bp.cur.method !== "vs" && !bp.vsSet) { bp.grid = (META.fd_matrix || BP_GRID).map(r => r.slice()); bp.vsSet = true; } bpFill(); }
+  else if (t.name === "bpFmE") bp.fmE = t.value;
+  else if (t.name === "bpFmB") bp.fmB = t.value;
   else if (t.name === "bpW") bp.win = +t.value;
   else if (t.id === "bpY0") bp.y0 = +t.value;
   else if (t.id === "bpY1") bp.y1 = +t.value;
@@ -4010,8 +4068,14 @@ document.addEventListener("click", e => {
   if (t.dataset.cell) { const [b, c] = t.dataset.cell.split(",").map(Number); bp.grid[b][c] = (bp.grid[b][c] + 1) % 5; return bpRefresh(); }
   if (t.dataset.mon) { const m = +t.dataset.mon; bp.months.has(m) ? bp.months.delete(m) : bp.months.add(m); }
   else if (t.dataset.mset) bp.months = new Set(t.dataset.mset === "all" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [4, 5, 6, 7]);
-  else if (t.id === "bpReset" && bp.cur) Object.assign(bp, {method: bp.cur.method, fm: bp.cur.fm, win: bp.cur.win, erc: bp.cur.erc ? bp.cur.erc.slice() : bpSuggest(bp, bp.D).erc, bi: bp.cur.bi ? bp.cur.bi.slice() : bpSuggest(bp, bp.D).bi, grid: (bp.cur.grid || BP_GRID).map(r => r.slice())});
-  else if (t.id === "bpSug") Object.assign(bp, bpSuggest(bp, bp.D));
+  else if (t.id === "bpReset" && bp.cur) {
+    const c = bp.cur, vs = c.method === "vs";
+    Object.assign(bp, {method: c.method, fmE: c.fmE, fmB: c.fmB, win: c.win, grid: (c.grid || BP_GRID).map(r => r.slice())});
+    if (vs) Object.assign(bp, {vpd: bpUpTo(c.vpd), sfdi: bpUpTo(c.sfdi)});
+    else Object.assign(bp, {erc: c.erc ? c.erc.slice() : bp.erc, bi: c.bi ? c.bi.slice() : bp.bi});
+    bpFill();
+  }
+  else if (t.id === "bpSug") { const sg = bpSuggest(bp, bp.D); for (const k of bpShow(bp)) if (sg[k]) bp[k] = sg[k]; }
   else if (t.id === "bpGridReset" && bp.cur && bp.cur.grid) bp.grid = bp.cur.grid.map(r => r.slice());
   else return;
   bp.err = bpValid(bp); bpRender();
@@ -4021,7 +4085,7 @@ $("#bpCsv").onclick = bpCsv;
 $("#bpPrint").onclick = () => {
   if (!bp || !$("#bpMain")) return;
   const f = FDRA[bp.key], s = bp;
-  const set = `<div class="fdc-n">Breakpoints tested: ${bpKeys(s).map(k => `${k.toUpperCase()}-${esc(s.fm)} ${s[k].join(", ")}`).join(" · ")} (each number is the top of its class). Test only; not the FDRA's adopted values.</div>`;
+  const set = `<div class="fdc-n">Method: ${esc(bpIdx(s))}. Breakpoints tested: ${esc(bpSetTxt(s))} (each number is the top of its class). Test only; not the FDRA's adopted values.</div>`;
   printHtml(`Breakpoint Check · ${zoneLabel(f.zone)} ${f.name} FDRA`, "Fire danger breakpoints tested against 2005–2024 FEMS history", set + `<div class="bp-print">${$("#bpMain").innerHTML}</div>`);
 };
 /* ---------------- Large Fire Days (Climate Card) ----------------
