@@ -163,6 +163,16 @@ nav.zones{background:var(--surface);border-bottom:1px solid var(--line)}
 .map-legend .row + .row{margin-top:6px}
 .map-legend .bx{width:26px;height:16px;border-radius:4px;background:#eceae4;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .map-legend .bx i{display:block;width:18px;height:0;border-top-style:solid;border-radius:2px}
+.map-legend{width:316px}
+.map-legend .lg-body{max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.map-legend .sub{line-height:1.35}
+.map-legend .lg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;align-items:center}
+.map-legend .lg-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.map-legend .lg-grid .it{white-space:normal;min-width:0;line-height:1.2}
+.map-legend .lg-grid .it > span:last-child{min-width:0;overflow-wrap:anywhere}
+.map-legend .lg-grid small{display:block;font-size:10px;color:var(--ink-3)}
+.map-legend .lg-gap{margin:9px 0 6px}
+.map-legend .lbls span{font-size:10px;white-space:normal;line-height:1.15}
 @media (max-width:700px){ .map-legend{width:270px} }
 .map-msg{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--ink-2);background:var(--surface-2)}
 .map-msg.show{display:grid}
@@ -4290,30 +4300,41 @@ const ST_CLASSES = [
   {name: "97 – 100", min: 97, color: "#e2312d"},
 ];
 const ST_NODATA = "#b8b4ab";
+const ST_UP = "#a3161a", ST_DOWN = "#0f6b2f";   // trend arrows: rising ERC-Y = dark red, falling = dark green
+function stationNoData(s) {
+  const m = s.map;
+  if (!m || m.erc == null) return true;
+  const last = m.d_obs || m.d, ref = META.latest_obs_date;
+  return !!(last && ref && (new Date(ref) - new Date(last)) / 864e5 > 2);   // no report for more than 2 days
+}
 function stationClass(s) {
   const p = s.map && s.map.pct;
   if (p == null) return null;
   return ST_CLASSES.reduce((a, c) => p >= c.min ? c : a, ST_CLASSES[0]);
 }
 const _icons = {};
-function stationIcon(shape, cls, trend, ring = "") {
+function stationIcon(shape, cls, trend, ring = "", nodata = false) {
+  if (nodata) { cls = null; trend = "nodata"; }
   const key = [shape, cls ? cls.color : "none", trend || "", ring].join("|");
   if (_icons[key]) return _icons[key];
   const hov = ring === "hover";                                          // pointer is over this station: navy
   const fill = hov ? "#0a2a55" : cls ? cls.color : ST_NODATA;
   const light = !hov && cls && (cls.min === 60 || cls.min === 80);      // pale fills get a dark symbol
   const ink = light ? "#1f2a1c" : "#ffffff";
-  const stroke = hov ? "#ffffff" : ring === "sel" ? "#111111" : ring === "fdra" ? "#111111" : "rgba(30,30,30,.55)", sw = hov ? 2.2 : ring ? 2.4 : 1.2;
+  const tc = trend === "up" ? ST_UP : trend === "down" ? ST_DOWN : null;   // rising / falling: arrow and outline in the trend color
+  const stroke = hov ? "#ffffff" : ring === "sel" ? "#111111" : ring === "fdra" ? "#111111" : tc || "rgba(30,30,30,.55)", sw = hov ? 2.2 : ring ? 2.4 : tc ? 1.5 : 1.2;
   const body = shape === "circle" ? `<circle cx="12" cy="12" r="9.6" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
     : `<rect x="4.6" y="4.6" width="14.8" height="14.8" rx="1.6" transform="rotate(45 12 12)" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const glyph = trend === "up" ? `<path d="M12 6.6 L16.2 11.6 H13.4 V17.2 H10.6 V11.6 H7.8 Z" fill="${ink}"/>`
-    : trend === "down" ? `<path d="M12 17.4 L16.2 12.4 H13.4 V6.8 H10.6 V12.4 H7.8 Z" fill="${ink}"/>`
-    : trend === "flat" ? `<rect x="7.4" y="10.7" width="9.2" height="2.6" rx="1" fill="${ink}"/>` : "";
+  const halo = `stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" paint-order="stroke"`;   // keeps the colored arrow visible on any fill
+  const glyph = trend === "up" ? `<path d="M12 6.2 L16.6 11.8 H13.5 V17.4 H10.5 V11.8 H7.4 Z" fill="${hov ? "#ffffff" : ST_UP}" ${hov ? "" : halo}/>`
+    : trend === "down" ? `<path d="M12 17.8 L16.6 12.2 H13.5 V6.6 H10.5 V12.2 H7.4 Z" fill="${hov ? "#ffffff" : ST_DOWN}" ${hov ? "" : halo}/>`
+    : trend === "nodata" ? [7.6, 12, 16.4].map(x => `<circle cx="${x}" cy="12" r="1.55" fill="#ffffff"/>`).join("")
+    : trend === "flat" ? `<rect x="7.4" y="10.7" width="9.2" height="2.6" rx="1" fill="${hov ? "#ffffff" : "#1b1b1b"}"/>` : "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" shape-rendering="geometricPrecision">${body}${glyph}</svg>`;
   return (_icons[key] = "data:image/svg+xml;base64," + btoa(svg));
 }
 function renderLegend() {
-  const ic = (shape, cls, trend) => `<img class="si" alt="" src="${stationIcon(shape, cls, trend)}">`;
+  const ic = (shape, cls, trend, nd) => `<img class="si" alt="" src="${stationIcon(shape, cls, trend, "", nd)}">`;
   const NEUTRAL = {min: -1, color: "#5f6670"};   // neutral marker for the shape and trend keys
   let closed = window.innerWidth < 700;
   try { const v = localStorage.getItem("legendClosed"); if (v != null) closed = v === "1"; } catch (e) {}
@@ -4330,12 +4351,21 @@ function renderLegend() {
       <div class="lg-sec"><h5>Station ERC-Y Percentile</h5><div class="sub">Today (forecast) vs. each station's 2005–2024 record</div>
         ${ramp(ST_CLASSES.map(c => c.color))}
         <div class="ticks">${ticks.map((t, i) => `<span style="left:${i * 20}%">${t}</span>`).join("")}</div>
-        <div class="row" style="margin-top:4px"><span class="it">${ic("circle", null, null)}No data, or new station without 2005–2024 history</span></div></div>
-      <div class="lg-sec"><h5>Station Markers</h5><div class="sub">Arrow shows the ERC-Y change over the last 3 observed days</div>
-        <div class="row"><span class="it">${ic("circle", NEUTRAL, null)}FDRA station</span><span class="it">${ic("diamond", NEUTRAL, null)}Other station</span></div>
-        <div class="row"><span class="it">${ic("circle", NEUTRAL, "up")}Increase</span><span class="it">${ic("circle", NEUTRAL, "down")}Decrease</span><span class="it">${ic("circle", NEUTRAL, "flat")}No change</span></div></div>
+        </div>
+      <div class="lg-sec"><h5>Station Markers</h5>
+        <div class="lg-grid">
+          <span class="it">${ic("circle", NEUTRAL, null)}<span>FDRA station</span></span><span class="it">${ic("diamond", NEUTRAL, null)}<span>Other station</span></span>
+        </div>
+        <div class="sub lg-gap">ERC-Y change over the last 3 observed days</div>
+        <div class="lg-grid g3">
+          <span class="it">${ic("circle", NEUTRAL, "up")}<span>Increase</span></span><span class="it">${ic("circle", NEUTRAL, "down")}<span>Decrease</span></span><span class="it">${ic("circle", NEUTRAL, "flat")}<span>No change</span></span>
+        </div>
+        <div class="sub lg-gap">Not rated</div>
+        <div class="lg-grid">
+          <span class="it">${ic("circle", null, null, true)}<span>No data<small>Not reporting</small></span></span><span class="it">${ic("circle", null, null)}<span>No history<small>New station</small></span></span>
+        </div></div>
       <div class="lg-sec"><h5>Boundaries</h5>
-        <div class="row" style="margin-top:6px"><span class="it"><span class="bx"><i style="border-color:#1e3a8a;border-width:3px"></i></span>Zone</span><span class="it"><span class="bx"><i style="border-color:#2d2a26;border-width:1.5px"></i></span>FDRA</span><span class="it"><span class="bx"><i style="border-color:#ea580c;border-width:3px"></i></span>Selected</span></div></div>
+        <div class="lg-grid g3"><span class="it"><span class="bx"><i style="border-color:#1e3a8a;border-width:3px"></i></span><span>Zone</span></span><span class="it"><span class="bx"><i style="border-color:#2d2a26;border-width:1.5px"></i></span><span>FDRA</span></span><span class="it"><span class="bx"><i style="border-color:#ea580c;border-width:3px"></i></span><span>Selected</span></span></div></div>
     </div>`;
   el.querySelector(".lg-head").onclick = () => {
     const c = !el.classList.contains("closed");
@@ -5461,7 +5491,7 @@ function startMap() {
         return new Graphic({
           geometry: {type: "point", longitude: s.lon, latitude: s.lat},
           attributes: {id: s.id},
-          symbol: {type: "picture-marker", url: stationIcon(s.fdras.length ? "circle" : "diamond", k, m.trend, ring),
+          symbol: {type: "picture-marker", url: stationIcon(s.fdras.length ? "circle" : "diamond", k, m.trend, ring, stationNoData(s)),
             width: sel || hov ? 23 : 19, height: sel || hov ? 23 : 19},   // circles and diamonds: slightly smaller so the FDRAs show through
           popupTemplate: null
         });
@@ -5535,7 +5565,9 @@ function startMap() {
       if (shapes.length) {
         let ex = shapes[0].geometry.extent.clone();
         shapes.slice(1).forEach(x => ex = ex.union(x.geometry.extent));
-        return view.goTo(fitExtent(ex).expand(1.12)).catch(() => {});
+        ex = fitExtent(ex);
+        if (keys.length === 1) { const st = extentOf(FDRA[keys[0]].sig_raws); if (st) ex = ex.union(fitExtent(st)); }
+        return view.goTo(ex.expand(1.12)).catch(() => {});
       }
       const ex = extentOf(keys.flatMap(k => FDRA[k].sig_raws));
       if (ex) view.goTo(fitExtent(ex).expand(1.4)).catch(() => {});
