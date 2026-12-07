@@ -2130,7 +2130,7 @@ function reportTable(f) {
       <td class="kind">Value</td>
       ${fuels.map((c, i) => `<td class="${i === 0 ? "gsep" : ""}${v[c.key] == null ? " na" : ""}">${fmtNum(v[c.key], P && P.window > 1 && (c.key === "erc" || c.key === "bi") ? 1 : DEC[c.key] || 0)}</td>`).join("")}
       ${wx.map((c, i) => `<td rowspan="2" class="${i === 0 ? "gsep" : ""}${v[c.key] == null ? " na" : ""}">${fmtNum(v[c.key], DEC[c.key] || 0)}</td>`).join("")}
-      <td rowspan="2" class="fd gsep" style="background:${dcls ? dcls.color : "transparent"}" title="${fdv.method === "zone" ? `Average of ${f.n} FDRA ratings` : fdv.method === "planner" && !P ? "" : fdv.method === "planner" ? (v.erc_avg != null ? `${P.window}-day average ERC-${fm} ${v.erc_avg}${P.bi ? ` · BI-${fm} ${v.bi_avg}` : ""} → ` : "") + `ERC class ${v.erc_cls + 1}${P.bi ? ` × BI class ${v.bi_cls + 1}` : ""}` : fdv.method === "matrix" ? "VPD × SFDI" : fdv.method ? fdv.method.toUpperCase() + " percentile (VPD or SFDI unavailable)" : ""}">${dcls ? esc(dcls.name) : "—"}${fdv.method === "planner" || fdv.method === "zone" ? "" : fdv.method && fdv.method !== "matrix" && META.fire_danger_method === "matrix" ? "<br><small style='font-weight:500'>(ERC)</small>" : ""}</td></tr>
+      <td rowspan="2" class="fd gsep" style="background:${dcls ? dcls.color : "transparent"}" title="${fdv.method === "zone" ? `Average of ${f.n} FDRA ratings` : fdv.method === "planner" && !P ? "" : fdv.method === "planner" ? (v.erc_avg != null ? `${P.window}-day average ERC-${fm} ${v.erc_avg}${P.bi ? ` · BI-${fm} ${v.bi_avg}` : ""} → ` : "") + (P.grid ? `ERC class ${v.erc_cls + 1} × BI class ${v.bi_cls + 1}` : `${pmK(P)[0].toUpperCase()} class ${v[pmK(P)[0] + "_cls"] + 1}`) : fdv.method === "matrix" ? "VPD × SFDI" : fdv.method ? fdv.method.toUpperCase() + " percentile (VPD or SFDI unavailable)" : ""}">${dcls ? esc(dcls.name) : "—"}${fdv.method === "planner" || fdv.method === "zone" ? "" : fdv.method && fdv.method !== "matrix" && META.fire_danger_method === "matrix" ? "<br><small style='font-weight:500'>(ERC)</small>" : ""}</td></tr>
       <tr><td class="kind">Percentile</td>
       ${fuels.map((c, i) => {
         if (!c.pct) return `<td class="${i === 0 ? "gsep" : ""} na">—</td>`;
@@ -2161,30 +2161,30 @@ function dailyTable(f) {
       <tr><th class="rl">BI-${esc(fm)}</th>${cells(obs, "bi")}${cells(fc, "bi")}</tr>
       ${f.planner ? "" : `<tr><th class="rl">SFDI</th>${cells(obs, "sfdi")}${cells(fc, "sfdi")}</tr>
       <tr><th class="rl">VPD</th>${cells(obs, "vpd")}${cells(fc, "vpd")}</tr>`}
-      ${P.window > 1 ? `<tr><th class="rl">ERC-${esc(fm)} (${P.window}-day average)</th>${cells(obs, "erc_avg")}${cells(fc, "erc_avg")}</tr>
+      ${P.window > 1 ? `${P.erc ? `<tr><th class="rl">ERC-${esc(fm)} (${P.window}-day average)</th>${cells(obs, "erc_avg")}${cells(fc, "erc_avg")}</tr>` : ""}
       ${P.bi ? `<tr><th class="rl">BI-${esc(fm)} (${P.window}-day average)</th>${cells(obs, "bi_avg")}${cells(fc, "bi_avg")}</tr>` : ""}` : ""}
       <tr><th class="rl">Fire Danger${P.window > 1 ? ` (${P.window}-day average)` : ""}</th>${fdc(obs)}${fdc(fc)}</tr></tbody></table></div>
     <div class="footnote">${(() => { if (!f.planner) return "Each day is rated from that day's FDRA-average VPD and SFDI percentiles in the rating matrix.";
-      const ix = P.bi ? `ERC-${esc(fm)} and BI-${esc(fm)}` : `ERC-${esc(fm)}`;
+      const ix = pmK(P).map(k => pmLab(k, esc(fm))).join(" and ");
       return P.window > 1 ? `Each day is rated from the ${P.window}-day average of ${ix} ending that day.` : `Each day is rated from that day's FDRA-average ${ix}.`; })()}</div>`;
 }
 const yearsOf = f => { const y = String(f.analysis_period || "").match(/\d{4}/g); return y && y.length > 1 ? y[0] + "–" + y[y.length - 1] : "historical"; };
 function plannerBreakpoints(f) {
   const P = f.planner, fm = f.fuel_model || "Y", R = P.pct_ranges || {};
   const pr = (k, i) => R[k] && !R[k][i] ? "—" : R[k] ? (R[k][i][0] === R[k][i][1] ? R[k][i][0] : R[k][i][0] + "\u2009–\u2009" + R[k][i][1]) + "%" : "—";
-  const B = !!P.bi, ix = B ? `ERC-${esc(fm)} and BI-${esc(fm)}` : `ERC-${esc(fm)}`;
-  return `<div class="bp"><h3>Fire Danger Breakpoints · ${B ? `ERC-${esc(fm)}, BI-${esc(fm)}` : `ERC-${esc(fm)}`}${avgTag(P)}</h3><table class="bpt"><thead><tr><th>Fire Danger</th><th>ERC-${esc(fm)}</th><th>ERC-${esc(fm)} percentile</th>${B ? `<th>BI-${esc(fm)}</th><th>BI-${esc(fm)} percentile</th>` : ""}<th>Other index percentiles</th></tr></thead><tbody>
-    ${CLASSES.map((c, i) => `<tr style="background:${c.color}"><td><b>${esc(c.name)}</b></td><td>${plannerRange(P.erc, i)}</td><td>${pr("erc", i)}</td>${B ? `<td>${plannerRange(P.bi, i)}</td><td>${pr("bi", i)}</td>` : ""}<td>${otherRanges(f)[i][0] + "\u2009–\u2009" + otherRanges(f)[i][1]}%</td></tr>`).join("")}</tbody></table>
-    <div class="footnote">${ix} values are the adopted thresholds for this FDRA${B ? "" : "; the ERC-" + esc(fm) + " class is the fire danger rating"}${P.window > 1 ? `, applied to the ${P.window}-day average` : ""}. The percentile columns express the same thresholds as percentiles of the ${esc(yearsOf(f))} record${P.window > 1 ? ` of ${P.window}-day averages` : ""} and set the ${ix} colors in the Percentile row. All other indices use the general breakpoints in the last column. 100HR, 1000HR and GSI percentiles indicate dryness.</div></div>`;
+  const K = pmK(P), B = K.length > 1, ix = K.map(k => pmLab(k, esc(fm))).join(" and ");
+  return `<div class="bp"><h3>Fire Danger Breakpoints · ${K.map(k => pmLab(k, esc(fm))).join(", ")}${avgTag(P)}</h3><table class="bpt"><thead><tr><th>Fire Danger</th>${K.map(k => `<th>${pmLab(k, esc(fm))}</th><th>${pmLab(k, esc(fm))} percentile</th>`).join("")}<th>Other index percentiles</th></tr></thead><tbody>
+    ${CLASSES.map((c, i) => `<tr style="background:${c.color}"><td><b>${esc(c.name)}</b></td>${K.map(k => `<td>${plannerRange(P[k], i)}</td><td>${pr(k, i)}</td>`).join("")}<td>${otherRanges(f)[i][0] + "\u2009–\u2009" + otherRanges(f)[i][1]}%</td></tr>`).join("")}</tbody></table>
+    <div class="footnote">${ix} values are the adopted thresholds for this FDRA${B ? "" : "; the " + pmLab(K[0], esc(fm)) + " class is the fire danger rating"}${P.window > 1 ? `, applied to the ${P.window}-day average` : ""}. The percentile columns express the same thresholds as percentiles of the ${esc(yearsOf(f))} record${P.window > 1 ? ` of ${P.window}-day averages` : ""} and set the ${ix} colors in the Percentile row. All other indices use the general breakpoints in the last column. 100HR, 1000HR and GSI percentiles indicate dryness.</div></div>`;
 }
 function plannerMatrix(f) {
   const P = f.planner, fm = f.fuel_model || "Y";
-  if (!P.grid) {   // ERC-only method: one row, the ERC class is the rating
-    const tj = ((f.report.find(r => r.label === "Today") || {}).values || {}).erc_cls, ab = ["L", "M", "H", "VH", "E"];
+  if (!P.grid) {   // one-index method (ERC or BI): one row, that class is the rating
+    const k1 = pmK(P)[0], tj = ((f.report.find(r => r.label === "Today") || {}).values || {})[k1 + "_cls"], ab = ["L", "M", "H", "VH", "E"];
     return `<div class="bp"><h3>Fire Danger Matrix · ${esc(P.label)}${avgTag(P)}</h3><table class="bpt mtx"><thead>
-      <tr><th>ERC-${esc(fm)}</th>${CLASSES.map((_, j) => `<th>${plannerRange(P.erc, j)}</th>`).join("")}</tr></thead><tbody>
+      <tr><th>${pmLab(k1, esc(fm))}</th>${CLASSES.map((_, j) => `<th>${plannerRange(P[k1], j)}</th>`).join("")}</tr></thead><tbody>
       <tr><th>Fire Danger</th>${CLASSES.map((c, j) => `<td class="${j === tj ? "now" : ""}" style="background:${c.color}" title="${esc(c.name)}${j === tj ? " (today)" : ""}"><b>${ab[j]}</b></td>`).join("")}</tr>
-    </tbody></table><div class="footnote">The fire danger rating is the ERC-${esc(fm)} class. ${P.window > 1 ? `Ratings use the ${P.window}-day average ending on each day.` : "7-day ratings use 7-day averages."}${tj != null ? ` <span class="nowkey"></span> Today` : ""}</div></div>`;
+    </tbody></table><div class="footnote">The fire danger rating is the ${pmLab(k1, esc(fm))} class. ${P.window > 1 ? `Ratings use the ${P.window}-day average ending on each day.` : "7-day ratings use 7-day averages."}${tj != null ? ` <span class="nowkey"></span> Today` : ""}</div></div>`;
   }
   const tv = (f.report.find(r => r.label === "Today") || {}).values || {};
   const ti = tv.bi_cls, tj = tv.erc_cls, ab = ["L", "M", "H", "VH", "E"];
@@ -2443,7 +2443,9 @@ function otherClassForPct(f, p) {
 }
 const otherRangeText = f => otherRanges(f).map(([lo, hi]) => `${ccOrd(lo)}–${ccOrd(hi)}`);
 // indices that make up the FDRA's calculated rating: local ERC/BI breakpoints, or the rating-matrix indices
-const ratingKeys = f => f && f.planner ? ["erc", ...(f.planner.bi ? ["bi"] : [])] : (META.rating_indices || (META.fire_danger_method === "matrix" ? ["vpd", "sfdi"] : [META.fire_danger_index]));
+const pmK = P => !P ? [] : P.grid ? ["erc", "bi"] : [P.erc ? "erc" : "bi"];   // indices a planner method rates on
+const pmLab = (k, fm) => (k === "erc" ? "ERC-" : "BI-") + fm;
+const ratingKeys = f => f && f.planner ? pmK(f.planner) : (META.rating_indices || (META.fire_danger_method === "matrix" ? ["vpd", "sfdi"] : [META.fire_danger_index]));
 // color for a percentile of index k: rating indices use the rating classes, all other indices the general ranges
 // ERC/BI of FDRAs with local breakpoints use those breakpoints; every other percentile uses the zone's general ranges
 const idxClassForPct = (f, k, p) => p == null ? null : f && f.planner && ratingKeys(f).includes(k) ? classForPct(p) : otherClassForPct(f, p);
@@ -2463,7 +2465,7 @@ function ccRating(f, which) {   // which: "today", "past3/5/7" or "next3/5/7"
   const row = rowsOf(f, n).find(r => r.label === lab);
   return row ? fdOf(row.values).cls : null;
 }
-const ccMethodName = f => f.planner ? (f.planner.grid ? `ERC-${f.fuel_model} × BI-${f.fuel_model} rating matrix` : `ERC-${f.fuel_model} rating thresholds`) + avgTag(f.planner) : "the standard calculation";
+const ccMethodName = f => f.planner ? (f.planner.grid ? `ERC-${f.fuel_model} × BI-${f.fuel_model} rating matrix` : `${pmLab(pmK(f.planner)[0], f.fuel_model)} rating thresholds`) + avgTag(f.planner) : "the standard calculation";
 function ccProcessed() {
   const g = new Date(META.fems_pulled_utc || META.generated_utc);
   return g.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix"}) + " MST " +
@@ -2474,8 +2476,8 @@ function ccBreakpoints(f) {
   const line = (lab, lim) => `<div class="cc-thr"><span class="nm">${esc(lab)}</span>` + CLASSES.map((c, i) => {
     const t = i === 0 ? `≤ ${lim[0]}` : i < lim.length ? `> ${lim[i - 1]} – ${lim[i]}` : `> ${lim[lim.length - 1]}`;
     return `<span class="c" style="background:${c.color}">${esc(c.name)} ${t}</span>`; }).join("") + `</div>`;
-  if (pm) return [line(`ERC-${f.fuel_model}${avgTag(pm)}`, pm.erc), pm.bi ? line(`BI-${f.fuel_model}${avgTag(pm)}`, pm.bi) : ""].join("")
-    + (pm.window > 1 ? `<div>Ratings are based on the ${pm.window}-day average of ${pm.bi ? "ERC and BI" : "ERC"}.</div>` : "");
+  if (pm) return pmK(pm).map(k => line(`${pmLab(k, f.fuel_model)}${avgTag(pm)}`, pm[k])).join("")
+    + (pm.window > 1 ? `<div>Ratings are based on the ${pm.window}-day average of ${pmK(pm).map(k => k.toUpperCase()).join(" and ")}.</div>` : "");
   return `<div class="cc-thr"><span class="nm">${esc(ixList(ratingKeys(f).map(k => ixName(f, k))))}</span>${CLASSES.map((c, i) => `<span class="c" style="background:${c.color}">${esc(c.name)} ${otherRangeText(f)[i]}</span>`).join("")}</div><div>Percentile classes combined in the rating matrix.</div>`;
 }
 function ccStations(f) { return f.sig_raws.map(id => `${titleCase(STATIONS[id]?.name || id)} (${id})`).join(", "); }
@@ -2618,8 +2620,7 @@ function ccCsv() {
   const L = [[`${zoneLabel(f.zone)} ${f.name} FDRA Climate Card`], ["Reporting stations", ccStations(f)], ["Fuel model", f.fuel_model],
     ["Data source", "Fire Environment Mapping System (FEMS)"], ["Historical period", ccPeriod(C)], ["Data current as of", ccProcessed()],
     ["Rating method", f.planner ? ccMethodName(f) : `${ixList(ratingKeys(f).map(k => ixName(f, k)))} percentile rating matrix (${CLASSES.map((c, i) => `${c.name} ${otherRanges(f)[i][0]}-${otherRanges(f)[i][1]}`).join(", ")})`],
-    ...(f.planner ? [[`ERC-${f.fuel_model} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${plannerRange(f.planner.erc, i).replace("\u2013", "-")}`)],
-      ...(f.planner.bi ? [[`BI-${f.fuel_model} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${plannerRange(f.planner.bi, i).replace("\u2013", "-")}`)]] : [])] : []),
+    ...(f.planner ? pmK(f.planner).map(k => [`${pmLab(k, f.fuel_model)} thresholds`, ...CLASSES.map((c, i) => `${c.name} ${plannerRange(f.planner[k], i).replace("\u2013", "-")}`)]) : []),
     ["Other indices (percentile)", ...CLASSES.map((c, i) => `${c.name} ${otherRangeText(f)[i]}`)], ["", otherNote(f)],
     ["Calculated rating (FEMS data, not the Official Rating)", ...[["past" + ccN(), `Past ${ccN()} days`], ["today", "Today"], ["next" + ccN(), `Next ${ccN()} days`]].map(([k, lab]) => `${lab}: ${ccRating(f, k)?.name || "-"}`)], [],
     ["", ...cols.map(c => c.group)], ["Percentile", ...head]];
@@ -3725,14 +3726,16 @@ const bpPct = (sorted, p) => { if (!sorted.length) return null; const x = (sorte
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (x - lo); };
 const bpDate = (D, i) => new Date(Date.UTC(+D.start.slice(0, 4), +D.start.slice(5, 7) - 1, +D.start.slice(8, 10) + i));
 
+const bpKeys = s => s.method === "matrix" ? ["erc", "bi"] : s.method === "bi" ? ["bi"] : ["erc"];
 function bpDefaults(f, D) {
   const P = f.planner, own = f.fuel_model || "Y";
   const fm = D && D.fm[own] ? own : D ? Object.keys(D.fm)[0] : own;
   const s = {key: f.key, fm, win: P && P.window > 1 ? P.window : 1, y0: D ? D.period[0] : 2005, y1: D ? D.period[1] : 2024,
     months: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), year: D ? D.period[1] : 2024, err: ""};
-  if (P) Object.assign(s, {method: P.grid ? "matrix" : "erc", erc: P.erc.slice(), bi: P.bi ? P.bi.slice() : null, grid: (P.grid || BP_GRID).map(r => r.slice())});
+  const pmM = P ? (P.grid ? "matrix" : P.erc ? "erc" : "bi") : null;
+  if (P) Object.assign(s, {method: pmM, erc: P.erc ? P.erc.slice() : null, bi: P.bi ? P.bi.slice() : null, grid: (P.grid || BP_GRID).map(r => r.slice())});
   else Object.assign(s, {method: "matrix", erc: null, bi: null, grid: BP_GRID.map(r => r.slice())});
-  s.cur = P ? {method: P.grid ? "matrix" : "erc", fm: own, win: P.window > 1 ? P.window : 1, erc: P.erc.slice(), bi: P.bi ? P.bi.slice() : null, grid: P.grid} : null;
+  s.cur = P ? {method: pmM, fm: own, win: P.window > 1 ? P.window : 1, erc: P.erc ? P.erc.slice() : null, bi: P.bi ? P.bi.slice() : null, grid: P.grid} : null;
   if (D && (!s.erc || !s.bi)) { const sug = bpSuggest(s, D); s.erc ||= sug.erc; s.bi ||= sug.bi; }
   return s;
 }
@@ -3758,8 +3761,9 @@ function bpSuggest(s, D) {
 // share of days in each rating for one set of breakpoints
 function bpRate(S, t) {
   const n = [0, 0, 0, 0, 0], byMon = Array.from({length: 12}, () => [0, 0]), day = new Map(), cells = Array.from({length: 5}, () => [0, 0, 0, 0, 0]); let tot = 0;
+  const k1 = t.method === "bi" ? "bi" : "erc";   // single-index methods rate on that index; the matrix on ERC x BI
   for (const i of S.idx) {
-    const e = bpCls(S.erc[i], t.erc); if (e == null) continue;
+    const e = bpCls(S[k1][i], t[k1]); if (e == null) continue;
     let r = e;
     if (t.method === "matrix") { const b = bpCls(S.bi[i], t.bi); if (b == null) continue; r = t.grid[b][e]; cells[b][e]++; }
     n[r]++; tot++; day.set(i, r);
@@ -3769,8 +3773,8 @@ function bpRate(S, t) {
 }
 function bpValid(s) {
   const bad = lim => !lim || lim.length !== 4 || lim.some(v => v == null || isNaN(v)) || lim.some((v, i) => i && v <= lim[i - 1]);
-  if (bad(s.erc)) return "ERC: enter 4 numbers, each higher than the one before.";
-  if (s.method === "matrix" && bad(s.bi)) return "BI: enter 4 numbers, each higher than the one before.";
+  if (s.method !== "bi" && bad(s.erc)) return "ERC: enter 4 numbers, each higher than the one before.";
+  if (s.method !== "erc" && bad(s.bi)) return "BI: enter 4 numbers, each higher than the one before.";
   if (!s.months.size) return "Pick at least one month.";
   if (s.y0 > s.y1) return "The first year must be before the last year.";
   return "";
@@ -3812,11 +3816,11 @@ function bpSide(f) {
     <div class="fdc-s"><div class="fdc-q"><b>1</b><span>FDRA</span></div><select id="bpFdra">${opts}</select>
       <div class="fdc-n">${f.planner ? `Uses its own breakpoints (${esc(f.planner.label)}).` : "Uses the VPD × SFDI method now; start from the suggested numbers."}</div></div>
     <div class="fdc-s"><div class="fdc-q"><b>2</b><span>Method and fuel model</span></div>
-      ${seg("bpM", [["erc", "ERC only"], ["matrix", "ERC × BI"]], s.method)}
+      ${seg("bpM", [["erc", "ERC only"], ["bi", "BI only"], ["matrix", "ERC × BI"]], s.method)}
       <div class="fdc-sub">Fuel model</div>${fms.length ? seg("bpFm", fms.map(x => [x, x]), s.fm) : `<div class="fdc-n">No history for this FDRA yet.</div>`}
       <div class="fdc-sub">Values</div>${seg("bpW", [[1, "Daily"], [3, "3-day avg"], [7, "7-day avg"]], s.win)}</div>
     <div class="fdc-s"><div class="fdc-q"><b>3</b><span>Breakpoints</span></div>
-      ${lims("erc", `ERC-${esc(s.fm)}`)}${s.method === "matrix" ? lims("bi", `BI-${esc(s.fm)}`) : ""}
+      ${s.method !== "bi" ? lims("erc", `ERC-${esc(s.fm)}`) : ""}${s.method !== "erc" ? lims("bi", `BI-${esc(s.fm)}`) : ""}
       <div class="bp-btns">${s.cur ? `<button class="btn sm" type="button" id="bpReset">Use current</button>` : ""}<button class="btn sm" type="button" id="bpSug" title="Numbers at the 35th, 65th, 85th and 98th percentiles of the chosen years and months">Suggest from history</button></div>
       <div class="bp-err" id="bpErr">${esc(s.err)}</div></div>
     <div class="fdc-s"><div class="fdc-q"><b>4</b><span>Years and months</span></div>
@@ -3857,11 +3861,11 @@ function bpResults(f) {
   if (!T.tot) return `<div class="nodata">No days with values for these settings.</div>`;
   const pctTxt = x => (x * 100 < 1 && x > 0 ? (x * 100).toFixed(1) : Math.round(x * 100)) + "%";
   const nYrs = s.y1 - s.y0 + 1, hi = R => R.share[2] + R.share[3] + R.share[4];
-  const idx = s.method === "matrix" ? `ERC-${s.fm} × BI-${s.fm}` : `ERC-${s.fm}`, avg = s.win > 1 ? `, ${s.win}-day average` : "";
+  const idx = s.method === "matrix" ? `ERC-${s.fm} × BI-${s.fm}` : s.method === "bi" ? `BI-${s.fm}` : `ERC-${s.fm}`, avg = s.win > 1 ? `, ${s.win}-day average` : "";
   const per = `${s.y0}–${s.y1}${s.months.size < 12 ? ", " + [...s.months].sort((a, b) => a - b).map(m => BP_MON[m - 1]).join(" ") : ""}`;
   // fuel model fit: the full spread of each fuel model, and how often it passes the top (Extreme) breakpoint
   const SPREAD = [["Lowest", 0], ["25th", 25], ["Normal", 50], ["75th", 75], ["90th", 90], ["97th", 97], ["Highest", 100]];
-  const keys = s.method === "matrix" ? ["erc", "bi"] : ["erc"];
+  const keys = bpKeys(s);
   const fit = Object.keys(D.fm).sort().map(fm => {
     const X = bpSeries(D, fm, s.win, s), q = {};
     for (const k of keys) {
@@ -3872,7 +3876,7 @@ function bpResults(f) {
     const score = keys.reduce((a, k) => a + Math.abs(Math.log(((q[k].above ?? 0) + 0.001) / 0.03)), 0);
     return {fm, q, score, rule: X.rule};
   });
-  const best = fit.filter(x => x.q.erc.n >= 365).sort((a, b) => a.score - b.score)[0];
+  const best = fit.filter(x => x.q[keys[0]].n >= 365).sort((a, b) => a.score - b.score)[0];
   const verdict = x => x == null || x.above == null ? "" : x.above < 0.003 ? `<span class="bp-v lo">Rarely reached</span>` : x.above > 0.15 ? `<span class="bp-v hi">Reached often</span>` : `<span class="bp-v ok">Fits</span>`;
   const n1 = v => v == null ? "—" : fmtNum(v, v < 20 ? 1 : 0);
   const KN = {erc: "ERC", bi: "BI"};
@@ -3918,11 +3922,12 @@ function bpYears(D, T, C, s) {
     ${ys.map(y => `<tr><td><b>${y}</b></td><td>${bar(Y[y].t[0], CLASSES[2].color)}</td><td>${Y[y].t[1]}</td>${C ? `<td>${bar(Y[y].c[0], CLASSES[2].color)}</td><td>${Y[y].c[1]}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>`;
 }
 function bpWorst(D, S, T, C, s) {
-  const top = S.idx.filter(i => S.erc[i] != null).sort((a, b) => S.erc[b] - S.erc[a] || (S.bi[b] ?? 0) - (S.bi[a] ?? 0)).slice(0, 20);
+  const k1 = s.method === "bi" ? "bi" : "erc", k2 = k1 === "bi" ? "erc" : "bi";
+  const top = S.idx.filter(i => S[k1][i] != null).sort((a, b) => S[k1][b] - S[k1][a] || (S[k2][b] ?? 0) - (S[k2][a] ?? 0)).slice(0, 20);
   const chip = r => r == null ? "—" : `<span class="bp-chip" style="background:${CLASSES[r].color}">${esc(CLASSES[r].name)}</span>`;
   const md = i => bpDate(D, i).toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
   const ext = top.filter(i => T.day.get(i) === 4).length;
-  return `<div class="fdc-panel bp-card"><h3>Highest 20 days in the history <small>Ranked by ERC-${esc(s.fm)}${s.win > 1 ? ` (${s.win}-day average)` : ""}; ${ext} of 20 rated Extreme with the test numbers</small></h3>
+  return `<div class="fdc-panel bp-card"><h3>Highest 20 days in the history <small>Ranked by ${k1 === "bi" ? "BI" : "ERC"}-${esc(s.fm)}${s.win > 1 ? ` (${s.win}-day average)` : ""}; ${ext} of 20 rated Extreme with the test numbers</small></h3>
     <div class="tbl-scroll"><table class="bpt bp-tbl"><thead><tr><th>#</th><th>Date</th><th>ERC-${esc(s.fm)}</th><th>BI-${esc(s.fm)}</th><th>Test</th>${C ? "<th>Current</th>" : ""}</tr></thead><tbody>
     ${top.map((i, k) => `<tr><td>${k + 1}</td><td style="text-align:left">${esc(md(i))}</td><td>${fmtNum(S.erc[i], 1)}</td><td>${S.bi[i] == null ? "—" : fmtNum(S.bi[i], 1)}</td><td>${chip(T.day.get(i))}</td>${C ? `<td>${chip(C.day.get(i))}</td>` : ""}</tr>`).join("")}
     </tbody></table></div><div class="fdc-n">Check these against fires and busy days you remember: the worst days should rate Very High or Extreme.</div></div>`;
@@ -3935,7 +3940,7 @@ function bpCsv() {
   const rows = [["Date", `ERC-${s.fm}${s.win > 1 ? ` (${s.win}-day avg)` : ""}`, `BI-${s.fm}${s.win > 1 ? ` (${s.win}-day avg)` : ""}`, "Test rating", ...(C ? ["Current rating"] : [])]];
   for (const i of S.idx) { const t = T.day.get(i); if (t == null) continue;
     rows.push([bpDate(D, i).toISOString().slice(0, 10), S.erc[i] ?? "", S.bi[i] ?? "", CLASSES[t].name, ...(C ? [C.day.has(i) ? CLASSES[C.day.get(i)].name : ""] : [])]); }
-  const head = [`# Breakpoint Check (test only) - ${zoneLabel(f.zone)} ${f.name} FDRA`, `# Test breakpoints: ERC-${s.fm} ${s.erc.join(", ")}${s.method === "matrix" ? ` | BI-${s.fm} ${s.bi.join(", ")}` : ""} (each number is the top of its class)`, "# Source: FEMS 2005-2024 daily history, FDRA average of its reporting stations"];
+  const head = [`# Breakpoint Check (test only) - ${zoneLabel(f.zone)} ${f.name} FDRA`, `# Test breakpoints: ${bpKeys(s).map(k => `${k.toUpperCase()}-${s.fm} ${s[k].join(", ")}`).join(" | ")} (each number is the top of its class)`, "# Source: FEMS 2005-2024 daily history, FDRA average of its reporting stations"];
   const csv = head.join("\n") + "\n" + rows.map(r => r.map(x => /[",]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : x).join(",")).join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
   a.download = `breakpoint-check_${f.slug}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -3956,7 +3961,7 @@ document.addEventListener("change", e => {
   if (!bp || !e.target.closest("#bpPage")) return;
   const t = e.target;
   if (t.id === "bpFdra") return bpPick(t.value);
-  if (t.name === "bpM") { bp.method = t.value; if (bp.method === "matrix" && !bp.bi) bp.bi = bpSuggest(bp, bp.D).bi; }
+  if (t.name === "bpM") { bp.method = t.value; const sg = (!bp.bi || !bp.erc) ? bpSuggest(bp, bp.D) : null; if (!bp.bi) bp.bi = sg.bi; if (!bp.erc) bp.erc = sg.erc; }
   else if (t.name === "bpFm") bp.fm = t.value;
   else if (t.name === "bpW") bp.win = +t.value;
   else if (t.id === "bpY0") bp.y0 = +t.value;
@@ -3978,7 +3983,7 @@ document.addEventListener("click", e => {
   if (t.dataset.cell) { const [b, c] = t.dataset.cell.split(",").map(Number); bp.grid[b][c] = (bp.grid[b][c] + 1) % 5; return bpRefresh(); }
   if (t.dataset.mon) { const m = +t.dataset.mon; bp.months.has(m) ? bp.months.delete(m) : bp.months.add(m); }
   else if (t.dataset.mset) bp.months = new Set(t.dataset.mset === "all" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [4, 5, 6, 7]);
-  else if (t.id === "bpReset" && bp.cur) Object.assign(bp, {method: bp.cur.method, fm: bp.cur.fm, win: bp.cur.win, erc: bp.cur.erc.slice(), bi: bp.cur.bi ? bp.cur.bi.slice() : bpSuggest(bp, bp.D).bi, grid: (bp.cur.grid || BP_GRID).map(r => r.slice())});
+  else if (t.id === "bpReset" && bp.cur) Object.assign(bp, {method: bp.cur.method, fm: bp.cur.fm, win: bp.cur.win, erc: bp.cur.erc ? bp.cur.erc.slice() : bpSuggest(bp, bp.D).erc, bi: bp.cur.bi ? bp.cur.bi.slice() : bpSuggest(bp, bp.D).bi, grid: (bp.cur.grid || BP_GRID).map(r => r.slice())});
   else if (t.id === "bpSug") Object.assign(bp, bpSuggest(bp, bp.D));
   else if (t.id === "bpGridReset" && bp.cur && bp.cur.grid) bp.grid = bp.cur.grid.map(r => r.slice());
   else return;
@@ -3989,7 +3994,7 @@ $("#bpCsv").onclick = bpCsv;
 $("#bpPrint").onclick = () => {
   if (!bp || !$("#bpMain")) return;
   const f = FDRA[bp.key], s = bp;
-  const set = `<div class="fdc-n">Breakpoints tested: ERC-${esc(s.fm)} ${s.erc.join(", ")}${s.method === "matrix" ? ` · BI-${esc(s.fm)} ${s.bi.join(", ")}` : ""} (each number is the top of its class). Test only; not the FDRA's adopted values.</div>`;
+  const set = `<div class="fdc-n">Breakpoints tested: ${bpKeys(s).map(k => `${k.toUpperCase()}-${esc(s.fm)} ${s[k].join(", ")}`).join(" · ")} (each number is the top of its class). Test only; not the FDRA's adopted values.</div>`;
   printHtml(`Breakpoint Check · ${zoneLabel(f.zone)} ${f.name} FDRA`, "Fire danger breakpoints tested against 2005–2024 FEMS history", set + `<div class="bp-print">${$("#bpMain").innerHTML}</div>`);
 };
 /* ---------------- Large Fire Days (Climate Card) ----------------
@@ -4462,14 +4467,14 @@ function svgChart(box, f, d, k) {
         const seq = [...(d.season || []), ...(d.forecast || []).filter(r => r.d > lastObs)].filter(r => r.d <= best.d).slice(-P.window);
         const mean = k => { const xs = seq.map(r => r[k]).filter(x => x != null); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null; };
         re = mean("erc"); rb = mean("bi");
-        avgLine = `<br>${P.window}-day average ERC-${fm} <b>${fmtNum(re, 1)}</b>${P.bi ? ` · BI-${fm} <b>${fmtNum(rb, 1)}</b>` : ""}`;
+        avgLine = `<br>${P.window}-day average ${pmK(P).map(k => `${pmLab(k, fm)} <b>${fmtNum(k === "erc" ? re : rb, 1)}</b>`).join(" · ")}`;
       }
-      const ec = cls(re, P.erc), bc = P.bi ? cls(rb, P.bi) : null;
-      const fdc = P.grid ? (ec != null && bc != null ? CLASSES[P.grid[bc][ec]] : null) : ec != null ? CLASSES[ec] : null;
+      const ec = P.erc ? cls(re, P.erc) : null, bc = P.bi ? cls(rb, P.bi) : null, one = P.erc ? ec : bc;
+      const fdc = P.grid ? (ec != null && bc != null ? CLASSES[P.grid[bc][ec]] : null) : one != null ? CLASSES[one] : null;
       const [yy, mm, dd] = best.d.split("-"), line = (lbl, key) => `${lbl} <b>${fmtNum(row[key], 1)}</b>${row[key + "_pct"] != null ? ` (${row[key + "_pct"]}%)` : ""}`;
       const row2 = (lbl, v, p) => `<div class="sc-r"><span>${esc(lbl)}</span><b>${fmtNum(v, 1)}</b><em>${p != null ? p + "%" : ""}</em></div>`;
       tip.innerHTML = scHead(best) + `<div class="sc-s">${best.f ? "Forecast" : yr + " observed"}</div>` + row2("ERC-" + fm, row.erc, row.erc_pct) + row2("BI-" + fm, row.bi, row.bi_pct)
-        + (P.window > 1 ? `<div class="sc-s">${P.window}-day average</div>` + row2("ERC-" + fm, re, null) + (P.bi ? row2("BI-" + fm, rb, null) : "") : "")
+        + (P.window > 1 ? `<div class="sc-s">${P.window}-day average</div>` + pmK(P).map(k => row2(pmLab(k, fm), k === "erc" ? re : rb, null)).join("") : "")
         + scHist(best) + `<div class="sc-fd"><span>Fire danger</span>${fdc ? `<i style="background:${fdc.color}">${esc(fdc.name)}</i>` : "<b>—</b>"}</div>`;
     } else
     tip.innerHTML = scHead(best) + `<div class="sc-s">${best.f ? "Forecast" : yr + " observed"}</div><div class="sc-r"><span>${esc(k.toUpperCase())}</span><b>${fmtNum(best.v, 1)}</b><em>${best.p == null ? "" : best.p + "%"}</em></div>`
@@ -4526,11 +4531,12 @@ function fdraSummary(f) {
       <span class="pb-t"><i style="width:${p == null ? 0 : Math.max(2, p)}%;background:${c ? c.color : "transparent"}"></i></span>
       <span class="pb-p">${p == null ? "—" : p + "%"}</span></div>`;
   }).join("");
-  const outlook = rowsOf(f, avgN("pop")).map(r => { const d = fdOf(r.values), p = (r.values || {}).erc_pct;
-    return `<div class="ol"><span class="ol-l">${esc(r.label)}</span><span class="badge sm" style="background:${d.cls ? d.cls.color : "var(--surface-2)"}">${d.cls ? esc(d.cls.name) : "—"}</span><span class="ol-p">${esc(label("erc"))} ${p == null ? "—" : p + "%"}</span></div>`; }).join("");
+  const k1 = f.planner ? pmK(f.planner)[0] : "erc";
+  const outlook = rowsOf(f, avgN("pop")).map(r => { const d = fdOf(r.values), p = (r.values || {})[k1 + "_pct"];
+    return `<div class="ol"><span class="ol-l">${esc(r.label)}</span><span class="badge sm" style="background:${d.cls ? d.cls.color : "var(--surface-2)"}">${d.cls ? esc(d.cls.name) : "—"}</span><span class="ol-p">${esc(label(k1))} ${p == null ? "—" : p + "%"}</span></div>`; }).join("");
   const hist = `<div id="histCmp" class="muted" style="font-size:12.5px">Loading…</div>`;
   return `<h4>FDRA Percentiles · ${esc(mdy(panelDay === "obs" ? META.latest_obs_date : META.today))}</h4><div class="pbars">${bars}</div>
-    <div class="footnote">Percentiles against this FDRA's ${esc(yearsOf(f))} record.${W ? ` ${esc(label("erc"))}${P.bi ? " and " + esc(label("bi")) : ""} are ${W}-day averages, ranked against ${W}-day averages.` : ""}${P ? ` ${esc(label("erc"))}${P.bi ? " and " + esc(label("bi")) : ""} colors follow this FDRA's adopted thresholds.` : ""} 100HR, 1000HR and GSI percentiles indicate dryness.</div>
+    <div class="footnote">Percentiles against this FDRA's ${esc(yearsOf(f))} record.${W ? ` ${pmK(P).map(k => esc(label(k))).join(" and ")} are ${W}-day averages, ranked against ${W}-day averages.` : ""}${P ? ` ${pmK(P).map(k => esc(label(k))).join(" and ")} colors follow this FDRA's adopted thresholds.` : ""} 100HR, 1000HR and GSI percentiles indicate dryness.</div>
     <h4 class="ol-h">Outlook${avgSwitch("pop")}</h4><div class="olrow">${outlook}</div>
     <h4>Compared with History</h4>${hist}`;
 }
