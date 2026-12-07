@@ -508,6 +508,21 @@ table.outlook thead th{background:var(--surface-2);font-size:12.5px;color:var(--
 table.outlook thead th span{display:block;font-weight:500;font-size:11.5px;color:var(--ink-3)}
 table.outlook tbody th{text-align:left;font-weight:600;position:sticky;left:0;background:var(--surface);z-index:1}
 table.outlook td.oc{color:var(--cls-ink)}
+.mflag{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:7px;padding:0;border:0;border-radius:50%;background:#f59e0b;color:#fff;font:800 11px/1 system-ui,sans-serif;vertical-align:1px;cursor:help;flex:none}
+.mflag:hover,.mflag:focus-visible{background:#d97706;outline:none;box-shadow:0 0 0 3px rgba(245,158,11,.3)}
+table.outlook td.oc.nd,table.rep td.fd.nd{background:var(--surface-2);color:var(--ink-3);font-style:italic;font-weight:500}
+.fa-tt.ms{max-width:480px}
+.fa-tt .ms-s{margin-top:9px}
+.fa-tt .ms-r{display:flex;justify-content:space-between;gap:18px;color:#a9bcd8;font-size:12px;white-space:nowrap}
+.fa-tt .ms-r b{color:#dbe6f5;font-weight:650}
+.fa-tt .ms-l{margin:3px 0 0 10px;font-weight:600}
+.fa-tt .ms-l .sid{margin:0 6px 0 0;padding:0 6px;border-radius:4px;background:rgba(255,255,255,.16);color:#dbe6f5;font-size:11px;font-weight:650;line-height:17px;display:inline-block}
+.fa-tt .ms-l .ms-d{color:#a9bcd8;font-weight:500;margin-right:6px}
+.fa-tt .ms-l em{font-style:normal;color:#fcd34d;font-weight:600}
+.fa-tt .ms-l.ms-o{color:#a9bcd8;font-weight:500}
+.fa-tt .ms-n{font-weight:700;color:#fff}
+.fa-tt .ms-f{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);color:#a9bcd8;font-size:11.5px}
+
 table.outlook td.oc small{opacity:.75}
 table.outlook td.off{border-left:2px solid var(--line-strong)}
 table.outlook tr.frow,table.outlook tr.zrow,table.outlook tr.zhead{cursor:pointer}
@@ -1526,6 +1541,7 @@ function dayLabel(iso) {
 function fdOf(v) {
   if (!v) return {cls: null, pct: null, method: null};
   if (v.fd != null) return {cls: CLASSES[v.fd], method: v.fd_method, pct: v.fd_method === "matrix" || v.fd_method === "planner" || v.fd_method === "zone" ? null : v[META.fire_danger_index + "_pct"]};
+  if ("erc_cls" in v || "bi_cls" in v) return {cls: null, pct: null, method: null};
   const p = v[META.fire_danger_index + "_pct"];
   return {cls: classForPct(p), pct: p, method: p != null ? META.fire_danger_index : null};
 }
@@ -2136,11 +2152,11 @@ function reportTable(f) {
       : days.length === 1 ? dayLabel(days[0]) : days.length ? dayLabel(days[0]) + " → " + dayLabel(days[days.length - 1]).split(" - ")[1] : "No data";
     const fdv = fdOf(r.values), dcls = fdv.cls;
     const start = ri === (NEW ? rows.length - 2 : 3) ? " block-start" : "";
-    h += `<tr class="${start}"><th class="period" rowspan="2"><b>${esc(r.label)}</b><span>${esc(sub)}</span><em>${r.type === "F" ? "Forecast" : "Observed"}</em></th>
+    h += `<tr class="${start}"><th class="period" rowspan="2"><b>${esc(r.label)}${f.zoneAvg ? "" : missFlag(f, [r])}</b><span>${esc(sub)}</span><em>${r.type === "F" ? "Forecast" : "Observed"}</em></th>
       <td class="kind">Value</td>
       ${fuels.map((c, i) => `<td class="${i === 0 ? "gsep" : ""}${v[c.key] == null ? " na" : ""}">${fmtNum(v[c.key], P && P.window > 1 && (c.key === "erc" || c.key === "bi") ? 1 : DEC[c.key] || 0)}</td>`).join("")}
       ${wx.map((c, i) => `<td rowspan="2" class="${i === 0 ? "gsep" : ""}${v[c.key] == null ? " na" : ""}">${fmtNum(v[c.key], DEC[c.key] || 0)}</td>`).join("")}
-      <td rowspan="2" class="fd gsep" style="background:${dcls ? dcls.color : "transparent"}" title="${fdv.method === "zone" ? `Average of ${f.n} FDRA ratings` : fdv.method === "planner" && !P ? "" : fdv.method === "planner" ? (v.erc_avg != null ? `${P.window}-day average ERC-${fm} ${v.erc_avg}${P.bi ? ` · BI-${fm} ${v.bi_avg}` : ""} → ` : "") + (P.grid ? `ERC class ${v.erc_cls + 1} × BI class ${v.bi_cls + 1}` : `${pmK(P)[0].toUpperCase()} class ${v[pmK(P)[0] + "_cls"] + 1}`) : fdv.method === "matrix" ? "VPD × SFDI" : fdv.method ? fdv.method.toUpperCase() + " percentile (VPD or SFDI unavailable)" : ""}">${dcls ? esc(dcls.name) : "—"}${fdv.method === "planner" || fdv.method === "zone" ? "" : fdv.method && fdv.method !== "matrix" && META.fire_danger_method === "matrix" ? "<br><small style='font-weight:500'>(ERC)</small>" : ""}</td></tr>
+      <td rowspan="2" class="fd gsep${!dcls && !f.zoneAvg && missNoData(f, r) ? " nd" : ""}" style="background:${dcls ? dcls.color : "transparent"}" title="${fdv.method === "zone" ? `Average of ${f.n} FDRA ratings` : fdv.method === "planner" && !P ? "" : fdv.method === "planner" ? (v.erc_avg != null ? `${P.window}-day average ERC-${fm} ${v.erc_avg}${P.bi ? ` · BI-${fm} ${v.bi_avg}` : ""} → ` : "") + (P.grid ? `ERC class ${v.erc_cls + 1} × BI class ${v.bi_cls + 1}` : `${pmK(P)[0].toUpperCase()} class ${v[pmK(P)[0] + "_cls"] + 1}`) : fdv.method === "matrix" ? "VPD × SFDI" : fdv.method ? fdv.method.toUpperCase() + " percentile (VPD or SFDI unavailable)" : ""}">${dcls ? esc(dcls.name) : !f.zoneAvg && missNoData(f, r) ? "No Data" : "—"}${fdv.method === "planner" || fdv.method === "zone" ? "" : fdv.method && fdv.method !== "matrix" && META.fire_danger_method === "matrix" ? "<br><small style='font-weight:500'>(ERC)</small>" : ""}</td></tr>
       <tr><td class="kind">Percentile</td>
       ${fuels.map((c, i) => {
         if (!c.pct) return `<td class="${i === 0 ? "gsep" : ""} na">—</td>`;
@@ -2314,8 +2330,9 @@ function outlookTable(list, {groupByZone = false, zoneRow = null, zones = null, 
   const R = f => detail ? rowsOf(f) : f.report, first = R(META.fdras.find(f => !f.noData) || META.fdras[0]);
   const periods = first.map(r => r.label);
   const pk = META.fire_danger_index + "_pct";
-  const cell = v => {
+  const cell = (v, nd) => {
     const d = fdOf(v), c = d.cls;
+    if (!c && nd) return `<td class="oc nd">No Data</td>`;
     return `<td class="oc" style="background:${c ? c.color : "transparent"}">${c ? `<b>${esc(c.name)}</b>${d.pct != null ? ` <small>${d.pct}%</small>` : ""}` : "—"}</td>`;
   };
   const md = iso => { const [y, m, d] = iso.split("-"); return +m + "/" + +d + "/" + y; };
@@ -2327,8 +2344,8 @@ function outlookTable(list, {groupByZone = false, zoneRow = null, zones = null, 
     const d = currentDanger(f);
     const off = ratings[f.key] && classByName(ratings[f.key].rating);
     return `<tr class="${isZone ? "zrow" : "frow"}" ${isZone ? `data-zone="${esc(f.zone)}"` : `data-fdra="${esc(f.key)}"`} tabindex="0">
-      <th>${isZone ? `<b>${esc(zoneLabel(f.zone))}</b> <small>(zone average)</small>` : esc(f.name)}</th>
-      ${(isZone ? f.report : R(f)).map(r => cell(r.values)).join("")}
+      <th>${isZone ? `<b>${esc(zoneLabel(f.zone))}</b> <small>(zone average)</small>${missZoneFlag(f.zone, f.report)}` : esc(f.name) + missFlag(f, R(f))}</th>
+      ${(isZone ? f.report : R(f)).map(r => cell(r.values, !isZone && missNoData(f, r))).join("")}
       <td class="oc off" style="background:${!isZone && off ? off.color : "transparent"}" ${!isZone && off ? `title="${esc(`Set by ${ratings[f.key].by} at ${fmtTime(ratings[f.key].at)} MST`)}"` : ""}>${isZone ? "" : off ? `<b>${esc(off.name)}</b><span class="off-by">${esc(ratings[f.key].by)} · ${esc(fmtTime(ratings[f.key].at))}</span>${ratings[f.key].note ? `<button class="note-lnk" data-note="${esc(f.key)}">View note</button>` : ""}` : `<span class="muted">Not set</span>`}</td></tr>`;
   };
   let body = "";
@@ -4265,6 +4282,113 @@ function lfNote(f) {
 }
 // repaint the whole card (colors depend on the fire days), keeping the scroll position
 function lfRepaint() { const b = $("#ccBody"), y = b ? b.scrollTop : 0; ccPaint(); if (b) b.scrollTop = y; }
+
+/* ---- missing station data (FEMS has not sent some stations or values yet) ---- */
+const MISS_TIPS = {};
+const missMD = iso => { const [, m, d] = iso.split("-"); return +m + "/" + +d; };
+const missBack = (iso, n) => { const t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); };
+function missWhat(codes, fm) {
+  const T = {all: "no data", nfdr: "no fire danger values", wx: "no weather", erc: "no ERC-" + fm, bi: "no BI-" + fm, tmax: "no max temp", rhmin: "no min RH", wind: "no wind"};
+  return codes.map(c => T[c] || c).join(", ");
+}
+// days a row depends on: averaged methods rate a single day from the days ending on it
+function missRowDays(f, r) {
+  const P = f.planner, d = r.days || [];
+  return P && P.window > 1 && d.length === 1 ? Array.from({length: P.window}, (_, i) => missBack(d[0], P.window - 1 - i)) : d;
+}
+const missHit = (f, days) => days.filter(d => f.missing && f.missing[d]);
+// consecutive dates as ranges: 11/29–12/2, 12/4
+function missRanges(ds) {
+  const out = []; let a = null, b = null;
+  [...ds].sort().forEach(d => { if (b && missBack(d, 1) === b) b = d; else { if (a) out.push(a === b ? missMD(a) : missMD(a) + "–" + missMD(b)); a = b = d; } });
+  if (a) out.push(a === b ? missMD(a) : missMD(a) + "–" + missMD(b));
+  return out.join(", ");
+}
+// one line per station and what is missing; the dates are listed when the row covers several days
+function missLines(f, days, withDates) {
+  const g = new Map(), fm = f.fuel_model || "Y";
+  days.forEach(d => (f.missing[d] || []).forEach(([sid, name, codes]) => {
+    const k = sid + "|" + codes.join(",");
+    if (!g.has(k)) g.set(k, {sid, name, what: missWhat(codes, fm), days: []});
+    g.get(k).days.push(d);
+  }));
+  return [...g.values()].sort((a, b) => a.sid.localeCompare(b.sid) || a.days[0].localeCompare(b.days[0])).map(x =>
+    `<div class="ms-l">${withDates ? `<span class="ms-d">${esc(missRanges(x.days))}</span>` : ""}<span class="sid">${esc(x.sid)}</span>${esc(x.name || "Station")}: <em>${esc(x.what)}</em></div>`).join("");
+}
+function missSection(f, r, shown = new Set()) {
+  const days = missRowDays(f, r), hit = missHit(f, days);
+  if (!hit.length) return "";
+  const n = (f.sig_raws || []).length, one = days.length === 1;
+  const span = days.length > 1 ? `${missMD(days[0])}–${missMD(days[days.length - 1])}` : missMD(days[0]);
+  const right = one ? `<b>${n - (f.missing[days[0]] || []).filter(x => x[2].includes("all")).length} of ${n}</b> stations reported`
+    : `<b>${hit.length} of ${days.length}</b> days missing data`;
+  const P = f.planner, avgNote = P && P.window > 1 && (r.days || []).length === 1 ? ` · ${P.window}-day average` : "";
+  const rest = hit.filter(d => !shown.has(d)), done = hit.filter(d => shown.has(d));
+  hit.forEach(d => shown.add(d));
+  const lines = (rest.length ? missLines(f, rest, !one) : "")
+    + (done.length ? `<div class="ms-l ms-o">${esc(missRanges(done))}: listed above</div>` : "");
+  return `<div class="ms-s"><div class="ms-r"><span>${esc(r.label)} · ${esc(span)}${avgNote}</span><span>${right}</span></div>${lines}</div>`;
+}
+// next daily pull (12:15 to 6:15 AM MST = 07:15 to 13:15 UTC), in Mountain time
+function missNext() {
+  const now = new Date(); let t = null;
+  for (let add = 0; add < 2 && !t; add++) for (let h = 7; h <= 13; h++) {
+    const c = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + add, h, 15));
+    if (c > now) { t = c; break; }
+  }
+  const tz = "America/Denver", day = d => d.toLocaleDateString("en-US", {timeZone: tz});
+  const s = new Intl.DateTimeFormat("en-US", {timeZone: tz, hour: "numeric", minute: "2-digit", timeZoneName: "short"}).format(t);
+  return s + (day(t) !== day(now) ? " tonight" : "");
+}
+const MISS_FOOT = '<div class="ms-f">Values use the stations that reported. Next check for missing data: {NEXT}.</div>';
+function missFlag(f, rows) {
+  if (!f.missing || !Object.keys(f.missing).length) return "";
+  const shown = new Set(), secs = rows.filter(r => r.type === "O").map(r => missSection(f, r, shown)).join("");
+  if (!secs) return "";
+  const id = "f|" + f.key + "|" + rows.map(r => r.label).join(",");
+  MISS_TIPS[id] = `<div class="tt-h">${esc(f.name)} · missing station data</div>${secs}${MISS_FOOT}`;
+  return `<button type="button" class="mflag" data-miss="${esc(id)}" aria-label="Missing station data for ${esc(f.name)}">!</button>`;
+}
+// zone average row: which of its FDRAs are missing data
+function missZoneFlag(z, rows) {
+  const obs = rows.filter(r => r.type === "O");
+  const lines = BY_ZONE[z].map(f => {
+    const parts = obs.map(r => { const days = missRowDays(f, r), hit = missHit(f, days);
+      if (!hit.length) return "";
+      if (days.length === 1) { const n = (f.sig_raws || []).length, k = n - f.missing[days[0]].filter(x => x[2].includes("all")).length;
+        return `<div class="ms-l ms-o">${esc(r.label)}: <em>${k} of ${n} stations reported</em></div>`; }
+      return `<div class="ms-l ms-o">${esc(r.label)}: <em>${hit.length} of ${days.length} days missing data</em></div>`; }).filter(Boolean);
+    return parts.length ? `<div class="ms-s"><div class="ms-n">${esc(f.name)}</div>${parts.join("")}</div>` : "";
+  }).join("");
+  if (!lines) return "";
+  const id = "z|" + z + "|" + rows.map(r => r.label).join(",");
+  MISS_TIPS[id] = `<div class="tt-h">${esc(zoneLabel(z))} · missing station data</div>${lines}`
+    + MISS_FOOT.replace("Values use the stations that reported.", "Select an FDRA for its station list.");
+  return `<button type="button" class="mflag" data-miss="${esc(id)}" aria-label="Missing station data in ${esc(zoneLabel(z))}">!</button>`;
+}
+// an observed row with no rating because FEMS has not sent what its method needs
+const missNoData = (f, r) => !!f && r.type === "O" && !fdOf(r.values).cls && missHit(f, missRowDays(f, r)).length > 0;
+(() => {
+  let open = null;
+  const show = (el, x, y) => {
+    const h = MISS_TIPS[el.dataset.miss]; if (!h) return;
+    faTipBox.classList.add("ms"); faTipBox.innerHTML = h.replace("{NEXT}", esc(missNext())); faTipBox.hidden = false; open = el;
+    if (x == null) { const b = el.getBoundingClientRect(); x = b.right; y = b.bottom; }
+    faTipMove(x, y);
+  };
+  const hide = () => { if (open) { faTipHide(); faTipBox.classList.remove("ms"); open = null; } };
+  document.addEventListener("mouseover", e => { const el = e.target.closest?.(".mflag"); if (el) show(el, e.clientX, e.clientY); else if (open && !("ontouchstart" in window)) hide(); });
+  document.addEventListener("mousemove", e => { if (open && e.target.closest?.(".mflag")) faTipMove(e.clientX, e.clientY); });
+  // tap or click: show it without opening the row; tap anywhere else to close
+  document.addEventListener("click", e => { const el = e.target.closest?.(".mflag");
+    if (el) { e.preventDefault(); e.stopPropagation(); return show(el, e.clientX || null, e.clientY || null); }
+    hide(); }, true);
+  document.addEventListener("keydown", e => { const el = e.target.closest?.(".mflag");
+    if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); open === el ? hide() : show(el); }
+    if (e.key === "Escape") hide(); }, true);
+  document.addEventListener("focusout", e => { if (e.target.closest?.(".mflag")) hide(); });
+  window.addEventListener("scroll", hide, {passive: true});
+})();
 function renderAll() {
   renderTabs(); renderCrumbs(); renderView();
   const bar = $("#zoneTabs"), cur = bar.querySelector('.ztab[aria-selected="true"]');   // keep the selected tab visible on phones
