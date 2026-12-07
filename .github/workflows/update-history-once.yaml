@@ -1,0 +1,52 @@
+name: Update FDRA History (one time)
+
+# Run by hand after an FDRA's fuel model or stations change in r3_fdra.csv.
+# Rebuilds that FDRA's 2005-2024 percentiles, seasonal averages and SFDI/VPD/HDWI percentiles from the
+# history already saved in the History release (nothing is pulled from FEMS), then rebuilds the website.
+on:
+  workflow_dispatch:
+    inputs:
+      fdras:
+        description: "FDRA names as in r3_fdra.csv (FDRA_ZONE), separated by ;"
+        default: "ABZ Eastern Grasslands"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: history
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
+      FDRAS: ${{ inputs.fdras }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare (private code + Python)
+        uses: ./.github/actions/prepare
+        with:
+          code-key: ${{ secrets.CODE_DEPLOY_KEY }}
+
+      - name: Get the saved history
+        run: |
+          for p in 'history_*_daily_nfdr_all.csv.gz' 'history_*_daily_weather.csv' 'history_*_daily_erc_bi.csv' \
+                   r3_fdra_percentile_historical.csv r3_fdra_daily_climo.csv r3_fdra_percentile_extra.csv; do
+            gh release download history -D data --clobber -p "$p"
+          done
+
+      - name: Rebuild the chosen FDRAs
+        run: python scripts/rebuild_fdra_history.py
+
+      - name: Save to the History release
+        run: gh release upload history data/r3_fdra_percentile_historical.csv data/r3_fdra_daily_climo.csv data/r3_fdra_percentile_extra.csv data/history_*_daily_erc_bi.csv --clobber
+
+      - name: Rebuild the website
+        run: gh workflow run website.yaml
