@@ -961,27 +961,30 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 @media (max-width:1250px){.bp-two{grid-template-columns:1fr}}
 .bp-mx:not(.ed) td{cursor:default}.bp-mx:not(.ed) td:hover{outline:none}
 .bp-mx thead th:first-child{font-size:11px;line-height:1.3;white-space:nowrap}
-.bp-help summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--navy)}.bp-help summary small{font-weight:500;color:var(--ink-3);font-size:12px;margin-left:6px}
+.bp-help.bp-how{margin-top:0;border-top:0;padding-top:12px}.bp-help>summary{font-size:14px}.bp-help>summary small{font-weight:500;color:var(--ink-3);font-size:12px}
 .bp-helpb{font-size:13px;line-height:1.55;color:var(--ink-2)}.bp-helpb p{margin:8px 0}.bp-helpb b{color:var(--ink)}
 .bp-up{color:#a32d2d;font-weight:700}.bp-dn{color:#1f5fa8;font-weight:700}
 .bp-x td{text-align:center}.bp-x td.dg{background:var(--surface-2);font-weight:700}.bp-x td.hi{color:#a32d2d;font-weight:700}.bp-x td.lo{color:#1f5fa8;font-weight:700}
 .bp-fit td.ix{vertical-align:middle;white-space:nowrap}
 .bp-fires tr.out td{color:var(--ink-3);opacity:.7}.bp-fires tr.sum td{font-weight:700;background:var(--surface-2)}.bp-fires td.bp-pc{color:var(--ink-3);font-size:12px}
-.bp-v.nt{background:#e9edf3;color:#3d4a5c}.bp-v.close{background:#dfe8f6;color:#0a2a55}
+.bp-v.nt{background:#e9edf3;color:#3d4a5c}.bp-v.close{background:#dfe8f6;color:#0a2a55}.bp-v.cur{background:#eef0f3;color:#55606e;border:1px solid #d5dae1}
 .bp-spc{min-width:170px}.bp-sp{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--surface-2);margin-bottom:3px}.bp-sp i{display:block;height:100%}.bp-spc small{font-size:11px;color:var(--ink-3)}
-.bp-key{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 10px;background:var(--surface)}
-.bp-key-h{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px}
-.bp-key-r{display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:baseline;padding:4px 0;border-top:1px solid var(--line)}
+.bp-key-r{display:grid;grid-template-columns:190px 1fr;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
 .bp-key-r:first-of-type{border-top:0}.bp-key-r p{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}.bp-key-r b{color:var(--ink)}
 .bp-why{font-size:13.5px;line-height:1.5;margin:0 0 10px;padding:8px 12px;background:rgba(10,42,85,.06);border-radius:8px;color:var(--ink)}
 .bp-mt th.off,.bp-mt td.off{color:var(--ink-3);opacity:.45}.bp-mt td,.bp-mt th{text-align:center;padding:4px 5px}.bp-mt td:first-child,.bp-mt th:first-child{text-align:left}
 .bp-yrs-t td.fy{font-size:12px;color:var(--ink-2);text-align:left}
 .bp-print details.bp-help{display:none}
 .bp-how{margin-top:10px;border-top:1px dashed var(--line-strong);padding-top:8px}
-.bp-how summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--navy);list-style:none;display:inline-flex;align-items:center;gap:6px}
-.bp-how summary::-webkit-details-marker{display:none}.bp-how summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--navy);font-size:12px;line-height:1}
-.bp-how[open] summary::before{content:"−"}
-.bp-howb{font-size:13px;line-height:1.55;color:var(--ink-2);max-width:1000px;padding:4px 0 2px}.bp-howb p{margin:7px 0}.bp-howb b{color:var(--ink)}.bp-howb .src{font-size:12px;color:var(--ink-3)}
+.bp-how+.bp-how{margin-top:4px;border-top:0;padding-top:4px}
+.bp-how>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:var(--navy)}
+.bp-how>summary::-webkit-details-marker{display:none}
+.bp-how>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bp-how .cv{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:5px;background:var(--cc-pri);color:#fff;transition:transform .2s}
+.bp-how .cv svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.bp-how[open] .cv{transform:rotate(90deg)}
+.bp-how>.bp-keyb{padding:6px 0 2px}
+.bp-howb{font-size:13px;line-height:1.55;color:var(--ink-2);padding:4px 0 2px}.bp-howb>*{max-width:1000px}.bp-howb p{margin:7px 0}.bp-howb b{color:var(--ink)}.bp-howb .src{font-size:12px;color:var(--ink-3)}
 .bp-howc{padding-top:2px}.bp-howc .bp-how{margin-top:0;border-top:0}
 .bp-hw{max-width:820px;margin:4px 0}.bp-hw td,.bp-hw th{text-align:center;padding:4px 8px}.bp-hw td:first-child{text-align:left;white-space:nowrap}
 .bp-print details.bp-how:not([open]){display:none}
@@ -4327,7 +4330,7 @@ const bpMon = D => { const n = Object.values(D.fm)[0].erc.length, mon = new Arra
 const bpCurSeries = (s, D, mon) => s.cur && D.fm[s.cur.fmE] && D.fm[s.cur.fmB] && (s.cur.method !== "vs" || D.vpd)
   ? Object.assign(bpSeries(D, s.cur.fmE, s.cur.fmB, s.cur.win, s), {mon}) : null;
 const BP_MINF = 5;   // fewest large fire days that can pick a fuel model
-const bpHelp = () => `<details class="fdc-panel bp-card bp-help"><summary>How this tool works <small>An overview. Each section below also has its own "How this is calculated".</small></summary><div class="bp-helpb">
+const bpHelp = () => `<details class="fdc-panel bp-card bp-help bp-how"><summary>${BP_CV}How this tool works <small>An overview. Each section below also has its own "How this is calculated".</small></summary><div class="bp-helpb">
   <p><b>1. Your FDRA's own pattern.</b> The tool takes the current breakpoints and counts, over all 2005–2024 days, what share of days fell in each rating. Example: if 98% of days are at or below the Very High max, Extreme happens on the other 2% of days. That pattern is the target. No number is chosen by us. If the current breakpoints are never reached (Extreme never happens, or every day is Low), they cannot describe a pattern: the tool shows a red "Current breakpoints check" card and uses the interim legend (35th / 65th / 85th / 98th) instead.</p>
   <p><b>2. Suggest from history.</b> Puts each new breakpoint at the same percentile as the current one, for the fuel model, years, months and average you picked. Example: if the current Very High max sits at the 98th percentile of ERC-Y, the suggested ERC-X Very High max is the 98th percentile of ERC-X. Same meaning, new numbers. FDRAs with no current breakpoints use the interim legend (35th / 65th / 85th / 98th).</p>
   <p><b>3. Fuel models.</b> The breakpoints typed in are applied to every fuel model's history, and the tool shows how the days spread across the ratings. Each fuel model is then compared with the current setup: the share of days that would be in a different rating (sum of the differences between the two spreads, divided by 2). Up to 5% = <b>Same as current</b>, up to 15% = <b>Close to current</b>, more = <b>Different from current</b> (different is not wrong, only different). <b>Never reached</b> = with these breakpoints Extreme never happens, or every day is Low: the breakpoints are not made for that fuel model.</p>
@@ -4367,15 +4370,17 @@ function bpResults(f) {
       const v = bpSorted(X, k), c = [0, 0, 0, 0, 0]; v.forEach(x => c[bpCls(x, s[k])]++);
       const sh = c.map(a => v.length ? a / v.length : 0), tg = bpTarget(s, D, k);
       const fp = FU.map(r => X[k][r.i]).filter(x => x != null).map(x => bpBelow(v, x, true) / v.length * 100);
+      const isCurFm = s.cur && s.cur.win === s.win && (k === "bi" ? s.cur.fmB === fm : k === "sfdi" ? s.cur.fmE === fm && s.cur.fmB === fm : k === "vpd" || s.cur.fmE === fm);
       q[k] = {n: v.length, sp: SPREAD.map(([, p]) => bpPct(v, p)), sh, never: v.length > 0 && (sh[4] === 0 || sh[0] >= 0.999), allLow: sh[0] >= 0.999, off: tg ? sh.reduce((a, x, i) => a + Math.abs(x - tg[i]), 0) / 2 : null,
         fAvg: fp.length ? fp.reduce((a, b) => a + b, 0) / fp.length : null, fMin: fp.length ? Math.min(...fp) : null};
+      q[k].self = isCurFm && q[k].off != null && !!s.cur[k] && JSON.stringify(s[k]) === JSON.stringify(s.cur.strict ? bpUpTo(s.cur[k]) : s.cur[k]);
     }
     const offs = keys.map(k => q[k].off).filter(x => x != null), fa = keys.map(k => q[k].fAvg);
-    return {fm, q, never: keys.some(k => q[k].never), n: keys.length ? q[keys[0]].n : 0, off: offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : null,
+    return {fm, q, self: keys.length > 0 && keys.every(k => q[k].self), never: keys.some(k => q[k].never), n: keys.length ? q[keys[0]].n : 0, off: offs.length ? offs.reduce((a, b) => a + b, 0) / offs.length : null,
       fAvg: keys.length && fa.every(x => x != null) ? fa.reduce((a, b) => a + b, 0) / fa.length : null};
   });
   const okN = fit.filter(x => x.n >= 365);
-  const bestPat = okN.filter(x => x.off != null && !x.never && x.off <= 0.15).sort((a, b) => a.off - b.off)[0];   // only when it is at least "Close to current"   // closest to the current setup (only when the current breakpoints are reached)
+  const bestPat = okN.filter(x => x.off != null && !x.never && !x.self && x.off <= 0.15).sort((a, b) => a.off - b.off)[0];   // only when it is at least "Close to current"   // closest to the current setup (only when the current breakpoints are reached)
   const reachedBy = okN.filter(x => !x.never).map(x => x.fm);
   const ownBad = (bpOwn(s, D), s._ownBad) || null;
   const bestFire = nF >= BP_MINF ? okN.filter(x => x.fAvg != null).sort((a, b) => b.fAvg - a.fAvg)[0] : null;
@@ -4390,6 +4395,10 @@ function bpResults(f) {
   // ---- months: Very High + Extreme days a year
   const vhMon = R => { const m = new Array(12).fill(0); if (R) for (const [i, r] of R.day) if (r >= 3) m[mon[i]]++; return m.map(x => x / nYrs); };
   const mT = vhMon(T), mC = C ? vhMon(C) : null, peak = m => m.indexOf(Math.max(...m));
+  // ---- is the test exactly the current setup? (same method, fuel models, average, breakpoints and matrix)
+  const testIsCur = !!(s.cur && s.cur.method === s.method && s.cur.fmE === s.fmE && s.cur.fmB === s.fmB && s.cur.win === s.win
+    && bpKeys(s).every(k => s.cur[k] && JSON.stringify(s[k]) === JSON.stringify(s.cur.strict ? bpUpTo(s.cur[k]) : s.cur[k]))
+    && (!s.cur.grid || !s.grid || JSON.stringify(s.grid) === JSON.stringify(s.cur.grid)));
   // ---- check cards
   const cards = [];
   if (ownBad) {
@@ -4403,6 +4412,8 @@ function bpResults(f) {
     let cls, big, txt;
     if (selNever.length) { cls = "bad"; big = `${esc(fmTxt)}: never reached`;
       txt = `With these breakpoints, ${selNever.map(k => esc(bpLab(s, k))).join(" and ")} ${selNever.length > 1 ? "never reach" : "never reaches"} Extreme${selNever.some(k => { const v = bpSorted(S, k); return v.length && v.filter(x => x <= s[k][0]).length / v.length >= 0.999; }) ? " (every day is Low)" : ""} in ${esc(per)}.${reachedBy.length ? ` They are reached with: <b>${reachedBy.join(", ")}</b>.` : ""}`; }
+    else if (testIsCur) { cls = "none"; big = "Current setup";
+      txt = "No change yet: the test is the current setup. Change a fuel model, a breakpoint or a matrix cell to test it."; }
     else if (selOff != null) { cls = selOff <= 0.05 ? "good" : "warn"; big = vWord(selOff);
       txt = `${p1(selOff)} of days land in a different rating than with the current setup.${selOff > 0.15 && bestPat ? ` The fuel model closest to the current setup with these numbers: <b>${esc(bestPat.fm)}</b>.` : ""}`; }
     else { cls = "good"; big = `${esc(fmTxt)} reaches these breakpoints`;
@@ -4453,12 +4464,13 @@ function bpResults(f) {
   // ---- best fit table
   const fitRows = fit.map(x => keys.map((k, j) => { const r = x.q[k], isSel = k === "sfdi" ? sameFm && x.fm === s.fmE : x.fm === selFm(k);
     return `<tr class="${isSel ? "sel" : ""}${j === 0 ? " g0" : ""}">${j === 0 ? `<td rowspan="${keys.length}" class="fmc"><b>${esc(x.fm)}</b>${x.fm === own ? `<small>current</small>` : ""}${bestFire && x.fm === bestFire.fm ? `<span class="bp-v best">Best fit (large fires)</span>` : !bestFire && bestPat && x.fm === bestPat.fm ? `<span class="bp-v close">Closest to current</span>` : ""}</td>` : ""}
-      <td class="ix">${BP_KN[k]}-${esc(x.fm)}</td>${r.sp.map(v => `<td>${n1(v)}</td>`).join("")}<td class="bp-spc"><span class="bp-sp" title="${CLASSES.map((c, i) => `${c.name} ${(r.sh[i] * 100).toFixed(1)}%`).join(" · ")}">${r.sh.map((v, i) => v > 0 ? `<i style="width:${v * 100}%;background:${CLASSES[i].color}"></i>` : "").join("")}</span><small>${r.allLow ? "Low every day" : `Extreme ${pctTxt(r.sh[4])} · ${Math.round(r.sh[4] * r.n / nYrs)} days a year`}</small></td><td>${r.never ? verdict(null, true) : r.off == null ? `<span class="bp-v ok">Reached</span>` : `${p1(r.off)} ${verdict(r.off)}`}</td>${nF ? `<td>${ord(r.fAvg)}</td><td>${ord(r.fMin)}</td>` : ""}</tr>`; }).join("")).join("");
+      <td class="ix">${BP_KN[k]}-${esc(x.fm)}</td>${r.sp.map(v => `<td>${n1(v)}</td>`).join("")}<td class="bp-spc"><span class="bp-sp" title="${CLASSES.map((c, i) => `${c.name} ${(r.sh[i] * 100).toFixed(1)}%`).join(" · ")}">${r.sh.map((v, i) => v > 0 ? `<i style="width:${v * 100}%;background:${CLASSES[i].color}"></i>` : "").join("")}</span><small>${r.allLow ? "Low every day" : `Extreme ${pctTxt(r.sh[4])} · ${Math.round(r.sh[4] * r.n / nYrs)} days a year`}</small></td><td>${r.self ? `<span class="bp-v cur">Current setup</span>` : r.never ? verdict(null, true) : r.off == null ? `<span class="bp-v ok">Reached</span>` : `${p1(r.off)} ${verdict(r.off)}`}</td>${nF ? `<td>${ord(r.fAvg)}</td><td>${ord(r.fMin)}</td>` : ""}</tr>`; }).join("")).join("");
   const why = bestFire ? `<b>Best fit (large fires) = ${esc(bestFire.fm)}</b>: its large fire days sit highest in its own history (average ${ord(bestFire.fAvg)} percentile, ${nF} fires).${bestPat && bestPat.fm !== bestFire.fm ? ` With the numbers typed in, ${esc(bestPat.fm)} is closest to the current setup: click Suggest from history to get ${esc(bestFire.fm)} numbers.` : ""}`
-    : `${nF ? `Only ${nF} large fire day${nF > 1 ? "s" : ""} in these years and months: ${BP_MINF} are needed for a Best fit. ` : "No large fire days yet, so there is no Best fit. "}${bestPat ? `<b>Closest to current = ${esc(bestPat.fm)}</b>: with the numbers typed in, it rates the days most like the current setup (${p1(bestPat.off)} of days differ).` : ownBad ? `The current breakpoints are never reached, so nothing can be compared with them. ${reachedBy.length ? `These breakpoints are reached with: <b>${reachedBy.join(", ")}</b>.` : ""}` : ""}`;
+    : `${nF ? `Only ${nF} large fire day${nF > 1 ? "s" : ""} in these years and months: ${BP_MINF} are needed for a Best fit. ` : "No large fire days yet, so there is no Best fit. "}${bestPat ? `<b>Closest to current = ${esc(bestPat.fm)}</b>: with the numbers typed in, it rates the days most like the current setup (${p1(bestPat.off)} of days differ).` : !ownBad ? `No other fuel model rates the days like the current setup with these numbers (none within 15%).` : ownBad ? `The current breakpoints are never reached, so nothing can be compared with them. ${reachedBy.length ? `These breakpoints are reached with: <b>${reachedBy.join(", ")}</b>.` : ""}` : ""}`;
   // label key shown above the fuel models table
   const keyRow = (chip, txt) => `<div class="bp-key-r"><span>${chip}</span><p>${txt}</p></div>`;
-  const labelKey = `<div class="bp-key"><div class="bp-key-h">What the labels mean</div>
+  const labelKey = bpFold("What the labels mean", "Current setup, Same as current, Close to current, Different from current, Never reached, Reached, Best fit, Closest to current", `<div class="bp-keyb">
+    ${keyRow(`<span class="bp-v cur">Current setup</span>`, "This row is the setup in use today (same fuel model and same breakpoints), so there is nothing to compare. Change a number to see how the change compares.")}
     ${keyRow(`<span class="bp-v ok">Same as current</span>`, "With these breakpoints, this fuel model rates <b>95% or more of days</b> the same as the current setup. It keeps the meaning of the current breakpoints.")}
     ${keyRow(`<span class="bp-v hi">Close to current</span>`, "<b>85% to 95% of days</b> are rated the same as the current setup. Small differences; review the days that change.")}
     ${keyRow(`<span class="bp-v nt">Different from current</span>`, "<b>Fewer than 85% of days</b> are rated the same as the current setup. The ratings would be spread differently. This is not an error in itself: check the ratings, the months, the years and the large fires before using it.")}
@@ -4466,7 +4478,7 @@ function bpResults(f) {
     ${keyRow(`<span class="bp-v ok">Reached</span>`, "Shown only when the current breakpoints are never reached, so there is nothing to compare with: this fuel model does reach Extreme with these breakpoints.")}
     ${keyRow(`<span class="bp-v best">Best fit (large fires)</span>`, `The fuel model whose large fire days rank highest in its own history. Needs <b>${BP_MINF} or more large fire days</b> in the chosen years and months.`)}
     ${keyRow(`<span class="bp-v close">Closest to current</span>`, "Shown when there are not enough large fire days: the fuel model that rates the most days like the current setup (at least 85% the same).")}
-  </div>`;
+  </div>`);
   // ---- months table
   const monTbl = `<table class="bpt bp-tbl bp-mt"><thead><tr><th>Very High + Extreme</th>${BP_MON.map((m, i) => `<th${s.months.has(i + 1) ? "" : ' class="off"'}>${m}</th>`).join("")}<th>Year</th></tr></thead><tbody>
     ${[...(mC ? [["Current", mC]] : []), ["Test", mT]].map(([l, m]) => `<tr><td><b>${l}</b></td>${m.map((v, i) => `<td${s.months.has(i + 1) ? "" : ' class="off"'}>${s.months.has(i + 1) ? (v ? (v < 1 ? v.toFixed(1) : Math.round(v)) : "0") : ""}</td>`).join("")}<td><b>${Math.round(m.reduce((a, b) => a + b, 0))}</b></td></tr>`).join("")}</tbody></table>`;
@@ -4475,7 +4487,7 @@ function bpResults(f) {
   const curDiff = C && (s.cur.method !== s.method || s.cur.fmE !== s.fmE || s.cur.fmB !== s.fmB || s.cur.win !== s.win);
   const two = s.method === "matrix" || s.method === "vs";
   // ---- "How this is calculated" under each section, written from the numbers on screen
-  const how = body => `<details class="bp-how"><summary>How this is calculated</summary><div class="bp-howb">${body}</div></details>`;
+  const how = body => bpFold("How this is calculated", "Each number in this section, step by step, with the numbers on screen", `<div class="bp-howb">${body}</div>`);
   const fmt = (x, d = 1) => Number(x).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
   const cnt = x => Math.round(x).toLocaleString("en-US");
   const dLong = i => bpDate(D, i).toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric", timeZone: "UTC"});
@@ -4584,9 +4596,8 @@ function bpResults(f) {
     ${fireTbl ? fireTbl.replace(/<\/div>$/, H.fires + "</div>") : ""}
     ${keys.length ? `<div class="fdc-panel bp-card"><h3>Fuel models <small>Each fuel model with the breakpoints typed in${nF ? ", and where the large fires fall" : ""}</small></h3>
       ${why ? `<div class="bp-why">${why}</div>` : ""}
-      ${labelKey}
       <div class="tbl-scroll"><table class="bpt bp-tbl bp-fit"><thead><tr><th>Fuel model</th><th>Index</th>${SPREAD.map(([l]) => `<th>${l}</th>`).join("")}<th>Days in each rating, with these breakpoints</th><th>Compared with current</th>${nF ? "<th>Fires: average percentile</th><th>Lowest fire</th>" : ""}</tr></thead><tbody>${fitRows}</tbody></table></div>
-      <div class="fdc-n">${s.method === "vs" ? "SFDI rows use the same fuel model for ERC and BI. VPD is weather and does not change with the fuel model. " : ""}Normal = middle (50th percentile) day. The last two columns use the breakpoints typed in. ${esc(per)}${esc(avg)}.</div>${H.fit}</div>` : ""}
+      <div class="fdc-n">${s.method === "vs" ? "SFDI rows use the same fuel model for ERC and BI. VPD is weather and does not change with the fuel model. " : ""}Normal = middle (50th percentile) day. The last two columns use the breakpoints typed in. ${esc(per)}${esc(avg)}.</div>${labelKey}${H.fit}</div>` : ""}
     <div class="fdc-panel bp-card"><h3>Season view <small>Each day's rating</small> ${ysel}</h3>
       ${C ? `<div class="bp-srow"><span>Current</span>${bpStrip(D, C, ystrip)}</div>` : ""}<div class="bp-srow"><span>Test</span>${bpStrip(D, T, ystrip)}</div>
       <div class="bp-srow ax"><span></span><div>${BP_MON.map(m => `<em>${m}</em>`).join("")}</div></div>
@@ -4619,6 +4630,8 @@ function bpWorst(D, S, T, C, s, FA) {
     ${top.map((i, n) => `<tr><td>${n + 1}</td><td style="text-align:left">${esc(md(i))}</td>${cols.map(k => `<td>${S[k] && S[k][i] != null ? fmtNum(S[k][i], k === "sfdi" || k === "vpd" ? 0 : 1) : "—"}</td>`).join("")}${C ? `<td>${chip(C.day.get(i))}</td>` : ""}<td>${chip(T.day.get(i))}</td><td>${fireAt.has(i) ? "★ " + esc(fireAt.get(i)) : ""}</td></tr>`).join("")}
     </tbody></table></div><div class="fdc-n">Check these against fires and busy days you remember: the worst days should rate Very High or Extreme.</div></div>`;
 }
+const BP_CV = `<span class="cv" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>`;
+const bpFold = (t, sub, body) => `<details class="bp-how"><summary>${BP_CV}${t}</summary>${body}</details>`;
 const bpSetTxt = s => bpShow(s).map(k => `${bpLab(s, k)} ${s[k].map(bpN).join(", ")}`).join(" | ");
 function bpCsv() {
   if (!bp || !bp.D || bp.err) return;
