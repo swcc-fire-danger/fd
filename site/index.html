@@ -1047,6 +1047,9 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fa-f .hp-l{margin:0}
 .fa-dt{font-size:12.5px;color:var(--ink-3)}
+.fa-perf{gap:10px 12px}
+.fa-d{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.fa-d input{font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);height:34px;padding:0 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface)}
 .fa-count{margin-left:auto;display:flex;align-items:baseline;gap:5px;font-size:12.5px;color:var(--ink-3)}
 .fa-count b{font-size:15px;color:var(--ink);margin-left:8px}
 .fa-count b:first-child{margin-left:0}
@@ -1138,6 +1141,8 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-res .k small{display:block;font-size:11.5px;font-weight:500;color:var(--ink-3)}
 .fa-res .m{font-size:13px;color:var(--ink-2);line-height:1.6}
 .fa-res .m code{font-family:inherit;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.fa-res>div.main{border-color:var(--cc-pri);box-shadow:inset 4px 0 0 var(--cc-pri)}
+.fa-res .m small{font-size:11.5px;color:var(--ink-3)}
 .fa-res .v{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
 @media (max-width:640px){.fa-res>div{grid-template-columns:1fr}.fa-res .v{text-align:left}}
 .fa-ok{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#23703a}
@@ -2993,7 +2998,7 @@ const faAddDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.g
 const faPer = () => FACC.periods.find(p => p.k === faOv.period) || FACC.periods[0];
 const faPeriod = (p = faPer()) => p.start === p.end ? `${faFmtDate(p.start)}, ${p.start.slice(0, 4)}` : p.start.slice(0, 4) === p.end.slice(0, 4) ? `${faFmtDate(p.start)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`
   : `${faFmtDate(p.start)}, ${p.start.slice(0, 4)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`;
-const faPerName = (p = faPer()) => p.year ? p.k : p.k === "all" ? "All years" : `Last ${p.days} days`;
+const faPerName = (p = faPer()) => p.year ? p.k : p.k === "all" ? "All years" : p.k === "custom" ? "Picked dates" : `Last ${p.days} days`;
 const faYearPers = () => FACC.periods.filter(p => p.year);
 // opens on the current calendar year; before its first day is compared (Jan 1), on the newest year that has results
 const faDefPer = () => { const y = faYearPers(), c = curYear();
@@ -3240,32 +3245,35 @@ async function faCalcFill() {
     F.dates.forEach((d, j) => { if (d < p.start || d > p.end) return;
       const f = s.f[i][j], o = s.o[j]; if (f == null || o == null) return;
       R.push({id, made: faAddDays(d, -i), d, f, o, e: f - o}); }); }));
+  R.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id) || (a.d < b.d ? 1 : -1));   // each station, newest first
   faCalcRows = R;
   const nf = (x, d = dec) => Number(x).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
   const sg = (x, d = dec) => { const r = Number(x.toFixed(d)); return (r > 0 ? "+" : r < 0 ? "−" : "") + nf(Math.abs(r), d); };
-  const sum = rows => rows.reduce((a, r) => (a.n++, a.f += r.f, a.o += r.o, a.e += r.e, a.m += Math.abs(r.e), a.ao += Math.abs(r.o), a), {n: 0, f: 0, o: 0, e: 0, m: 0, ao: 0});
+  const dp = r => r.o !== 0 ? Math.abs(r.e) / Math.abs(r.o) * 100 : null;   // that day's percent error (none when observed is 0)
+  const sum = rows => rows.reduce((a, r) => { const q = dp(r); a.n++; a.f += r.f; a.o += r.o; a.e += r.e; a.m += Math.abs(r.e); a.ao += Math.abs(r.o);
+    if (q != null) { a.pn++; a.ps += q; } return a; }, {n: 0, f: 0, o: 0, e: 0, m: 0, ao: 0, pn: 0, ps: 0});
   if (!R.length) { box.innerHTML = `<div class="muted" style="padding:14px 0">No ${esc(faDayName(i))} forecasts have been compared yet for this selection.</div>`; return; }
   const neg = R.some(r => r.o < 0), oLab = neg ? "Sum |O|" : "Sum O";
   const multi = ids.length > 1;
   // step 1: every forecast
-  const showAll = faOv.calcAll || R.length <= 15, shown = showAll ? R : R.slice(0, 10);
-  const t1 = `<div class="fa-ct-wrap${showAll && R.length > 15 ? " tall" : ""}"><table class="fa-ct"><thead><tr>${multi ? "<th>Station</th>" : ""}<th>Forecast made on</th><th>Forecast for</th>
-      <th>Forecast (F)</th><th>Observed (O)</th><th>F − O</th><th>Miss |F − O|</th></tr></thead><tbody>${shown.map((r, k) =>
+  const shown = R;   // every forecast, newest first (scroll inside the box)
+  const t1 = `<div class="fa-ct-wrap${R.length > 12 ? " tall" : ""}"><table class="fa-ct"><thead><tr>${multi ? "<th>Station</th>" : ""}<th>Forecast made on</th><th>Forecast for</th>
+      <th>Forecast (F)</th><th>Observed (O)</th><th>F − O</th><th>Miss |F − O|</th><th>Day's % (Miss ÷ O × 100)</th></tr></thead><tbody>${shown.map((r, k) =>
       `<tr${multi && k && r.id !== shown[k - 1].id ? ` class="sep"` : ""}>${multi ? `<td class="l">${esc(faStText(r.id))}</td>` : ""}<td>${esc(faFmtDate(r.made))}</td><td>${esc(faFmtDate(r.d))}</td>
-      <td>${nf(r.f)}</td><td>${nf(r.o)}</td><td class="${r.e > 0 ? "up" : r.e < 0 ? "dn" : ""}">${sg(r.e)}</td><td>${nf(Math.abs(r.e))}</td></tr>`).join("")}</tbody></table></div>
-    <div class="fa-ct-more">${R.length > 15 ? `<button class="btn" type="button" id="faCalcAll">${showAll ? "Show fewer" : `Show all ${R.length.toLocaleString()} forecasts`}</button>` : ""}
-      <button class="btn" type="button" id="faCalcCsv">${ICON_DL}Download every forecast (CSV)</button>
-      <span>${showAll ? "" : `Showing 10 of ${R.length.toLocaleString()}. `}Days with no forecast or no observed value are left out.</span></div>`;
+      <td>${nf(r.f)}</td><td>${nf(r.o)}</td><td class="${r.e > 0 ? "up" : r.e < 0 ? "dn" : ""}">${sg(r.e)}</td><td>${nf(Math.abs(r.e))}</td><td>${dp(r) == null ? `<span title="Observed is 0: cannot divide by 0">–</span>` : dp(r).toFixed(1) + "%"}</td></tr>`).join("")}</tbody></table></div>
+    <div class="fa-ct-more"><button class="btn" type="button" id="faCalcCsv">${ICON_DL}Download every forecast (CSV)</button>
+      <span>All ${R.length.toLocaleString()} forecasts, newest first (${esc(faFmtDate(R.reduce((a, r) => r.d > a ? r.d : a, R[0].d)))} at the top). Scroll the box to see older ones. Today is added tomorrow, once its observed value is in.</span></div>`;
   // step 2: added up by station, then the FDRA
   const by = ids.map(id => ({id, t: sum(R.filter(r => r.id === id))})).filter(x => x.t.n), T = sum(R);
-  const row = (lab, t, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td class="l">${lab}</td><td>${t.n.toLocaleString()}</td><td>${nf(t.f)}</td><td>${nf(t.o)}</td>${neg ? `<td>${nf(t.ao)}</td>` : ""}<td>${sg(t.e)}</td><td>${nf(t.m)}</td></tr>`;
-  const t2 = `<div class="fa-ct-wrap"><table class="fa-ct"><thead><tr><th>${multi ? "Station" : ""}</th><th>Forecasts</th><th>Sum F</th><th>Sum O</th>${neg ? "<th>Sum |O|</th>" : ""}<th>Sum (F − O)</th><th>Sum of misses</th></tr></thead>
+  const row = (lab, t, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td class="l">${lab}</td><td>${t.n.toLocaleString()}</td><td>${nf(t.f)}</td><td>${nf(t.o)}</td>${neg ? `<td>${nf(t.ao)}</td>` : ""}<td>${sg(t.e)}</td><td>${nf(t.m)}</td><td>${nf(t.ps, 1)}%${t.pn !== t.n ? ` <small>(${t.pn.toLocaleString()} days)</small>` : ""}</td></tr>`;
+  const t2 = `<div class="fa-ct-wrap"><table class="fa-ct"><thead><tr><th>${multi ? "Station" : ""}</th><th>Forecasts</th><th>Sum F</th><th>Sum O</th>${neg ? "<th>Sum |O|</th>" : ""}<th>Sum (F − O)</th><th>Sum of misses</th><th>Sum of day's %</th></tr></thead>
     <tbody>${multi ? by.map(x => row(esc(faStText(x.id)), x.t)).join("") + row(`${esc(g.name)} FDRA total`, T, "tot") : row(esc(faStText(ids[0])), T, "tot")}</tbody></table></div>`;
   // step 3: the formulas with the numbers
-  const pct = T.ao > 0 ? T.m / T.ao * 100 : null, bias = T.e / T.n, miss = T.m / T.n;
+  const pct = T.ao > 0 ? T.m / T.ao * 100 : null, bias = T.e / T.n, miss = T.m / T.n, pctD = T.pn ? T.ps / T.pn : null, zeros = T.n - T.pn;
   const card = faSer(v)[i], same = card && card[1] != null && pct != null && Math.abs(card[1] - Number(pct.toFixed(1))) < 0.051;
   const res = `<div class="fa-res">
-    <div><span class="k">Percent error<small>How far off</small></span><span class="m">Sum of misses ÷ ${oLab} × 100 = <code>${nf(T.m)}</code> ÷ <code>${nf(T.ao)}</code> × 100</span><span class="v">${pct == null ? "–" : pct.toFixed(1) + "%"}</span></div>
+    <div class="main"><span class="k">Percent error: total<small>Used on the cards and tables</small></span><span class="m">Sum of misses ÷ ${oLab} × 100 = <code>${nf(T.m)}</code> ÷ <code>${nf(T.ao)}</code> × 100</span><span class="v">${pct == null ? "–" : pct.toFixed(1) + "%"}</span></div>
+    <div><span class="k">Percent error: average of each day<small>Each day's % from step 1, averaged</small></span><span class="m">Sum of day's % ÷ Forecasts = <code>${nf(T.ps, 1)}%</code> ÷ <code>${T.pn.toLocaleString()}</code>${zeros ? `<br><small>${zeros.toLocaleString()} day${zeros === 1 ? "" : "s"} with 0 observed left out (cannot divide by 0)${v.k === "precip" ? ". For precipitation most days are 0, so use the total." : "."}</small>` : ""}</span><span class="v">${pctD == null ? "–" : pctD.toFixed(1) + "%"}</span></div>
     <div><span class="k">Bias<small>+ over forecast, − under forecast</small></span><span class="m">Sum (F − O) ÷ Forecasts = <code>${sg(T.e)}</code> ÷ <code>${T.n.toLocaleString()}</code></span><span class="v">${sg(bias)}${esc(u)}</span></div>
     <div><span class="k">Average miss<small>Size of a typical miss</small></span><span class="m">Sum of misses ÷ Forecasts = <code>${nf(T.m)}</code> ÷ <code>${T.n.toLocaleString()}</code></span><span class="v">${nf(miss)}${esc(u || " " + v.label)}</span></div></div>
     ${same ? `<div class="fa-ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Matches the ${esc(faDayName(i))} card above: ${card[1].toFixed(1)}% error, bias ${faSigned(card[0], dec)}.</div>` : ""}`;
@@ -3274,16 +3282,68 @@ async function faCalcFill() {
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 2</span><b>${multi ? "Add up each station, then the FDRA" : "Add up the forecasts"}</b><span>${multi ? "The FDRA total is the stations added together." : "Each column of step 1, added up."}</span></div>${t2}</div>
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 3</span><b>The results</b><span>Using the totals from step 2.</span></div>${res}</div>
     <div class="fa-key">F = forecast · O = observed · Miss = F − O without the minus sign${u ? ` · Values in ${esc(u.trim())}` : ""}${v.group === "Fire Danger" ? ` · Fuel model ${esc(fm)}` : ""}</div>`;
-  if ($("#faCalcAll")) $("#faCalcAll").onclick = () => { faOv.calcAll = !faOv.calcAll; faCalcFill(); };
   $("#faCalcCsv").onclick = faCalcCsv;
 }
 function faCalcCsv() {
   const v = faCalcVar(), i = faOv.day, R = faCalcRows || [], p = faPer();
   const L = [[`Forecast Accuracy - ${faDayName(i)} ${v.label} - ${faPickName()} - Southwest Fire Danger`], ["Data source", "Fire Environment Mapping System (FEMS)"],
     ["Period", `${faPerName()}: ${p.start} to ${p.end}`], ["Forecast day", `${faDayName(i)} = the forecast ${faMade(i)}`], [],
-    ["Station", "Station number", "Forecast made on", "Forecast for", `Forecast (F)${v.unit ? " " + v.unit : ""}`, `Observed (O)${v.unit ? " " + v.unit : ""}`, "F - O", "Miss |F - O|"],
-    ...R.map(r => [faStName(r.id), r.id, r.made, r.d, r.f, r.o, Number(r.e.toFixed(v.dec + 1)), Number(Math.abs(r.e).toFixed(v.dec + 1))])];
+    ["Station", "Station number", "Forecast made on", "Forecast for", `Forecast (F)${v.unit ? " " + v.unit : ""}`, `Observed (O)${v.unit ? " " + v.unit : ""}`, "F - O", "Miss |F - O|", "Day's % (Miss / O x 100)"],
+    ...R.map(r => [faStName(r.id), r.id, r.made, r.d, r.f, r.o, Number(r.e.toFixed(v.dec + 1)), Number(Math.abs(r.e).toFixed(v.dec + 1)), r.o !== 0 ? Number((Math.abs(r.e) / Math.abs(r.o) * 100).toFixed(1)) : ""])];
   downloadCsv(`Forecast_Accuracy_${fileSafe(faPickName())}_${faDayName(i).replace(" ", "")}_${fileSafe(v.label)}_${fileSafe(faPerName())}_${p.end}.csv`, L);
+}
+// ---- "Pick dates": any From / To days. Worked out in the browser from every saved forecast
+//      (forecast_accuracy_rows_*), the same way as forecast_accuracy.py works out the other periods ----
+const FA_CUSTOM = "custom";
+// quick buttons: last 7, 30 and 90 days, each calendar year, all saved days (when there is more than one year)
+const faQuick = () => [["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"], ...faYearPers().map(p => [p.k, p.k]),
+  ...(faYearPers().length > 1 ? [["all", "All"]] : [])];
+const faQuickOn = () => { const p = faPer(), hi = faNewest();
+  if (p.k !== FA_CUSTOM) return p.k;
+  return p.end === hi && p.start === faAddDays(hi, -6) ? "7" : p.end === hi && p.start === faAddDays(hi, -89) ? "90" : ""; };
+const faBase = () => FACC.data[faDefPer()] || Object.values(FACC.data).find(d => d && d !== FACC.data[FA_CUSTOM]);
+function faCustomPer() {   // keeps the picked dates inside the saved days, From before To
+  const lo = faFirst(), hi = faNewest();
+  let a = faOv.cFrom || faAddDays(hi, -29), b = faOv.cTo || hi;
+  a = a < lo ? lo : a > hi ? hi : a; b = b < lo ? lo : b > hi ? hi : b; if (a > b) [a, b] = [b, a];
+  faOv.cFrom = a; faOv.cTo = b;
+  let p = FACC.periods.find(x => x.k === FA_CUSTOM);
+  if (!p) { p = {k: FA_CUSTOM, year: false}; FACC.periods.push(p); }
+  p.start = a; p.end = b; p.days = Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5) + 1;
+  return p;
+}
+function faStatsFrom(t, dec) {   // [bias, percent error, n, avg forecast, avg observed, avg miss], as in forecast_accuracy.py
+  const [n, se, sae, sao, sf, so] = t; if (n <= 0) return null;
+  const pct = sao > 0 ? Math.round(sae / sao * 1000) / 10 : (sae === 0 ? 0 : null), r = x => Number(x.toFixed(dec));
+  return [r(se / n), pct, n, r(sf / n), r(so / n), r(sae / n)];
+}
+async function faBuildCustom(z) {
+  const p = faCustomPer(), key = `${z}|${p.start}|${p.end}`;
+  if (FACC.cKey === key && FACC.data[FA_CUSTOM]?.[z]) return;
+  const yrs = (FACC.row_years || []).filter(y => y >= p.start.slice(0, 4) && y <= p.end.slice(0, 4));
+  const files = {};
+  await Promise.all(FACC.vars.map(v => Promise.all(yrs.map(y => faRows(y, z, v.k))).then(a => { files[v.k] = a; })));
+  const memo = {};
+  const tot = (sid, fm, k) => {   // per forecast day: [n, sum(F-O), sum|F-O|, sum|O|, sum F, sum O]
+    const id = `${sid}|${fm}|${k}`; if (memo[id]) return memo[id];
+    const T = Array.from({length: FACC.leads}, () => [0, 0, 0, 0, 0, 0]);
+    (files[k] || []).forEach(F => { const s = F && F.s[`${sid}|${fm}`]; if (!s) return;
+      F.dates.forEach((d, j) => { if (d < p.start || d > p.end) return; const o = s.o[j]; if (o == null) return;
+        for (let l = 0; l < FACC.leads; l++) { const f = s.f[l][j]; if (f == null) continue; const e = f - o, t = T[l];
+          t[0]++; t[1] += e; t[2] += Math.abs(e); t[3] += Math.abs(o); t[4] += f; t[5] += o; } }); });
+    return (memo[id] = T);
+  };
+  const block = (mem, vars) => { const out = {};
+    vars.forEach(v => { const S = Array.from({length: FACC.leads}, () => [0, 0, 0, 0, 0, 0]);
+      mem.forEach(([sid, fm]) => tot(sid, v.group === "Weather" ? "" : fm, v.k).forEach((t, l) => t.forEach((x, q) => { S[l][q] += x; })));
+      out[v.k] = S.map(t => faStatsFrom(t, v.dec)); });
+    return out; };
+  const build = (fmForce, vars) => ({zone: {}, groups: faBase()[z].groups.map(g => { const fm = fmForce || g.fuel_model;
+    return {key: g.key, name: g.name, fuel_model: fm, avg: block(g.stations.map(s => [s.id, fm]), vars),
+      stations: g.stations.map(s => ({id: s.id, block: block([[s.id, fm]], vars)}))}; })});
+  FACC.data[FA_CUSTOM] = {[z]: build(null, FACC.vars)};
+  FACC.cKey = key;
+  (FACC.fm_data ||= {})[FA_CUSTOM] = Object.fromEntries((FACC.fuel_models || []).map(m => [m, {[z]: build(m, FACC.vars.filter(v => v.group === "Fire Danger"))}]));
 }
 function faReadHtml() {
   return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">+2.0<small>(6%)</small></span>
@@ -3328,6 +3388,7 @@ function faTimeHtml(Z) {
   // a calendar year selected: only that year's weeks (by the date each week ends) or months
   const yr = faPer().year ? faPer().k : "";
   if (yr) allCols.forEach(c => { if (c.end.slice(0, 4) !== yr) c.out = true; });
+  if (faPer().k === FA_CUSTOM) { const P = faPer(); allCols.forEach(c => { if (c.end < P.start || c.end > P.end) c.out = true; }); }
   // start at the first week that has any value
   const inYr = allCols.map((c, j) => c.out ? -1 : j).filter(j => j >= 0), lastIn = inYr.length ? inYr[inYr.length - 1] + 1 : 0;
   let first = S0 ? allCols.findIndex((c, j) => !c.out && S0.some(l => l && l[j] != null)) : (inYr[0] ?? 0);
@@ -3384,14 +3445,21 @@ function faTimeHtml(Z) {
 function paintAcc() {
   if (!FACC) return;
   faTips = []; faTipHide();
+  if (faOv.period === FA_CUSTOM) faCustomPer();
   if (!FACC.periods.some(p => p.k === faOv.period)) faOv.period = faDefPer();
+  if (faOv.period === FA_CUSTOM && !faBase()[faOv.zone]) faOv.zone = ZONES().find(z => faBase()[z]);
+  if (faOv.period === FA_CUSTOM && !(FACC.cKey === `${faOv.zone}|${faOv.cFrom}|${faOv.cTo}` && FACC.data[FA_CUSTOM]?.[faOv.zone])) {
+    $("#faBody").innerHTML = `<div class="muted" style="padding:30px 0">Working out ${esc(faPeriod())} from every saved forecast…</div>`;
+    faBuildCustom(faOv.zone).catch(() => { faOv.period = faDefPer(); toast("Those dates could not be loaded. Please try again later."); }).then(paintAcc);
+    return;
+  }
   if (!FACC.data[faOv.period]) {   // not loaded yet: load it, then paint again (on failure, go back to the period that opened)
     $("#faBody").innerHTML = `<div class="muted" style="padding:30px 0">Loading ${esc(faPerName())}…</div>`;
     const k = faOv.period;
     faLoadPer(k).catch(() => { faOv.period = Object.keys(FACC.data)[0]; toast("That period could not be loaded. Please try again later."); }).then(paintAcc);
     return;
   }
-  const D = FACC.data[faPer().k], zones = ZONES().filter(z => D[z]);
+  const D = FACC.data[faPer().k], zones = ZONES().filter(z => faBase()[z]);
   if (!D[faOv.zone]) { faOv.zone = zones[0]; faOv.target = ""; }
   const Z = D[faOv.zone];
   faPickFix(Z);
@@ -3405,10 +3473,12 @@ function paintAcc() {
   const secHead = t => `<div class="fa-sec"><h3>${t}</h3><span class="fa-pill">${esc(faDayName(faOv.day))}</span></div>`;
   $("#faBody").innerHTML = `
     <div class="fa-bar">
-      <div class="fa-f"><span class="hp-l">Period</span><select id="faPerSel" class="fa-per" aria-label="Period">${FACC.periods
-        .filter(p => p.k !== "all" || faYearPers().length > 1).map(p =>
-        `<option value="${p.k}"${faPer().k === p.k ? " selected" : ""}>${esc(faPerName(p))}</option>`).join("")}</select>
-        <span class="fa-dt">${esc(faPeriod())}</span></div>
+      <div class="fa-f fa-perf"><span class="hp-l">Period</span>
+        <div class="cc-seg" role="radiogroup" aria-label="Period">${faQuick().map(([k, lab]) =>
+          `<label><input type="radio" name="faQuick" value="${k}"${faQuickOn() === k ? " checked" : ""}><span>${esc(lab)}</span></label>`).join("")}</div>
+        <label class="fa-d"><span>From</span><input type="date" id="faFrom" value="${faPer().start}" min="${faFirst()}" max="${faNewest()}"></label>
+        <label class="fa-d"><span>To</span><input type="date" id="faTo" value="${faPer().end}" min="${faFirst()}" max="${faNewest()}"></label>
+        <span class="fa-dt">${faPer().days} day${faPer().days === 1 ? "" : "s"} · forecasts saved since ${esc(faLong(faFirst()))}, ${esc(faFirst().slice(0, 4))}</span></div>
       ${FACC.fuel_models ? `<div class="fa-f"><span class="hp-l">Fuel model</span><div class="cc-seg" role="radiogroup" aria-label="Fuel model">${[["own", "FDRA's own"], ...FACC.fuel_models.map(m => [m, m])].map(([k, lab]) =>
         `<label title="${k === "own" ? "Each FDRA's own fuel model; other stations use Y" : "Every station in fuel model " + k}"><input type="radio" name="faFm" value="${k}"${faOv.fm === k ? " checked" : ""}><span>${esc(lab)}</span></label>`).join("")}</div></div>` : ""}
     </div>
@@ -3436,7 +3506,11 @@ function paintAcc() {
   document.querySelectorAll("[data-faday]").forEach(g => g.onclick = () => setDay(+g.dataset.faday));
   $(".fa-dcards").onkeydown = e => { const k = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key];
     if (k) { e.preventDefault(); setDay(faOv.day + k); } else if (e.key === "Home") { e.preventDefault(); setDay(0); } else if (e.key === "End") { e.preventDefault(); setDay(FACC.leads - 1); } };
-  if ($("#faPerSel")) $("#faPerSel").onchange = e => { faOv.period = e.target.value; paintAcc(); };
+  document.querySelectorAll('input[name="faQuick"]').forEach(r => r.onchange = () => { const k = r.value, hi = faNewest(); faPrevH = null;
+    if (k === "7" || k === "90") { faOv.period = FA_CUSTOM; faOv.cFrom = faAddDays(hi, -(+k - 1)); faOv.cTo = hi; } else faOv.period = k;
+    paintAcc(); });
+  ["#faFrom", "#faTo"].forEach(id => { $(id).onchange = () => { if (!$("#faFrom").value || !$("#faTo").value) return;
+    faOv.period = FA_CUSTOM; faOv.cFrom = $("#faFrom").value; faOv.cTo = $("#faTo").value; faPrevH = null; paintAcc(); }; });
   document.querySelectorAll('input[name="faLine"]').forEach(r => r.onchange = () => {
     faOv.lines = [...document.querySelectorAll('input[name="faLine"]:checked')].map(x => +x.value); paintAcc(); });
   document.querySelectorAll(".fa-lines label").forEach(l => {
