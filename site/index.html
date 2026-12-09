@@ -4342,7 +4342,7 @@ function bpResults(f) {
   const curLab = s.cur ? bpIdx(s.cur) + (s.cur.win > 1 ? `, ${s.cur.win}-day average` : "") : "";
   const chip = r => r == null ? "—" : `<span class="bp-chip" style="background:${CLASSES[r].color}">${esc(CLASSES[r].name)}</span>`;
   const n1 = v => v == null ? "—" : fmtNum(v, Math.abs(v) < 20 ? 1 : 0);
-  const ord = p => p == null ? "—" : Math.round(p) + "th";
+  const ord = p => p == null ? "—" : (n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"))(Math.round(p));
   const verdict = off => off == null ? "" : off <= 0.05 ? `<span class="bp-v ok">Fits</span>` : off <= 0.15 ? `<span class="bp-v hi">Close</span>` : `<span class="bp-v lo">Does not fit</span>`;
   // ---- large fires
   const FA = bpFires(s, D), FU = FA.filter(r => r.i != null && r.inSel), nF = FU.length;
