@@ -1260,6 +1260,9 @@ table.cc.fa-t td.few{background-image:repeating-linear-gradient(135deg,transpare
 .fa-grid .gd .tt-line{display:inline-block;width:14px;height:4px;border-radius:2px}
 .fa-grid .gc{height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#1b1a17;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:default;transition:box-shadow .12s}
 .fa-grid .gc:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.fa-grid .gc{flex-direction:column;gap:0;height:42px;line-height:1.15}
+.fa-grid .gc small{font-size:11px;font-weight:600;opacity:.85}
+.fa-grid-k{margin:6px 0 2px;font-size:12px;color:var(--ink-3)}
 .fa-grid .gc.nd{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px);box-shadow:inset 0 0 0 1px var(--line)}
 .fa-tt{width:300px}
 .fa-tt .tt-n{margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(133,183,235,.16);color:#fff;font-size:12.5px;font-weight:600}
@@ -3119,7 +3122,7 @@ function faCell(s, v, headHtml, isAvg, nst) {
     <div class="tt-x">${b0 > 0 ? `The forecast was <em>higher</em> than observed (over forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).`
       : b0 < 0 ? `The forecast was <em>lower</em> than observed (under forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).` : "The forecast matched the observed average (on target)."}</div>
     ${pct == null ? `<div class="tt-w">Every observed value was 0, so forecast error cannot be calculated.</div>` : n < FA_MIN_DAYS ? `<div class="tt-w">Fewer than ${FA_MIN_DAYS} forecasts: less reliable.</div>` : ""}`);
-  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${pct == null ? "–" : Math.round(pct) + "%"}</b><small>(${faSigned(bias, d)})</small></td>`;
+  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
 }
 function faTable(Z, group) {
   Z = faZfor(group);
@@ -3361,10 +3364,26 @@ async function faBuildCustom(z) {
   FACC.cKey = key;
   (FACC.fm_data ||= {})[FA_CUSTOM] = Object.fromEntries((FACC.fuel_models || []).map(m => [m, {[z]: build(m, FACC.vars.filter(v => v.group === "Fire Danger"))}]));
 }
+let faGridCtx = null;
+async function faGridFill() {
+  const C = faGridCtx; if (!C) return;
+  const {v, weeks} = C, g = faG(v.group), fm = v.group === "Weather" ? "" : g.fuel_model, ids = faOv.st ? [faOv.st] : g.stations.map(x => x.id);
+  const a = weeks[0].start, b = weeks[weeks.length - 1].end;
+  const yrs = (FACC.row_years || []).filter(y => y >= a.slice(0, 4) && y <= b.slice(0, 4)); if (!yrs.length) return;
+  let files; try { files = await Promise.all(yrs.map(y => faRows(y, faOv.zone, v.k))); } catch (e) { return; }
+  if (faGridCtx !== C) return;   // the page changed while loading
+  const T = weeks.map(() => Array.from({length: FACC.leads}, () => [0, 0]));   // [n, sum(F - O)] per week and forecast day
+  ids.forEach(id => files.forEach(F => { const s = F && F.s[`${id}|${fm}`]; if (!s) return;
+    F.dates.forEach((d, j) => { const o = s.o[j]; if (o == null) return; const w = weeks.findIndex(c => d >= c.start && d <= c.end); if (w < 0) return;
+      for (let l = 0; l < FACC.leads; l++) { const f = s.f[l][j]; if (f == null) continue; T[w][l][0]++; T[w][l][1] += f - o; } }); }));
+  document.querySelectorAll(".fa-grid .gc[data-gi]").forEach(el => { const i = +el.dataset.gi, j = +el.dataset.gj, [n, se] = T[j][i]; if (!n) return;
+    const bias = se / n; el.querySelector(".gb").textContent = `(${faSigned(bias, v.dec)})`;
+    const k = +el.getAttribute("data-tip"); if (faTips[k] != null) faTips[k] += `<div class="tt-x">${n.toLocaleString()} forecasts. Bias ${faSigned(bias, v.dec)}${esc(faUnit(v))}: ${bias > 0 ? "over forecast" : bias < 0 ? "under forecast" : "on target"} on average.</div>`; });
+}
 function faReadHtml() {
-  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">6%<small>(+2.0)</small></span>
-      <div><h4>How to read a table cell</h4><ul><li><b>6% is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
-      <li><b>(+2.0) is the bias:</b> over forecast by 2.0 on average (the forecast was higher than observed). A minus sign means under forecast.</li>
+  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">+2.0<small>(6%)</small></span>
+      <div><h4>How to read a table cell</h4><ul><li><b>+2.0 is the bias:</b> over forecast by 2.0 on average (the forecast was higher than observed). A minus sign means under forecast.</li>
+      <li><b>(6%) is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
       <li>Hover over any cell for the full details. Cells with stripes compared fewer than ${FA_MIN_DAYS} days.</li></ul></div></div></div>`;
 }
 function faNotes() {
@@ -3399,8 +3418,8 @@ function faTimeHtml(Z) {
   const v = faVar(faOv.chartVar) || FACC.vars[0], sk = v.group === "Fire Danger" && faFmOk() ? faOv.target.replace(/^(st:[^:]+):.*$/, "$1") + ":" + faOv.fm : faOv.target,
     isM = faOv.span === "month" && !!FAW.mseries, S0 = ((isM ? FAW.mseries : FAW.series)[sk] || {})[v.k];
   // columns: weeks (each ends on the date shown) or calendar months
-  const allCols = isM ? FAW.months.map(([a, b]) => ({lab: new Date(a + "T12:00:00").toLocaleDateString("en-US", {month: "short", year: "numeric"}), tip: `${faFmtDate(a)} – ${faFmtDate(b)}`, end: b}))
-    : FAW.weeks.map(d => ({lab: faFmtDate(d), tip: `week of ${faFmtDate(faAddDays(d, -6))} – ${faFmtDate(d)}`, end: d}));
+  const allCols = isM ? FAW.months.map(([a, b]) => ({lab: new Date(a + "T12:00:00").toLocaleDateString("en-US", {month: "short", year: "numeric"}), tip: `${faFmtDate(a)} – ${faFmtDate(b)}`, start: a, end: b}))
+    : FAW.weeks.map(d => ({lab: faFmtDate(d), tip: `week of ${faFmtDate(faAddDays(d, -6))} – ${faFmtDate(d)}`, start: faAddDays(d, -6), end: d}));
   // a calendar year selected: only that year's weeks (by the date each week ends) or months
   // the period picked at the top of the page: only the weeks inside it (whole weeks), or the months it touches
   const P = faPer(), yr = P.year ? P.k : "";
@@ -3440,10 +3459,14 @@ function faTimeHtml(Z) {
   const cw = (W - L - R) / Math.max(1, nW - 1);
   const hits = !S ? "" : weeks.map((_, j) => `<rect class="hit" x="${x(j) - cw / 2}" y="${T0}" width="${cw}" height="${H - T0 - B}" data-tip="${wTip(j)}"/>`).join("");
   // grid view: one row per day, one column per week, colored like the tables
+  // table view: each box = percent error (bias), like the tables below; the bias is worked out from every saved forecast
+  faGridCtx = null;
   const grid2 = !S ? "" : `<div class="fa-grid" style="--w:${nW}"><div class="gh"></div>${weeks.map(c => `<div class="gh">${esc(c.lab)}</div>`).join("")}${
     Array.from({length: FACC.leads}, (_, i) => `<div class="gd"><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</div>${S[i].map((p, j) => p == null
-      ? `<div class="gc nd" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)}</div><div class="tt-nd" style="margin-top:6px">No data</div>`)}"></div>`
-      : `<div class="gc" style="background:${faColor(p)}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)}</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}">${p.toFixed(0)}</div>`).join("")}`).join("")}</div>`;
+      ? `<div class="gc nd" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)} only</div><div class="tt-nd" style="margin-top:6px">No data</div>`)}"></div>`
+      : `<div class="gc" style="background:${faColor(p)}" data-gi="${i}" data-gj="${j}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)} only</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}"><b>${p.toFixed(0)}%</b><small class="gb"></small></div>`).join("")}`).join("")}</div>
+    <div class="fa-grid-k">Each box: <b>percent error</b> (bias). Example: <b>6%</b> (+2.1) = 6% off, over forecast by 2.1 on average.</div>`;
+  if (S && faOv.timeView === "grid") faGridCtx = {v, weeks};
   const isGrid = faOv.timeView === "grid";
   return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>${esc(tg.lab)}. ${isM ? "Month by month" : "Week by week"}, ${esc(faPerName().toLowerCase())} (${esc(faPeriod())})${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
       <div class="fa-ctl"><div class="fa-var"><span>View</span><div class="cc-seg fa-view" role="radiogroup" aria-label="View">
@@ -3543,6 +3566,7 @@ function paintAcc() {
   $("#faCalc").ontoggle = () => { faOv.calcOpen = $("#faCalc").open;
     if (faOv.calcOpen) faCalcFill(); else $("#faCalc .cr").textContent = "Show the calculation"; };
   if (faOv.calcOpen) faCalcFill();
+  faGridFill();
   $("#faChartVar").onchange = e => { faOv.chartVar = e.target.value; paintAcc(); };
   $("#faCsv").onclick = faCsv;
   $("#faPdf").onclick = () => printHtml(`Forecast Accuracy: ${faPickName()}, ${faDayName(faOv.day)}`,
