@@ -2969,7 +2969,7 @@ function pctCsv(all) {
 }
 // ---- Forecast Accuracy page (opened from a zone): how close the FEMS forecasts were to what was observed ----
 let FACC = null, faccLoading = null, FAW = null;
-const faOv = {zone: "", day: 0, fdra: "", st: "", calcOpen: false, calcAll: false, chartVar: "erc", period: "", target: "", lines: [0, 2, 6], timeView: "chart", fm: "own", span: "12"};   // per user, in memory only
+const faOv = {zone: "", day: 0, fdra: "", st: "", calcOpen: false, calcAll: false, chartVar: "erc", period: "", target: "", lines: [0, 2, 6], timeView: "chart", fm: "own", span: "week"};   // per user, in memory only
 const FA_LINE = ["#0a2a55", "#0072b2", "#009e73", "#e69f00", "#cc79a7", "#d55e00", "#7b3fa0"];   // Day 1 .. Day 7: well-separated colors
 // percent error classes: upper limit, color, range, word
 const FA_BINS = [[5, "#6cc17d", "0–5%", "Very close"], [10, "#bfe5c4", "5–10%", "Close"], [15, "#ffe98a", "10–15%", "Moderate"],
@@ -3004,7 +3004,7 @@ const faAddDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.g
 const faPer = () => FACC.periods.find(p => p.k === faOv.period) || FACC.periods[0];
 const faPeriod = (p = faPer()) => p.start === p.end ? `${faFmtDate(p.start)}, ${p.start.slice(0, 4)}` : p.start.slice(0, 4) === p.end.slice(0, 4) ? `${faFmtDate(p.start)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`
   : `${faFmtDate(p.start)}, ${p.start.slice(0, 4)} – ${faFmtDate(p.end)}, ${p.end.slice(0, 4)}`;
-const faPerName = (p = faPer()) => p.year ? p.k : p.k === "all" ? "All years" : p.k === "custom" ? "Picked dates" : `Last ${p.days} days`;
+const faPerName = (p = faPer()) => p.year ? p.k : p.k === "all" ? "All years" : p.k === "custom" ? ({"7": "Last 7 days", "90": "Last 90 days"}[faQuickOn()] || "Picked dates") : `Last ${p.days} days`;
 const faYearPers = () => FACC.periods.filter(p => p.year);
 // opens on the current calendar year; before its first day is compared (Jan 1), on the newest year that has results
 const faDefPer = () => { const y = faYearPers(), c = curYear();
@@ -3378,7 +3378,7 @@ function faNotes() {
     <li><b>Fuel model:</b> with "FDRA's own", ERC, BI, SC, IC and fuel moisture use each FDRA's fuel model and other stations use Y. Choosing V, W, X, Y or Z shows every station in that fuel model. Weather values are the same for every fuel model.</li>
     <li>Stations listed: each FDRA's reporting stations, then other stations located inside the zone. WDZ also lists the Arizona Strip stations that are outside every zone.</li>
     <li><b>Periods:</b> the last 7, 30 or 90 days, each calendar year (January 1 to December 31), or any From and To dates. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faLong(faFirst()))}, ${esc(faFirst().slice(0, 4))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
-    <li>The graph over time shows percent error for each 7-day period or month, for the year selected (all saved data for the last 30 days or all years). Weeks with fewer than 3 comparisons are left out.</li>
+    <li>The graph over time shows percent error for each 7-day period (whole weeks, the newest ending on the newest compared day) or each month, inside the period picked at the top. Weeks with fewer than 3 comparisons are left out.</li>
     <li>Percent error is usually high for precipitation because most days have little or none.</li>
     <li>Forecast and observed values come from the Fire Environment Mapping System (FEMS). The forecast is saved once a day, just after midnight.</li></ul></div>`;
 }
@@ -3402,14 +3402,14 @@ function faTimeHtml(Z) {
   const allCols = isM ? FAW.months.map(([a, b]) => ({lab: new Date(a + "T12:00:00").toLocaleDateString("en-US", {month: "short", year: "numeric"}), tip: `${faFmtDate(a)} – ${faFmtDate(b)}`, end: b}))
     : FAW.weeks.map(d => ({lab: faFmtDate(d), tip: `week of ${faFmtDate(faAddDays(d, -6))} – ${faFmtDate(d)}`, end: d}));
   // a calendar year selected: only that year's weeks (by the date each week ends) or months
-  const yr = faPer().year ? faPer().k : "";
-  if (yr) allCols.forEach(c => { if (c.end.slice(0, 4) !== yr) c.out = true; });
-  if (faPer().k === FA_CUSTOM) { const P = faPer(); allCols.forEach(c => { if (c.end < P.start || c.end > P.end) c.out = true; }); }
+  // the period picked at the top of the page: only the weeks inside it (whole weeks), or the months it touches
+  const P = faPer(), yr = P.year ? P.k : "";
+  allCols.forEach(c => { const st = isM ? c.end : faAddDays(c.end, -6);
+    if (c.end > P.end || (isM ? c.end < P.start : st < P.start)) c.out = true; });
   // start at the first week that has any value
   const inYr = allCols.map((c, j) => c.out ? -1 : j).filter(j => j >= 0), lastIn = inYr.length ? inYr[inYr.length - 1] + 1 : 0;
   let first = S0 ? allCols.findIndex((c, j) => !c.out && S0.some(l => l && l[j] != null)) : (inYr[0] ?? 0);
   if (first < 0) first = inYr[0] ?? 0;
-  if (!isM && faOv.span === "12") first = Math.max(first, lastIn - 12);   // the last 12 weeks
   const weeks = allCols.slice(first, lastIn), nW = weeks.length, S0c = nW && S0 ? S0.map(l => (l || []).slice(first, lastIn)) : null,
     S = S0c && S0c.some(l => l.some(p => p != null)) ? S0c : null;
   const W = 1100, H = 280, L = 44, R = 70, T0 = 14, B = 34, shown = faOv.lines.slice().sort((a, b) => a - b);
@@ -3445,18 +3445,18 @@ function faTimeHtml(Z) {
       ? `<div class="gc nd" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)}</div><div class="tt-nd" style="margin-top:6px">No data</div>`)}"></div>`
       : `<div class="gc" style="background:${faColor(p)}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)}</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}">${p.toFixed(0)}</div>`).join("")}`).join("")}</div>`;
   const isGrid = faOv.timeView === "grid";
-  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>${esc(tg.lab)}. ${isM ? "Month by month" : "Week by week"}, ${yr ? esc(yr) : "all saved data"}${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
+  return `<div class="fa-card fa-time"><div class="fa-days-h"><div><h3>Percent error over time</h3><p>${esc(tg.lab)}. ${isM ? "Month by month" : "Week by week"}, ${esc(faPerName().toLowerCase())} (${esc(faPeriod())})${v.group === "Fire Danger" ? `, ${esc(faFmText())}` : ""}. Lower is better; the background colors match the table colors.</p></div>
       <div class="fa-ctl"><div class="fa-var"><span>View</span><div class="cc-seg fa-view" role="radiogroup" aria-label="View">
         <label><input type="radio" name="faView" value="chart"${isGrid ? "" : " checked"}><span>Chart</span></label>
         <label><input type="radio" name="faView" value="grid"${isGrid ? " checked" : ""}><span>Table</span></label></div></div>
-      <div class="fa-var"><span>Show</span><div class="cc-seg fa-view" role="radiogroup" aria-label="Show">${[["12", "Last 12 weeks"], ["month", "By month"], ["all", "All weeks"]].map(([k, lab]) =>
+      <div class="fa-var"><span>Group by</span><div class="cc-seg fa-view" role="radiogroup" aria-label="Group by">${[["week", "By week"], ["month", "By month"]].map(([k, lab]) =>
         `<label><input type="radio" name="faSpan" value="${k}"${faOv.span === k ? " checked" : ""}><span>${lab}</span></label>`).join("")}</div></div>
       <label class="fa-var"><span>Value</span>${faVarSelect("faTimeVar", v)}</label></div></div>
     ${isGrid ? "" : `<div class="fa-lines" role="group" aria-label="Forecast days shown"><span class="fa-lines-l">Days shown</span>${Array.from({length: FACC.leads}, (_, i) =>
       `<label class="${faOv.lines.includes(i) ? "on" : ""}" data-ln="${i}"><input type="checkbox" name="faLine" value="${i}"${faOv.lines.includes(i) ? " checked" : ""}><i style="background:${FA_LINE[i]}"></i>${faDayName(i)}</label>`).join("")}</div>`}
     <div class="fa-chart">${!S ? "" : isGrid ? grid2 : ""}${S && !isGrid ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${tg.lab}`)}">${bands}${grid}${xl}${lines}${hits}</svg>` : !S ? `<div class="muted">No ${isM ? "monthly" : "weekly"} results ${yr ? "for " + esc(yr) + " " : ""}for this selection yet.</div>` : ""}
     <div class="cap">${isM ? `${isGrid ? "Each column" : "Each point"} is one month. The newest month runs through ${esc(faLong(weeks[nW - 1].end))}`
-      : `${isGrid ? "Each column" : "Each point"} is one week, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1].end))}`}, the last day with complete observed values (today is not over yet). Each point covers only that ${isM ? "month" : "week"}, so it can be higher or lower than the cards above, which cover the whole period. ${isGrid ? `Each box is the percent error for one day of the forecast in one ${isM ? "month" : "week"}. Hover over a box for details.` : `Hover over the graph to see the values for that ${isM ? "month" : "week"}, or over a day button to bring its line forward.`}</div></div></div>`;
+      : `${isGrid ? "Each column" : "Each point"} is one week, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1].end))}`}, the last day with complete observed values (today is not over yet). Each point covers only that ${isM ? "month" : "week"} inside the period picked at the top, so it can be higher or lower than the cards, which cover the whole period. ${isM ? "" : "Only whole weeks are shown. "}${isGrid ? `Each box is the percent error for one day of the forecast in one ${isM ? "month" : "week"}. Hover over a box for details.` : `Hover over the graph to see the values for that ${isM ? "month" : "week"}, or over a day button to bring its line forward.`}</div></div></div>`;
 }
 function paintAcc() {
   if (!FACC) return;
