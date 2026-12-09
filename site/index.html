@@ -971,6 +971,15 @@ table.fdc-t{width:100%;border-collapse:collapse;font-size:13px}
 .bp-mt th.off,.bp-mt td.off{color:var(--ink-3);opacity:.45}.bp-mt td,.bp-mt th{text-align:center;padding:4px 5px}.bp-mt td:first-child,.bp-mt th:first-child{text-align:left}
 .bp-yrs-t td.fy{font-size:12px;color:var(--ink-2);text-align:left}
 .bp-print details.bp-help{display:none}
+.bp-how{margin-top:10px;border-top:1px dashed var(--line-strong);padding-top:8px}
+.bp-how summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--navy);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.bp-how summary::-webkit-details-marker{display:none}.bp-how summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--navy);font-size:12px;line-height:1}
+.bp-how[open] summary::before{content:"−"}
+.bp-howb{font-size:13px;line-height:1.55;color:var(--ink-2);max-width:1000px;padding:4px 0 2px}.bp-howb p{margin:7px 0}.bp-howb b{color:var(--ink)}.bp-howb .src{font-size:12px;color:var(--ink-3)}
+.bp-howc{padding-top:2px}.bp-howc .bp-how{margin-top:0;border-top:0}
+.bp-hw{max-width:820px;margin:4px 0}.bp-hw td,.bp-hw th{text-align:center;padding:4px 8px}.bp-hw td:first-child{text-align:left;white-space:nowrap}
+.bp-print details.bp-how:not([open]){display:none}
+
 
 .bp-meth .fdc-seg{display:grid;grid-template-columns:1fr 1fr}
 .bp-meth .fdc-seg label span{display:block;text-align:center}
@@ -1178,6 +1187,17 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-ou b{color:var(--ink);font-variant-numeric:tabular-nums}
 .fa-ou .ch{flex:none;min-width:104px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:750;text-align:center;background:var(--line);color:var(--ink)}
 .fa-ou .ch.up{background:#fde4d8;color:#a23b12}.fa-ou .ch.dn{background:#dce8f8;color:#1b4682}
+.fa-sbw{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.fa-sb-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-size:13px}.fa-sb-h b{color:var(--navy)}
+.fa-sb-h label{margin-left:auto;font-size:12.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.fa-sb-h select{font:inherit;font-size:12.5px;padding:3px 8px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--ink)}
+.fa-sb{width:100%;border-collapse:collapse;font-size:12.5px}.fa-sb td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+.fa-sb td.k{font-weight:750;white-space:nowrap;color:var(--ink);width:90px}.fa-sb td.h{color:var(--ink-2);width:34%;line-height:1.45}
+.fa-sb .eg{margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
+.fa-sb td.t div{max-height:74px;overflow:auto;font-variant-numeric:tabular-nums;color:var(--ink-2);line-height:1.5;word-break:normal}
+.fa-sb td.t b{color:var(--ink)}
+.fa-sb2{margin:4px 0 0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--ink-2)}.fa-sb2 li{margin:4px 0}.fa-sb2 b{color:var(--ink)}
+.fa-sb-n{font-size:11.5px;color:var(--ink-3);margin-top:6px}
 .fa-ou-x{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);line-height:1.6}
 /* step 1 on the left (scrolls, download under it); steps 2 and 3 next to it */
 .fa-calc-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:start}
@@ -3319,6 +3339,18 @@ async function faCalcFill() {
   // over and under forecasts: why the bias can stay small when the misses are big
   const ov = R.filter(r => r.e > 0), un = R.filter(r => r.e < 0), on0 = R.length - ov.length - un.length;
   const sOv = ov.reduce((a, r) => a + r.e, 0), sUn = un.reduce((a, r) => a + r.e, 0), dd = n => `${n.toLocaleString()} forecast${n === 1 ? "" : "s"}`;
+  // where Sum miss and Sum day's % come from: one simple worked example, from the first station in the table
+  const x0 = multi ? by[0] : {id: ids[0], t: T}, r0 = R.find(r => r.id === x0.id && r.o !== 0) || R.find(r => r.id === x0.id), q0 = dp(r0);
+  const st0 = esc(faStName(x0.id));
+  const sb = `<div class="fa-sbw"><div class="fa-sb-h"><b>Where Sum miss and Sum day's % come from</b></div>
+    <ol class="fa-sb2">
+      <li><b>Each row in step 1</b> has a Miss and a Day's %. Example, ${st0}, ${esc(faFmtDate(r0.d))}: F = ${nf(r0.f)}, O = ${nf(r0.o)}.
+        <br>Miss = ${nf(r0.f)} − ${nf(r0.o)} = ${r0.e < 0 ? `${sg(r0.e)}, written without the minus sign = <b>${nf(Math.abs(r0.e))}</b>` : `<b>${nf(Math.abs(r0.e))}</b>`}${q0 == null ? "" : `<br>Day's % = Miss ÷ O × 100 = ${nf(Math.abs(r0.e))} ÷ ${nf(Math.abs(r0.o))} × 100 = <b>${q0.toFixed(1)}%</b>`}</li>
+      <li><b>Sum miss</b> = all ${x0.t.n.toLocaleString()} Miss values of ${st0} in step 1, added together = <b>${nf(x0.t.m)}</b></li>
+      <li><b>Sum day's %</b> = all ${x0.t.pn.toLocaleString()} Day's % values of ${st0} in step 1, added together = <b>${nf(x0.t.ps, 1)}%</b>${x0.t.pn !== x0.t.n ? ` (rows with O = 0 have no Day's %)` : ""}</li>
+      ${multi ? `<li><b>FDRA total</b> = the stations added together. Sum miss: ${by.map(x => nf(x.t.m)).join(" + ")} = <b>${nf(T.m)}</b>. Sum day's %: ${by.map(x => nf(x.t.ps, 1) + "%").join(" + ")} = <b>${nf(T.ps, 1)}%</b></li>` : ""}
+    </ol>
+    <div class="fa-sb-n">To check by hand, download the CSV in step 1 and add the Miss column and the Day's % column.</div></div>`;
   const ou = `<div class="fa-ou">
       <div class="fa-ou-r"><span class="ch up">Over forecast</span><span>${dd(ov.length)}, adding up to <b>${sg(sOv)}</b></span></div>
       <div class="fa-ou-r"><span class="ch dn">Under forecast</span><span>${dd(un.length)}, adding up to <b>${sg(sUn)}</b></span></div>
@@ -3337,7 +3369,7 @@ async function faCalcFill() {
     ${same ? `<div class="fa-ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Matches the ${esc(faDayName(i))} card above: ${card[1].toFixed(1)}% error, bias ${faSigned(card[0], dec)}.</div>` : ""}`;
   box.innerHTML = `<div class="fa-key">F = forecast · O = observed · Miss = F − O without the minus sign${u ? ` · Values in ${esc(u.trim())}` : ""}${v.group === "Fire Danger" ? ` · Fuel model ${esc(fm)}` : ""}</div><div class="fa-calc-grid"><div class="fa-calc-l">
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 1</span><b>Every ${esc(faDayName(i))} forecast, next to what was observed</b><span>From FEMS. The ${esc(faDayName(i))} forecast is ${esc(faMade(i))}.</span></div>${t1}</div></div><div class="fa-calc-r">
-    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 2</span><b>${multi ? "Add up each station, then the FDRA" : "Add up the forecasts"}</b><span>${multi ? "The FDRA total is the stations added together." : "Each column of step 1, added up."}</span></div>${t2}${ou}</div>
+    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 2</span><b>${multi ? "Add up each station, then the FDRA" : "Add up the forecasts"}</b><span>${multi ? "The FDRA total is the stations added together." : "Each column of step 1, added up."}</span></div>${t2}${sb}${ou}</div>
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 3</span><b>The results</b><span>Using the totals from step 2.</span></div>${res}</div></div></div>
 `;
   $("#faCalcCsv").onclick = faCalcCsv;
@@ -4285,11 +4317,11 @@ const bpMon = D => { const n = Object.values(D.fm)[0].erc.length, mon = new Arra
 const bpCurSeries = (s, D, mon) => s.cur && D.fm[s.cur.fmE] && D.fm[s.cur.fmB] && (s.cur.method !== "vs" || D.vpd)
   ? Object.assign(bpSeries(D, s.cur.fmE, s.cur.fmB, s.cur.win, s), {mon}) : null;
 const BP_MINF = 5;   // fewest large fire days that can pick a fuel model
-const bpHelp = () => `<details class="fdc-panel bp-card bp-help"><summary>How this works <small>Plain math, no fixed numbers</small></summary><div class="bp-helpb">
+const bpHelp = () => `<details class="fdc-panel bp-card bp-help"><summary>How this tool works <small>An overview. Each section below also has its own "How this is calculated".</small></summary><div class="bp-helpb">
   <p><b>1. Your FDRA's own pattern.</b> The tool takes the current breakpoints and counts, over all 2005–2024 days, what share of days fell in each rating. Example: if 98% of days are at or below the Very High max, Extreme happens on the other 2% of days. That pattern is the target. No number is chosen by us.</p>
   <p><b>2. Suggest from history.</b> Puts each new breakpoint at the same percentile as the current one, for the fuel model, years, months and average you picked. Example: if the current Very High max sits at the 98th percentile of ERC-Y, the suggested ERC-X Very High max is the 98th percentile of ERC-X. Same meaning, new numbers. FDRAs with no current breakpoints use the interim legend (35th / 65th / 85th / 98th).</p>
   <p><b>3. Days off pattern.</b> For each fuel model: the share of days that would have to move to a different rating to match your own pattern. Sum of the differences between the two patterns, divided by 2. Up to 5% = Fits, up to 15% = Close, more = Does not fit. This shows a wrong fuel model right away.</p>
-  <p><b>4. Large fires.</b> Large fire days come from the Climate Card (the day of big growth). For each fire, the tool finds that day's value and its percentile in that fuel model's history. A fuel model that works puts large fire days near the top of its history. With ${BP_MINF} or more fires in the chosen years and months, <b>Best fit</b> = the fuel model with the highest average fire percentile (the way FireFamily Plus compares fires with the index on the same day). With fewer fires, Best fit = the fuel model with the fewest days off pattern.</p>
+  <p><b>4. Large fires.</b> Large fire days come from this FDRA's Climate Card (the day of significant fire growth). For each fire day, the tool takes the index value on that same day for every fuel model, and finds its percentile: the share of all days in the chosen years and months with a lower value. Example: a percentile of 95 means only 5% of days had a higher value than that fire day. A fuel model that represents the FDRA well places its large fire days near the top of its history. Each fuel model's percentiles are averaged over all fire days. With ${BP_MINF} or more fire days in the chosen years and months, <b>Best fit</b> = the fuel model with the highest average. With fewer fire days, Best fit = the fuel model with the fewest days off pattern.</p>
   <p><b>5. Current vs test.</b> Everything is shown for both, over the same days, so every change can be seen: % of days in each rating, the days that change rating, the months and years, and the fires.</p>
   <p class="fdc-n">Data: FEMS daily history 2005–2024, FDRA average of its reporting stations. Test only: nothing here changes the site.</p></div></details>`;
 function bpResults(f) {
@@ -4408,6 +4440,91 @@ function bpResults(f) {
   const ysel = `<select id="bpYear">${Array.from({length: nYrs}, (_, i) => s.y0 + i).map(y => `<option${y === ystrip ? " selected" : ""}>${y}</option>`).join("")}</select>`;
   const curDiff = C && (s.cur.method !== s.method || s.cur.fmE !== s.fmE || s.cur.fmB !== s.fmB || s.cur.win !== s.win);
   const two = s.method === "matrix" || s.method === "vs";
+  // ---- "How this is calculated" under each section, written from the numbers on screen
+  const how = body => `<details class="bp-how"><summary>How this is calculated</summary><div class="bp-howb">${body}</div></details>`;
+  const fmt = (x, d = 1) => Number(x).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+  const cnt = x => Math.round(x).toLocaleString("en-US");
+  const dLong = i => bpDate(D, i).toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric", timeZone: "UTC"});
+  const kMain = s.method === "vs" ? "sfdi" : s.method === "bi" ? "bi" : "erc";
+  const iTop = S.idx.filter(i => S[kMain][i] != null).sort((a, b) => S[kMain][b] - S[kMain][a])[0];
+  const H = {};
+  // matrices / breakpoint tables
+  (() => {
+    const tr = T.day.get(iTop), dt = iTop == null ? "" : dLong(iTop);
+    if (iTop == null || tr == null) { H.sets = ""; return; }
+    let ex;
+    if (two) {
+      const side = s.method === "vs" ? "vpd" : "erc", top = s.method === "vs" ? "sfdi" : "bi";
+      const a = bpCls(S[side][iTop], s[side]), b = bpCls(S[top][iTop], s[top]);
+      ex = `<p><b>Example from this history:</b> ${dt}. ${esc(bpLab(s, side))} was ${n1(S[side][iTop])}, so the day is in the row <b>${bpRange(s[side], a)}</b>. ${esc(bpLab(s, top))} was ${n1(S[top][iTop])}, so it is in the column <b>${bpRange(s[top], b)}</b>. The cell where that row and column meet is rated <b>${esc(CLASSES[tr].name)}</b>.</p>`;
+    } else ex = `<p><b>Example from this history:</b> ${dt}. ${esc(bpLab(s, kMain))} was ${n1(S[kMain][iTop])}, which is in the range <b>${bpRange(s[kMain], bpCls(S[kMain][iTop], s[kMain]))}</b>, so the day is rated <b>${esc(CLASSES[tr].name)}</b>.</p>`;
+    H.sets = how(`<p><b>What it shows.</b> Left: the setup in use today. Right: the setup being tested. Both are applied to the same ${fmtNum(T.tot)} days (${esc(per)}).</p>
+      <p><b>How a day gets its rating.</b> ${two ? `Each day has two values. The first places the day in a row, the second places it in a column. The rating is the one in the cell where the row and column meet.` : `The day's value is compared with the breakpoints. A BP max is the highest value of its rating; anything above the Very High BP max is Extreme.`} ${s.win > 1 ? `Each value is the ${s.win}-day average ending on that day.` : "Each value is that day's FDRA value."}</p>${ex}
+      ${two ? `<p><b>% of days in a cell</b> = days that fall in that cell ÷ all days × 100. Clicking a cell in the test changes its rating, and every section below updates.</p>` : ""}
+      <p class="src">FDRA value = the average of the FDRA's reporting stations, from FEMS daily history.</p>`);
+  })();
+  // ratings
+  H.rates = how(`<p><b>% of days</b> = days with that rating ÷ all days × 100.<br><b>Days a year</b> = days with that rating ÷ number of years (${nYrs}).</p>
+    <p><b>Example, Extreme in the test:</b> ${cnt(T.n[4])} of ${cnt(T.tot)} days ⇒ ${cnt(T.n[4])} ÷ ${cnt(T.tot)} × 100 = <b>${fmt(T.share[4] * 100)}%</b>, and ${cnt(T.n[4])} ÷ ${nYrs} = <b>${Math.round(T.n[4] / nYrs)} days a year</b>.</p>
+    ${C ? `<p><b>Change</b> = test days a year − current days a year.</p>` : ""}`);
+  // days that change
+  if (C) {
+    let ba = 0, bb = 1, bv = -1; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if (a !== b && X5[a][b] > bv) { bv = X5[a][b]; ba = a; bb = b; }
+    H.change = how(`<p>Every day is rated twice: once with the current setup and once with the test. Each day is counted in the row of its current rating and the column of its test rating. Each count is then divided by the number of years (${nYrs}) to give days a year.</p>
+      <p><b>Same rating</b> = days on the diagonal ÷ all days = ${cnt(same)} ÷ ${cnt(both)} × 100 = <b>${fmt(same / both * 100)}%</b>.</p>
+      ${bv > 0 ? `<p><b>Example:</b> ${cnt(bv)} day${bv === 1 ? " was" : "s were"} ${esc(CLASSES[ba].name)} with the current setup and ${esc(CLASSES[bb].name)} with the test ⇒ ${cnt(bv)} ÷ ${nYrs} = <b>${fmt(bv / nYrs)}</b> days a year.</p>` : ""}`);
+  } else H.change = "";
+  // breakpoints and percentiles
+  (() => {
+    const k = bpShow(s)[0], vT = bpSorted(S, k), P = bpPcts(s, D, k), c = s.cur;
+    const below = vT.length ? bpBelow(vT, s[k][3]) : 0;
+    let own = "";
+    if (P.own && c && c[k]) {
+      const SA = bpSeries(D, c.fmE, c.fmB, c.win, {y0: D.period[0], y1: D.period[1], months: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])}), vA = bpSorted(SA, k);
+      const bA = bpBelow(vA, c[k][3], c.strict);
+      own = `<p><b>Own percentile (target)</b> uses the current setup (${esc(bpLab(c, k))}) over the full ${D.period[0]}–${D.period[1]} history, every month: ${cnt(bA)} of ${cnt(vA.length)} days are ${c.strict ? "below" : "at or below"} the current Very High limit (${esc(bpN(c.strict ? bpUpTo(c[k])[3] : c[k][3]))}) ⇒ ${cnt(bA)} ÷ ${cnt(vA.length)} × 100 = <b>${fmt(bA / vA.length * 100)}</b>. It describes what the current breakpoints mean, and does not change when the test changes.</p>`;
+    }
+    const p = P.p[3], pos = (vT.length - 1) * p / 100;
+    H.pcts = how(`<p><b>Percentile of a BP max</b> = days at or below the BP max ÷ all days × 100.</p>
+      <p><b>Example, test ${esc(bpLab(s, k))} Very High BP max ${esc(bpN(s[k][3]))}:</b> ${cnt(below)} of ${cnt(vT.length)} days are at or below it ⇒ ${cnt(below)} ÷ ${cnt(vT.length)} × 100 = <b>${fmt(below / vT.length * 100)}</b>.</p>${own}
+      <p><b>Suggest from history</b> works the other way: it starts from the percentile and finds the value. The ${cnt(vT.length)} values of ${esc(bpLab(s, k))} (${esc(per)}${esc(avg)}) are sorted from low to high, and the value at the ${fmt(p)} percentile is read (position ${fmt(pos)} in the sorted list, counting from 0; between two values it takes the point in between). Here that value is <b>${n1(bpPct(vT, p))}</b>${P.own ? "" : ". This FDRA has no current breakpoints for this index, so the interim legend (35th / 65th / 85th / 98th) is used"}.</p>`);
+  })();
+  // large fires
+  if (nF) {
+    const k = fCols.find(x => x !== "vpd") || fCols[0], v = bpSorted(S, k), r = FU[0], x = S[k][r.i], b = x == null ? 0 : bpBelow(v, x, true);
+    const vh = FU.filter(q => (T.day.get(q.i) ?? -1) >= 3).length;
+    H.fires = how(`<p><b>Where the fires come from.</b> Large fire days entered in this FDRA's Climate Card (name, day of significant fire growth, acres). A fire with several growth days can be entered once for each day. Only days inside the chosen years and months are counted.</p>
+      <p><b>Values.</b> The FDRA value of each index on that day, from the same history as every other section${s.win > 1 ? ` (${s.win}-day average ending on that day)` : ""}.</p>
+      <p><b>Percentile</b> = days with a lower value ÷ all days × 100.${x != null ? ` <b>Example, ${esc(r.name || "first fire")} (${esc(lfMdy(r.date))}):</b> ${esc(bpLab(s, k))} ${n1(x)}; ${cnt(b)} of ${cnt(v.length)} days were lower ⇒ ${cnt(b)} ÷ ${cnt(v.length)} × 100 = <b>${fmt(b / v.length * 100)}</b>.` : ""}</p>
+      <p><b>Rating.</b> Each fire day is rated with the test and with the current setup, the same way as any other day. The bars show the share of fire days in each rating: here ${vh} of ${nF} fire days are Very High or Extreme with the test.</p>
+      <p><b>Large fire minimum</b> = the lowest value among the fire days. <b>Large fire average</b> = the values added together ÷ number of fire days.</p>`);
+  } else H.fires = "";
+  // best fit
+  (() => {
+    if (!keys.length) { H.fit = ""; return; }
+    const k = keys[0], tg = bpTarget(s, D, k), x = fit.find(q => q.fm === selFm(k)), r = x && x.q[k];
+    let pat = "";
+    if (tg && r) {
+      const df = r.sh.map((v, i) => Math.abs(v - tg[i]) * 100);
+      pat = `<p><b>Example, ${esc(BP_KN[k])}-${esc(x.fm)} with the breakpoints typed in:</b></p>
+        <table class="bpt bp-tbl bp-hw"><thead><tr><th></th>${CLASSES.map(c => `<th>${esc(c.name)}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+        <tr><td>${esc(BP_KN[k])}-${esc(x.fm)}, test breakpoints</td>${r.sh.map(v => `<td>${fmt(v * 100, 2)}%</td>`).join("")}<td></td></tr>
+        <tr><td>Own pattern (target)</td>${tg.map(v => `<td>${fmt(v * 100, 2)}%</td>`).join("")}<td></td></tr>
+        <tr><td>Difference, without the sign</td>${df.map(v => `<td>${fmt(v, 2)}</td>`).join("")}<td><b>${fmt(df.reduce((a, b) => a + b, 0), 2)}</b></td></tr></tbody></table>
+        <p>Days off pattern = ${fmt(df.reduce((a, b) => a + b, 0), 2)} ÷ 2 = <b>${fmt(r.off * 100, 2)}%</b>. The total is divided by 2 because every day that leaves one rating is counted again in the rating it moves to.</p>`;
+    }
+    const bf = bestFire, fp = bf ? bf.q[k] : null;
+    const fire = bf ? `<p><b>Fires: average percentile</b> = each fire day's percentile in that fuel model's own history, added together ÷ number of fire days. A higher average means that fuel model places large fire days nearer the top of its history. <b>Lowest fire</b> = the lowest of those percentiles. ${esc(bf.fm)} has the highest average (${fmt(bf.fAvg)}), so it is the Best fit.</p>` : "";
+    H.fit = how(`<p><b>Minimum to Maximum</b> = the spread of each fuel model's values on the chosen days. Normal = the middle (50th percentile) day. The same weather gives very different numbers in each fuel model, so breakpoints made for one fuel model do not fit another.</p>
+      <p><b>Own pattern</b> = the share of days in each rating that the current breakpoints give over the full ${D.period[0]}–${D.period[1]} history.</p>
+      <p><b>Days off pattern</b> = the share of days that would have to move to another rating for a fuel model, with the breakpoints typed in, to match the own pattern. Up to 5% = Fits, up to 15% = Close, more = Does not fit.</p>${pat}${fire}
+      <p><b>Best fit is chosen this way:</b> with ${BP_MINF} or more large fire days in the chosen years and months, the fuel model with the highest fire average percentile; otherwise, the fuel model with the fewest days off pattern (fuel models with at least 365 days of history).</p>`);
+  })();
+  // season, years, highest days
+  H.season = how(`<p><b>Season view</b> = one colored mark per day of the chosen year, in its rating.</p>
+    <p><b>Very High + Extreme days a year, by month</b> = days rated Very High or Extreme in that month, over all chosen years ÷ number of years (${nYrs}). Example, ${BP_MON[peak(mT)]} in the test: ${fmt(mT[peak(mT)] * nYrs, 0)} days ÷ ${nYrs} = <b>${fmt(mT[peak(mT)])}</b>.</p>`);
+  H.years = how(`<p>For each year: the number of days rated Very High or above, and the number rated Extreme, with the current setup and with the test. Large fires lists the fire days entered for that year.</p>`);
+  H.worst = how(`<p>All chosen days are sorted by ${esc(bpLab(s, kMain))}${s.win > 1 ? ` (${s.win}-day average)` : ""}, highest first${kMain !== "sfdi" ? `; equal values are ordered by ${esc(kMain === "erc" ? "BI" : "ERC")}` : ""}. The top 20 are listed with their rating from each setup. ★ marks a large fire day from the Climate Card.</p>`);
   return `<div class="fdc-sum">${esc(f.name)} · ${esc(idx)}${esc(avg)} · ${esc(per)} · ${fmtNum(T.tot)} days</div>
     ${bpHelp()}
     <div class="bp-lead">${sentence}</div>
@@ -4415,30 +4532,31 @@ function bpResults(f) {
     <div class="bp-chks">${cards.join("")}</div>
     <div class="bp-two">${C ? bpSetBox(s.cur, C, "Current", `${curLab} · in use today`, false) : `<div class="fdc-panel bp-card"><h3>Current</h3><div class="fdc-n">This FDRA has no current breakpoints.</div></div>`}
       ${bpSetBox(s, T, "Test", `${idx}${avg}${two ? " · click a cell to change it" : ""}`, true)}</div>
+    ${H.sets ? `<div class="fdc-panel bp-card bp-howc">${H.sets}</div>` : ""}
     <div class="fdc-panel bp-card"><h3>How often each rating would have happened <small>${fmtNum(T.tot)} days · ${esc(per)}</small></h3>
       ${bpBars([...(C ? [["Current", C]] : []), ["Test", T]])}
       <table class="bpt bp-tbl"><thead><tr><th>Fire Danger</th>${C ? "<th>Current</th><th>Days a year</th>" : ""}<th>Test</th><th>Days a year</th>${C ? "<th>Change</th>" : ""}</tr></thead><tbody>
       ${CLASSES.map((c, i) => `<tr><td><span class="bp-chip" style="background:${c.color}">${esc(c.name)}</span></td>${C ? `<td>${pctTxt(C.share[i])}</td><td>${Math.round(C.n[i] / nYrs)}</td>` : ""}<td><b>${pctTxt(T.share[i])}</b></td><td><b>${Math.round(T.n[i] / nYrs)}</b></td>
         ${C ? `<td>${(() => { const d = Math.round(T.n[i] / nYrs) - Math.round(C.n[i] / nYrs); return d ? `<span class="${d > 0 ? "bp-up" : "bp-dn"}">${d > 0 ? "+" : ""}${d} days</span>` : "same"; })()}</td>` : ""}</tr>`).join("")}</tbody></table>
-      ${curDiff ? `<div class="fdc-n">Current uses its own setup (${esc(curLab)}) over the same years and months.</div>` : ""}</div>
+      ${curDiff ? `<div class="fdc-n">Current uses its own setup (${esc(curLab)}) over the same years and months.</div>` : ""}${H.rates}</div>
     ${C ? `<div class="fdc-panel bp-card"><h3>Days that change rating <small>Days a year · rows = current rating, columns = test rating · ${pctTxt(same / both)} of days stay the same</small></h3>
       <div class="tbl-scroll"><table class="bpt bp-tbl bp-x"><thead><tr><th>Current ↓ / Test →</th>${CLASSES.map(c => `<th><span class="bp-chip" style="background:${c.color}">${esc(c.name)}</span></th>`).join("")}<th>Total</th></tr></thead><tbody>
       ${CLASSES.map((c, a) => `<tr><td><span class="bp-chip" style="background:${c.color}">${esc(c.name)}</span></td>${X5[a].map((v, b) => `<td class="${a === b ? "dg" : v ? (b > a ? "hi" : "lo") : ""}">${v ? (v / nYrs < 1 ? (v / nYrs).toFixed(1) : Math.round(v / nYrs)) : "–"}</td>`).join("")}<td><b>${Math.round(X5[a].reduce((x, y) => x + y, 0) / nYrs)}</b></td></tr>`).join("")}</tbody></table></div>
-      <div class="fdc-n">Diagonal (grey) = same rating. Right of it = the test rates the day higher; left = lower.</div></div>` : ""}
+      <div class="fdc-n">Diagonal (grey) = same rating. Right of it = the test rates the day higher; left = lower.</div>${H.change}</div>` : ""}
     <div class="fdc-panel bp-card"><h3>Breakpoints and percentiles <small>Percentile = share of days at or below the BP max, ${esc(per)}${esc(avg)}</small></h3>
       <div class="tbl-scroll"><table class="bpt bp-tbl bp-fit"><thead><tr><th>Index</th><th>Rating</th><th>Current BP max</th><th>Percentile</th><th>Test BP max</th><th>Percentile</th><th>Own percentile (target)</th></tr></thead><tbody>${pctRows}</tbody></table></div>
-      <div class="fdc-n">Own percentile = where the current breakpoints sit in the full 2005–2024 history with the current fuel model. Suggest from history uses these. A test percentile close to the target keeps the same meaning.</div></div>
-    ${fireTbl}
+      <div class="fdc-n">Own percentile = where the current breakpoints sit in the full 2005–2024 history with the current fuel model. Suggest from history uses these. A test percentile close to the target keeps the same meaning.</div>${H.pcts}</div>
+    ${fireTbl ? fireTbl.replace(/<\/div>$/, H.fires + "</div>") : ""}
     ${keys.length ? `<div class="fdc-panel bp-card"><h3>Best fit <small>Which fuel model fits: its spread, how it fits your own pattern${nF ? ", and where the large fires fall" : ""}</small></h3>
       ${why ? `<div class="bp-why">${why}</div>` : ""}
       <div class="tbl-scroll"><table class="bpt bp-tbl bp-fit"><thead><tr><th>Fuel model</th><th>Index</th>${SPREAD.map(([l]) => `<th>${l}</th>`).join("")}<th>Days in Extreme</th><th>Days off pattern</th>${nF ? "<th>Fires: average percentile</th><th>Lowest fire</th>" : ""}</tr></thead><tbody>${fitRows}</tbody></table></div>
-      <div class="fdc-n">${s.method === "vs" ? "SFDI rows use the same fuel model for ERC and BI. VPD is weather and does not change with the fuel model. " : ""}Normal = middle (50th percentile) day. Days in Extreme and Days off pattern use the breakpoints typed in. Fits = up to 5% of days off pattern, Close = up to 15%. ${esc(per)}${esc(avg)}.</div></div>` : ""}
+      <div class="fdc-n">${s.method === "vs" ? "SFDI rows use the same fuel model for ERC and BI. VPD is weather and does not change with the fuel model. " : ""}Normal = middle (50th percentile) day. Days in Extreme and Days off pattern use the breakpoints typed in. Fits = up to 5% of days off pattern, Close = up to 15%. ${esc(per)}${esc(avg)}.</div>${H.fit}</div>` : ""}
     <div class="fdc-panel bp-card"><h3>Season view <small>Each day's rating</small> ${ysel}</h3>
       ${C ? `<div class="bp-srow"><span>Current</span>${bpStrip(D, C, ystrip)}</div>` : ""}<div class="bp-srow"><span>Test</span>${bpStrip(D, T, ystrip)}</div>
       <div class="bp-srow ax"><span></span><div>${BP_MON.map(m => `<em>${m}</em>`).join("")}</div></div>
-      <div class="fdc-sub" style="margin-top:12px">Very High + Extreme days a year, by month</div><div class="tbl-scroll">${monTbl}</div></div>
-    ${bpYears(D, T, C, s, FA)}
-    ${bpWorst(D, S, T, C, s, FA)}`;
+      <div class="fdc-sub" style="margin-top:12px">Very High + Extreme days a year, by month</div><div class="tbl-scroll">${monTbl}</div>${H.season}</div>
+    ${bpYears(D, T, C, s, FA).replace(/<\/div>$/, H.years + "</div>")}
+    ${bpWorst(D, S, T, C, s, FA).replace(/<\/div>$/, H.worst + "</div>")}`;
 }
 function bpYears(D, T, C, s, FA) {
   const Y = {}; const add = (R, key) => { for (const [i, r] of R.day) { const y = bpDate(D, i).getUTCFullYear(), o = Y[y] ||= {t: [0, 0, 0], c: [0, 0, 0]}; o[key][2]++; if (r >= 3) o[key][0]++; if (r === 4) o[key][1]++; } };
