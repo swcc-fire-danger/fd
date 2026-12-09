@@ -1151,9 +1151,20 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-ou .ch{flex:none;min-width:104px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:750;text-align:center;background:var(--line);color:var(--ink)}
 .fa-ou .ch.up{background:#fde4d8;color:#a23b12}.fa-ou .ch.dn{background:#dce8f8;color:#1b4682}
 .fa-ou-x{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);line-height:1.6}
+/* step 1 on the left (scrolls, download under it); steps 2 and 3 next to it */
+.fa-calc-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:start}
+.fa-calc-l{min-width:0;max-width:570px}
+.fa-calc-l .fa-ct-wrap.tall{max-height:640px}
+.fa-calc-l .fa-ct th,.fa-calc-l .fa-ct td{padding-left:10px;padding-right:10px}
+.fa-calc-r .fa-ct th,.fa-calc-r .fa-ct td{padding-left:8px;padding-right:8px}
+.fa-calc-r{min-width:0}
+.fa-calc-r .fa-res>div{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
+.fa-calc-r .fa-res .k{grid-column:1/-1}
+.fa-calc-r .fa-res .k small{display:inline;margin-left:6px}
+@media (max-width:1240px){.fa-calc-grid{grid-template-columns:minmax(0,1fr)}.fa-calc-l{max-width:none}}
 .fa-ok{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#23703a}
 .fa-ok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.fa-key{margin-top:10px;font-size:12px;color:var(--ink-3)}
+.fa-key{margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2)}
 @media print{.fa-calc>summary .cr,.fa-ct-more button{display:none}.fa-ct-wrap.tall{max-height:none}}
 /* overview tiles */
 .fa-ov-h{margin-bottom:12px}
@@ -3266,17 +3277,17 @@ async function faCalcFill() {
   const multi = ids.length > 1;
   // step 1: every forecast
   const shown = R;   // every forecast, newest first (scroll inside the box)
-  const t1 = `<div class="fa-ct-wrap${R.length > 12 ? " tall" : ""}"><table class="fa-ct"><thead><tr>${multi ? "<th>Station</th>" : ""}<th>Forecast made on</th><th>Forecast for</th>
-      <th>Forecast (F)</th><th>Observed (O)</th><th>F − O</th><th>Miss |F − O|</th><th>Day's % (Miss ÷ O × 100)</th></tr></thead><tbody>${shown.map((r, k) =>
-      `<tr${multi && k && r.id !== shown[k - 1].id ? ` class="sep"` : ""}>${multi ? `<td class="l">${esc(faStText(r.id))}</td>` : ""}<td>${esc(faFmtDate(r.made))}</td><td>${esc(faFmtDate(r.d))}</td>
+  const t1 = `<div class="fa-ct-wrap${R.length > 12 ? " tall" : ""}"><table class="fa-ct"><thead><tr>${multi ? "<th>Station</th>" : ""}<th title="The date FEMS made the forecast">Made on</th><th title="The date the forecast is for (the observed date)">For</th>
+      <th title="Forecast">F</th><th title="Observed">O</th><th>F − O</th><th title="F − O without the minus sign">Miss</th><th title="Miss ÷ O × 100">Day's %</th></tr></thead><tbody>${shown.map((r, k) =>
+      `<tr${multi && k && r.id !== shown[k - 1].id ? ` class="sep"` : ""}>${multi ? `<td class="l">${esc(faStName(r.id))}</td>` : ""}<td>${esc(faFmtDate(r.made))}</td><td>${esc(faFmtDate(r.d))}</td>
       <td>${nf(r.f)}</td><td>${nf(r.o)}</td><td class="${r.e > 0 ? "up" : r.e < 0 ? "dn" : ""}">${sg(r.e)}</td><td>${nf(Math.abs(r.e))}</td><td>${dp(r) == null ? `<span title="Observed is 0: cannot divide by 0">–</span>` : dp(r).toFixed(1) + "%"}</td></tr>`).join("")}</tbody></table></div>
     <div class="fa-ct-more"><button class="btn" type="button" id="faCalcCsv">${ICON_DL}Download every forecast (CSV)</button>
       <span>All ${R.length.toLocaleString()} forecasts, newest first (${esc(faFmtDate(R.reduce((a, r) => r.d > a ? r.d : a, R[0].d)))} at the top). Scroll the box to see older ones. Today is added tomorrow, once its observed value is in.</span></div>`;
   // step 2: added up by station, then the FDRA
   const by = ids.map(id => ({id, t: sum(R.filter(r => r.id === id))})).filter(x => x.t.n), T = sum(R);
   const row = (lab, t, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td class="l">${lab}</td><td>${t.n.toLocaleString()}</td><td>${nf(t.f)}</td><td>${nf(t.o)}</td>${neg ? `<td>${nf(t.ao)}</td>` : ""}<td>${sg(t.e)}</td><td>${nf(t.m)}</td><td>${nf(t.ps, 1)}%${t.pn !== t.n ? ` <small>(${t.pn.toLocaleString()} days)</small>` : ""}</td></tr>`;
-  const t2 = `<div class="fa-ct-wrap"><table class="fa-ct"><thead><tr><th>${multi ? "Station" : ""}</th><th>Forecasts</th><th>Sum F</th><th>Sum O</th>${neg ? "<th>Sum |O|</th>" : ""}<th>Sum (F − O)</th><th>Sum of misses</th><th>Sum of day's %</th></tr></thead>
-    <tbody>${multi ? by.map(x => row(esc(faStText(x.id)), x.t)).join("") + row(`${esc(g.name)} FDRA total`, T, "tot") : row(esc(faStText(ids[0])), T, "tot")}</tbody></table></div>`;
+  const t2 = `<div class="fa-ct-wrap"><table class="fa-ct"><thead><tr><th>${multi ? "Station" : ""}</th><th title="Number of forecasts">Forecasts</th><th>Sum F</th><th>Sum O</th>${neg ? "<th>Sum |O|</th>" : ""}<th>Sum F − O</th><th>Sum miss</th><th>Sum day's %</th></tr></thead>
+    <tbody>${multi ? by.map(x => row(esc(faStName(x.id)), x.t)).join("") + row("FDRA total", T, "tot") : row(esc(faStName(ids[0])), T, "tot")}</tbody></table></div>`;
   // over and under forecasts: why the bias can stay small when the misses are big
   const ov = R.filter(r => r.e > 0), un = R.filter(r => r.e < 0), on0 = R.length - ov.length - un.length;
   const sOv = ov.reduce((a, r) => a + r.e, 0), sUn = un.reduce((a, r) => a + r.e, 0), dd = n => `${n.toLocaleString()} forecast${n === 1 ? "" : "s"}`;
@@ -3285,22 +3296,22 @@ async function faCalcFill() {
       <div class="fa-ou-r"><span class="ch dn">Under forecast</span><span>${dd(un.length)}, adding up to <b>${sg(sUn)}</b></span></div>
       ${on0 ? `<div class="fa-ou-r"><span class="ch">Exact</span><span>${dd(on0)}, 0</span></div>` : ""}
       <div class="fa-ou-x">The over and under forecasts cancel out: <b>${sg(sOv)}</b> ${sUn < 0 ? "−" : "+"} <b>${nf(Math.abs(sUn))}</b> = <b>${sg(T.e)}</b> (Sum F − O).
-        The misses are added without the minus sign: <b>${nf(sOv)}</b> + <b>${nf(Math.abs(sUn))}</b> = <b>${nf(T.m)}</b> (Sum of misses).
+        The misses are added without the minus sign: <b>${nf(sOv)}</b> + <b>${nf(Math.abs(sUn))}</b> = <b>${nf(T.m)}</b> (Sum miss).
         That is why the bias can be small while the percent error is big.</div></div>`;
   // step 3: the formulas with the numbers
   const pct = T.ao > 0 ? T.m / T.ao * 100 : null, bias = T.e / T.n, miss = T.m / T.n, pctD = T.pn ? T.ps / T.pn : null, zeros = T.n - T.pn;
   const card = faSer(v)[i], same = card && card[1] != null && pct != null && Math.abs(card[1] - Number(pct.toFixed(1))) < 0.051;
   const res = `<div class="fa-res">
-    <div class="main"><span class="k">Percent error: total<small>Used on the cards and tables</small></span><span class="m">Sum of misses ÷ ${oLab} × 100 = <code>${nf(T.m)}</code> ÷ <code>${nf(T.ao)}</code> × 100</span><span class="v">${pct == null ? "–" : pct.toFixed(1) + "%"}</span></div>
-    <div><span class="k">Percent error: average of each day<small>Each day's % from step 1, averaged</small></span><span class="m">Sum of day's % ÷ Forecasts = <code>${nf(T.ps, 1)}%</code> ÷ <code>${T.pn.toLocaleString()}</code>${zeros ? `<br><small>${zeros.toLocaleString()} day${zeros === 1 ? "" : "s"} with 0 observed left out (cannot divide by 0)${v.k === "precip" ? ". For precipitation most days are 0, so use the total." : "."}</small>` : ""}</span><span class="v">${pctD == null ? "–" : pctD.toFixed(1) + "%"}</span></div>
-    <div><span class="k">Bias<small>+ over forecast, − under forecast</small></span><span class="m">Sum (F − O) ÷ Forecasts = <code>${sg(T.e)}</code> ÷ <code>${T.n.toLocaleString()}</code></span><span class="v">${sg(bias)}${esc(u)}</span></div>
-    <div><span class="k">Average miss<small>Size of a typical miss</small></span><span class="m">Sum of misses ÷ Forecasts = <code>${nf(T.m)}</code> ÷ <code>${T.n.toLocaleString()}</code></span><span class="v">${nf(miss)}${esc(u || " " + v.label)}</span></div></div>
+    <div class="main"><span class="k">Percent error: total<small>Used on the cards and tables</small></span><span class="m">Sum miss ÷ ${oLab} × 100 = <code>${nf(T.m)}</code> ÷ <code>${nf(T.ao)}</code> × 100</span><span class="v">${pct == null ? "–" : pct.toFixed(1) + "%"}</span></div>
+    <div><span class="k">Percent error: average of each day<small>Each day's % from step 1, averaged</small></span><span class="m">Sum day's % ÷ Forecasts = <code>${nf(T.ps, 1)}%</code> ÷ <code>${T.pn.toLocaleString()}</code>${zeros ? `<br><small>${zeros.toLocaleString()} day${zeros === 1 ? "" : "s"} with 0 observed left out (cannot divide by 0)${v.k === "precip" ? ". For precipitation most days are 0, so use the total." : "."}</small>` : ""}</span><span class="v">${pctD == null ? "–" : pctD.toFixed(1) + "%"}</span></div>
+    <div><span class="k">Bias<small>+ over forecast, − under forecast</small></span><span class="m">Sum F − O ÷ Forecasts = <code>${sg(T.e)}</code> ÷ <code>${T.n.toLocaleString()}</code></span><span class="v">${sg(bias)}${esc(u)}</span></div>
+    <div><span class="k">Average miss<small>Size of a typical miss</small></span><span class="m">Sum miss ÷ Forecasts = <code>${nf(T.m)}</code> ÷ <code>${T.n.toLocaleString()}</code></span><span class="v">${nf(miss)}${esc(u || " " + v.label)}</span></div></div>
     ${same ? `<div class="fa-ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Matches the ${esc(faDayName(i))} card above: ${card[1].toFixed(1)}% error, bias ${faSigned(card[0], dec)}.</div>` : ""}`;
-  box.innerHTML = `
-    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 1</span><b>Every ${esc(faDayName(i))} forecast, next to what was observed</b><span>From FEMS. The ${esc(faDayName(i))} forecast is ${esc(faMade(i))}.</span></div>${t1}</div>
+  box.innerHTML = `<div class="fa-key">F = forecast · O = observed · Miss = F − O without the minus sign${u ? ` · Values in ${esc(u.trim())}` : ""}${v.group === "Fire Danger" ? ` · Fuel model ${esc(fm)}` : ""}</div><div class="fa-calc-grid"><div class="fa-calc-l">
+    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 1</span><b>Every ${esc(faDayName(i))} forecast, next to what was observed</b><span>From FEMS. The ${esc(faDayName(i))} forecast is ${esc(faMade(i))}.</span></div>${t1}</div></div><div class="fa-calc-r">
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 2</span><b>${multi ? "Add up each station, then the FDRA" : "Add up the forecasts"}</b><span>${multi ? "The FDRA total is the stations added together." : "Each column of step 1, added up."}</span></div>${t2}${ou}</div>
-    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 3</span><b>The results</b><span>Using the totals from step 2.</span></div>${res}</div>
-    <div class="fa-key">F = forecast · O = observed · Miss = F − O without the minus sign${u ? ` · Values in ${esc(u.trim())}` : ""}${v.group === "Fire Danger" ? ` · Fuel model ${esc(fm)}` : ""}</div>`;
+    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 3</span><b>The results</b><span>Using the totals from step 2.</span></div>${res}</div></div></div>
+`;
   $("#faCalcCsv").onclick = faCalcCsv;
 }
 function faCalcCsv() {
