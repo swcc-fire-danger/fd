@@ -1145,6 +1145,12 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-res .m small{font-size:11.5px;color:var(--ink-3)}
 .fa-res .v{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
 @media (max-width:640px){.fa-res>div{grid-template-columns:1fr}.fa-res .v{text-align:left}}
+.fa-ou{display:grid;gap:6px;max-width:980px;margin-top:10px;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:13px;color:var(--ink-2)}
+.fa-ou-r{display:flex;align-items:center;gap:10px}
+.fa-ou b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fa-ou .ch{flex:none;min-width:104px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:750;text-align:center;background:var(--line);color:var(--ink)}
+.fa-ou .ch.up{background:#fde4d8;color:#a23b12}.fa-ou .ch.dn{background:#dce8f8;color:#1b4682}
+.fa-ou-x{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);line-height:1.6}
 .fa-ok{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#23703a}
 .fa-ok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .fa-key{margin-top:10px;font-size:12px;color:var(--ink-3)}
@@ -3113,7 +3119,7 @@ function faCell(s, v, headHtml, isAvg, nst) {
     <div class="tt-x">${b0 > 0 ? `The forecast was <em>higher</em> than observed (over forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).`
       : b0 < 0 ? `The forecast was <em>lower</em> than observed (under forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).` : "The forecast matched the observed average (on target)."}</div>
     ${pct == null ? `<div class="tt-w">Every observed value was 0, so forecast error cannot be calculated.</div>` : n < FA_MIN_DAYS ? `<div class="tt-w">Fewer than ${FA_MIN_DAYS} forecasts: less reliable.</div>` : ""}`);
-  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
+  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${pct == null ? "–" : Math.round(pct) + "%"}</b><small>(${faSigned(bias, d)})</small></td>`;
 }
 function faTable(Z, group) {
   Z = faZfor(group);
@@ -3268,6 +3274,16 @@ async function faCalcFill() {
   const row = (lab, t, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td class="l">${lab}</td><td>${t.n.toLocaleString()}</td><td>${nf(t.f)}</td><td>${nf(t.o)}</td>${neg ? `<td>${nf(t.ao)}</td>` : ""}<td>${sg(t.e)}</td><td>${nf(t.m)}</td><td>${nf(t.ps, 1)}%${t.pn !== t.n ? ` <small>(${t.pn.toLocaleString()} days)</small>` : ""}</td></tr>`;
   const t2 = `<div class="fa-ct-wrap"><table class="fa-ct"><thead><tr><th>${multi ? "Station" : ""}</th><th>Forecasts</th><th>Sum F</th><th>Sum O</th>${neg ? "<th>Sum |O|</th>" : ""}<th>Sum (F − O)</th><th>Sum of misses</th><th>Sum of day's %</th></tr></thead>
     <tbody>${multi ? by.map(x => row(esc(faStText(x.id)), x.t)).join("") + row(`${esc(g.name)} FDRA total`, T, "tot") : row(esc(faStText(ids[0])), T, "tot")}</tbody></table></div>`;
+  // over and under forecasts: why the bias can stay small when the misses are big
+  const ov = R.filter(r => r.e > 0), un = R.filter(r => r.e < 0), on0 = R.length - ov.length - un.length;
+  const sOv = ov.reduce((a, r) => a + r.e, 0), sUn = un.reduce((a, r) => a + r.e, 0), dd = n => `${n.toLocaleString()} forecast${n === 1 ? "" : "s"}`;
+  const ou = `<div class="fa-ou">
+      <div class="fa-ou-r"><span class="ch up">Over forecast</span><span>${dd(ov.length)}, adding up to <b>${sg(sOv)}</b></span></div>
+      <div class="fa-ou-r"><span class="ch dn">Under forecast</span><span>${dd(un.length)}, adding up to <b>${sg(sUn)}</b></span></div>
+      ${on0 ? `<div class="fa-ou-r"><span class="ch">Exact</span><span>${dd(on0)}, 0</span></div>` : ""}
+      <div class="fa-ou-x">The over and under forecasts cancel out: <b>${sg(sOv)}</b> ${sUn < 0 ? "−" : "+"} <b>${nf(Math.abs(sUn))}</b> = <b>${sg(T.e)}</b> (Sum F − O).
+        The misses are added without the minus sign: <b>${nf(sOv)}</b> + <b>${nf(Math.abs(sUn))}</b> = <b>${nf(T.m)}</b> (Sum of misses).
+        That is why the bias can be small while the percent error is big.</div></div>`;
   // step 3: the formulas with the numbers
   const pct = T.ao > 0 ? T.m / T.ao * 100 : null, bias = T.e / T.n, miss = T.m / T.n, pctD = T.pn ? T.ps / T.pn : null, zeros = T.n - T.pn;
   const card = faSer(v)[i], same = card && card[1] != null && pct != null && Math.abs(card[1] - Number(pct.toFixed(1))) < 0.051;
@@ -3279,7 +3295,7 @@ async function faCalcFill() {
     ${same ? `<div class="fa-ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Matches the ${esc(faDayName(i))} card above: ${card[1].toFixed(1)}% error, bias ${faSigned(card[0], dec)}.</div>` : ""}`;
   box.innerHTML = `
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 1</span><b>Every ${esc(faDayName(i))} forecast, next to what was observed</b><span>From FEMS. The ${esc(faDayName(i))} forecast is ${esc(faMade(i))}.</span></div>${t1}</div>
-    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 2</span><b>${multi ? "Add up each station, then the FDRA" : "Add up the forecasts"}</b><span>${multi ? "The FDRA total is the stations added together." : "Each column of step 1, added up."}</span></div>${t2}</div>
+    <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 2</span><b>${multi ? "Add up each station, then the FDRA" : "Add up the forecasts"}</b><span>${multi ? "The FDRA total is the stations added together." : "Each column of step 1, added up."}</span></div>${t2}${ou}</div>
     <div class="fa-step"><div class="fa-step-h"><span class="n">STEP 3</span><b>The results</b><span>Using the totals from step 2.</span></div>${res}</div>
     <div class="fa-key">F = forecast · O = observed · Miss = F − O without the minus sign${u ? ` · Values in ${esc(u.trim())}` : ""}${v.group === "Fire Danger" ? ` · Fuel model ${esc(fm)}` : ""}</div>`;
   $("#faCalcCsv").onclick = faCalcCsv;
@@ -3346,9 +3362,9 @@ async function faBuildCustom(z) {
   (FACC.fm_data ||= {})[FA_CUSTOM] = Object.fromEntries((FACC.fuel_models || []).map(m => [m, {[z]: build(m, FACC.vars.filter(v => v.group === "Fire Danger"))}]));
 }
 function faReadHtml() {
-  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">+2.0<small>(6%)</small></span>
-      <div><h4>How to read a table cell</h4><ul><li><b>+2.0 is the bias:</b> over forecast by 2.0 on average (the forecast was higher than observed). A minus sign means under forecast.</li>
-      <li><b>(6%) is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
+  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">6%<small>(+2.0)</small></span>
+      <div><h4>How to read a table cell</h4><ul><li><b>6% is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
+      <li><b>(+2.0) is the bias:</b> over forecast by 2.0 on average (the forecast was higher than observed). A minus sign means under forecast.</li>
       <li>Hover over any cell for the full details. Cells with stripes compared fewer than ${FA_MIN_DAYS} days.</li></ul></div></div></div>`;
 }
 function faNotes() {
@@ -3361,7 +3377,7 @@ function faNotes() {
     <li><b>How it is calculated</b> (under the day cards) lists every forecast of the day selected, next to what was observed, then adds them up step by step.</li>
     <li><b>Fuel model:</b> with "FDRA's own", ERC, BI, SC, IC and fuel moisture use each FDRA's fuel model and other stations use Y. Choosing V, W, X, Y or Z shows every station in that fuel model. Weather values are the same for every fuel model.</li>
     <li>Stations listed: each FDRA's reporting stations, then other stations located inside the zone. WDZ also lists the Arizona Strip stations that are outside every zone.</li>
-    <li><b>Periods:</b> each calendar year (January 1 to December 31), the last 30 days, and all years together. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faLong(faFirst()))}, ${esc(faFirst().slice(0, 4))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
+    <li><b>Periods:</b> the last 7, 30 or 90 days, each calendar year (January 1 to December 31), or any From and To dates. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faLong(faFirst()))}, ${esc(faFirst().slice(0, 4))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
     <li>The graph over time shows percent error for each 7-day period or month, for the year selected (all saved data for the last 30 days or all years). Weeks with fewer than 3 comparisons are left out.</li>
     <li>Percent error is usually high for precipitation because most days have little or none.</li>
     <li>Forecast and observed values come from the Fire Environment Mapping System (FEMS). The forecast is saved once a day, just after midnight.</li></ul></div>`;
@@ -3407,7 +3423,7 @@ function faTimeHtml(Z) {
   const every = Math.max(1, Math.ceil(nW / 13));
   const xl = weeks.map((c, i) => ((nW - 1 - i) % every === 0) ? `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${esc(c.lab)}</text>` : "").join("");
   // hover: a small table for the week, one row per day shown
-  const wTip = j => faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${esc(weeks[j].tip)}</div>
+  const wTip = j => faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${esc(weeks[j].tip)} only</div>
     <table class="tt-t"><thead><tr><th>Forecast day</th><th>Percent error</th></tr></thead><tbody>${shown.map(i => { const p = S[i][j];
       return `<tr><td><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</td><td>${p == null ? `<span class="tt-nd">No data</span>` : `<span class="tt-chip sm" style="background:${faColor(p)}">${p.toFixed(1)}%</span>`}</td></tr>`; }).join("")}</tbody></table>`);
   // day name at the end of each line, pushed apart so they do not overlap
@@ -3440,7 +3456,7 @@ function faTimeHtml(Z) {
       `<label class="${faOv.lines.includes(i) ? "on" : ""}" data-ln="${i}"><input type="checkbox" name="faLine" value="${i}"${faOv.lines.includes(i) ? " checked" : ""}><i style="background:${FA_LINE[i]}"></i>${faDayName(i)}</label>`).join("")}</div>`}
     <div class="fa-chart">${!S ? "" : isGrid ? grid2 : ""}${S && !isGrid ? `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${v.label} percent error by week for ${tg.lab}`)}">${bands}${grid}${xl}${lines}${hits}</svg>` : !S ? `<div class="muted">No ${isM ? "monthly" : "weekly"} results ${yr ? "for " + esc(yr) + " " : ""}for this selection yet.</div>` : ""}
     <div class="cap">${isM ? `${isGrid ? "Each column" : "Each point"} is one month. The newest month runs through ${esc(faLong(weeks[nW - 1].end))}`
-      : `${isGrid ? "Each column" : "Each point"} is one week, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1].end))}`}, the last day with complete observed values (today is not over yet). ${isGrid ? `Each box is the percent error for one day of the forecast in one ${isM ? "month" : "week"}. Hover over a box for details.` : `Hover over the graph to see the values for that ${isM ? "month" : "week"}, or over a day button to bring its line forward.`}</div></div></div>`;
+      : `${isGrid ? "Each column" : "Each point"} is one week, ending on the date shown. The newest week ends ${esc(faLong(weeks[nW - 1].end))}`}, the last day with complete observed values (today is not over yet). Each point covers only that ${isM ? "month" : "week"}, so it can be higher or lower than the cards above, which cover the whole period. ${isGrid ? `Each box is the percent error for one day of the forecast in one ${isM ? "month" : "week"}. Hover over a box for details.` : `Hover over the graph to see the values for that ${isM ? "month" : "week"}, or over a day button to bring its line forward.`}</div></div></div>`;
 }
 function paintAcc() {
   if (!FACC) return;
