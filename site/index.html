@@ -1124,6 +1124,7 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-track-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);margin:0 0 10px}
 .fa-dcards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 @media (max-width:860px){.fa-dcards{grid-template-columns:repeat(4,minmax(0,1fr))}.fa-track,.fa-track-l{display:none}}
+@media (max-width:560px){.fa-dcards{grid-template-columns:repeat(2,minmax(0,1fr))}.fa-dc .dp{font-size:26px}}
 .fa-dc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;
   transition:transform .18s ease,box-shadow .18s ease,background .18s,border-color .18s}
 .fa-dc:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(10,42,85,.14);border-color:var(--line-strong)}
@@ -1143,6 +1144,14 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-dc.on .dw,.fa-dc.on .db,.fa-dc.on .de{color:#c9d7ea}
 .fa-dc.on .db b{color:#fff}
 .fa-dc.on .dbar{border-color:rgba(255,255,255,.3)}
+.fa-for{margin:16px 0 10px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3);text-align:center}
+.fa-key{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fa-kc{border:1px solid var(--line);border-left:4px solid #0a2a55;border-radius:10px;padding:12px 16px;background:var(--surface)}
+.fa-kc h4{margin:0 0 4px;font-size:14px;color:var(--ink)}.fa-kc p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.5}
+.fa-kc .q{margin-top:2px;font-style:italic;color:var(--ink-3)}
+.fa-kc .fa-legend{justify-content:flex-start;margin:10px 0 0}
+.fa-kc ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.6}.fa-kc li b{color:var(--ink)}
+@media (max-width:760px){.fa-key{grid-template-columns:1fr}}
 .fa-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:14px 0 4px;font-size:12.5px;color:var(--ink-2)}
 .fa-legend span{display:inline-flex;align-items:center;gap:6px}
 .fa-legend i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
@@ -3262,9 +3271,15 @@ function faDays(Z) {
     <div class="fa-track" style="--n:${n};--sel:${sel}"><span class="ln"></span><span class="fill"></span>${dots}</div>
     <div class="fa-track-l"><span>Short range: usually more accurate</span><span>Long range: usually less accurate</span></div>
     <div class="fa-dcards" role="radiogroup" aria-label="Forecast day">${cards}</div>
-    <div class="fa-legend">${FA_BINS.map(b => `<span><i style="background:${b[1]}"></i>${esc(b[2])}<em>${esc(b[3])}</em></span>`).join("")}</div>
-    <p class="fa-cap">${esc(faPickName())}, ${esc(faPerName().toLowerCase())}. The percent is how far off the forecasts were (lower is better). Select a day to show it everywhere on this page.</p>
-    <div class="fa-bdef"><b>Over forecast</b> = on average, the forecast ran over the observed.<br><b>Under forecast</b> = on average, the forecast ran under the observed.<br><b>No bias</b> = on average, no difference between the forecast and observed.</div></div>`;
+    <p class="fa-for">${esc(faPickName())} · ${esc(faPerName())}</p>
+    <div class="fa-key">
+      <div class="fa-kc"><h4>Percent error</h4><p>Measures how far off the forecasts were from the observations.</p><p class="q">How far off were we?</p>
+        <div class="fa-legend">${FA_BINS.map(b => `<span><i style="background:${b[1]}"></i>${esc(b[2])}<em>${esc(b[3])}</em></span>`).join("")}</div></div>
+      <div class="fa-kc"><h4>Bias</h4><p>Measures the direction of the difference between the forecast and the observation.</p><p class="q">Were we usually high or low?</p>
+        <ul><li><b>Over forecast:</b> forecasts tended to be higher than the observed values.</li>
+          <li><b>Under forecast:</b> forecasts tended to be lower than the observed values.</li>
+          <li><b>No bias:</b> forecasts showed no consistent tendency to be high or low.</li></ul></div>
+    </div></div></div>`;
 }
 const FA_IC = {
   err: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
