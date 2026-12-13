@@ -486,7 +486,7 @@ dialog.acc-dlg[open]{display:flex}
 .zmenu.show{display:block}
 .ztab.tk .tki{width:16px;height:16px;flex:none}.ztab.tk{border-right:2px solid rgba(255,255,255,.28)}
 .zmenu .mi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:none;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:14px}
-.zmenu .mi:hover,.zmenu .mi:focus{background:var(--surface-2)}
+.zmenu .mi:hover,.zmenu .mi:focus-visible{background:var(--surface-2)}.zmenu .mi:focus{outline:none}.zmenu .mi:focus-visible{outline:2px solid var(--ink-3);outline-offset:-2px}
 .zmenu .mi.cur{background:var(--tab);font-weight:600}
 .zmenu .mi small{display:block;font-size:12px;color:var(--ink-3);font-weight:500}
 .zmenu .mi .sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex:none}
@@ -2189,15 +2189,18 @@ const ZONES = () => Object.keys(BY_ZONE).sort();
 // Overview order by state
 const STATE_GROUPS = [["Arizona", ["FDZ", "PIFC", "SEZ", "WAZ", "WDZ", "WMZ"]], ["New Mexico", ["ABZ", "GLZ", "PEZ", "SFZ", "TDZ"]]];
 
+// the Toolkit page that is open, if any: then the Toolkit tab is the selected one, not a zone
+const tkPage = () => !$("#faPage").hidden ? "acc" : !$("#histPage").hidden ? "hist" : $("#bpPage") && !$("#bpPage").hidden ? "bp" : "";
 function renderTabs() {
-  const all = worstOf(META.fdras);
-  $("#zoneTabs").innerHTML = `<button class="ztab ov" role="tab" data-overview="1" aria-selected="${!state.zone}">
+  if (!META) return;
+  const all = worstOf(META.fdras), tkp = tkPage();
+  $("#zoneTabs").innerHTML = `<button class="ztab ov" role="tab" data-overview="1" aria-selected="${!state.zone && !tkp}">
       <span class="dot" style="background:${all ? all.color : "transparent"}"></span>Overview</button>` +
-    (canUseData() || canBp() ? `<button class="ztab tk" role="tab" data-toolkit="1" aria-selected="false" aria-haspopup="menu" aria-expanded="false">
+    (canUseData() || canBp() ? `<button class="ztab tk" role="tab" data-toolkit="1" aria-selected="${!!tkp}" aria-haspopup="menu" aria-expanded="false">
       <svg class="tki" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <span class="tl"><b>Toolkit</b></span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.75 6 6.25l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "") +
     ZONES().map(z => {
-      const w = zoneDanger(z), sel = z === state.zone;
+      const w = zoneDanger(z), sel = z === state.zone && !tkp;
       const sub = sel ? (state.fdra ? FDRA[state.fdra].name : "Whole zone") : `${BY_ZONE[z].length} FDRA${BY_ZONE[z].length === 1 ? "" : "s"}`;
       return `<button class="ztab" role="tab" data-zonetab="${esc(z)}" aria-selected="${sel}" aria-haspopup="menu" aria-expanded="false">
         <span class="dot" style="background:${w ? w.color : "transparent"}" title="${w ? "Zone rating: " + esc(w.name) : ""}"></span>
@@ -2225,14 +2228,14 @@ function openZoneMenu(z, btn) {
 function openToolkit(btn) {
   const m = $("#zoneMenu");
   if (m.dataset.zone === "__tk" && m.classList.contains("show")) return closeZoneMenu();
-  const it = (k, t, d) => `<button role="menuitem" class="mi" data-tk="${k}"><span><b>${t}</b><small>${d}</small></span></button>`;
+  const cur = tkPage(), it = (k, t, d) => `<button role="menuitem" class="mi${k === cur ? " cur" : ""}" data-tk="${k}"${k === cur ? ` aria-current="page"` : ""}><span><b>${t}</b><small>${d}</small></span></button>`;
   m.innerHTML = `<div class="mhead"><b>Toolkit</b></div>` +
     (canUseData() ? it("acc", "Forecast Accuracy", "How close the FEMS forecasts were to what was observed") : "") +
     (canUseData() ? it("hist", "Historical Percentiles", "Percentiles and rankings for every FDRA") : "") +
     (canBp() ? it("bp", "Breakpoint Check", "Test fire danger breakpoints against 2005–2024 history") : "");
   m.dataset.zone = "__tk"; m.classList.add("show"); positionMenu();
   btn.setAttribute("aria-expanded", "true");
-  m.querySelector(".mi")?.focus();
+  (m.querySelector(".mi.cur") || m.querySelector(".mi"))?.focus();
 }
 function positionMenu() {
   const m = $("#zoneMenu"); if (!m.classList.contains("show")) return;
@@ -2545,7 +2548,7 @@ function renderView() {
   if (!state.zone) {               // leadership view
     el.innerHTML = `<section class="panel"><div class="phead hp-phead"><div><h2>Southwest fire danger outlook</h2>
         <div class="pmeta">${META.fdras.length} FDRAs across ${ZONES().length} zones. Select a zone above or a row below for details.</div></div>
-        <span class="ccx hp-btns">${canBp() ? `<button class="btn" type="button" id="bpOpen" title="Admins only: test fire danger breakpoints against 2005–2024 history">Breakpoint Check</button>` : ""}${canUseData() ? `<button class="btn primary" type="button" id="hpOpen" title="Historical percentiles and percentile rankings for every FDRA">${ICON_CHART}Historical Percentiles</button>` : ""}</span></div>
+</div>
         ${legendHtml(null)}${stateBlocks()}</section>`;
     if ($("#hpOpen")) $("#hpOpen").onclick = openHist;
     if ($("#bpOpen")) $("#bpOpen").onclick = () => openBp();
@@ -2566,9 +2569,7 @@ function renderView() {
         <h3 class="sub zsec">Zone summary<small>Values and percentiles for the whole zone, averaged across its FDRAs</small>${zr ? avgSwitch("table") : ""}</h3>
         ${zr ? reportTable(zr).replace(avgSwitch("table"), "") + `<div class="footnote">Zone values and percentiles are the average of the zone's FDRAs; each percentile is calculated against its FDRA's own history. Zone fire danger is the average of the FDRA ratings (Low 1, Moderate 2, High 3, Very High 4, Extreme 5), with halves rounded up.</div>`
              : `<div class="nodata"><b>No station data yet for this zone.</b><br>The zone summary will be available once station data is added for its FDRAs.</div>`}</section>
-      ${canUseData() ? `<section class="panel ccx"><div class="phead"><h2>Forecast Accuracy</h2>
-          <div class="pmeta">How close the FEMS forecasts were to what was observed, Day 1 to Day 7, for every station in this zone.</div></div>
-        <div class="cc-actions"><button class="btn primary" type="button" id="faOpen">Forecast Accuracy</button></div></section>` : ""}`;
+      `;
     if ($("#faOpen")) $("#faOpen").onclick = () => openAcc(z);
     return;
   }
@@ -2920,7 +2921,7 @@ function paintDataAccess() {
 }
 async function openHist() {
   if (!canUseData()) return;
-  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#histPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#histPage").hidden = false; renderTabs(); $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#percentiles"); } catch (e) {}
   window.scrollTo(0, 0);
   try { await loadClimate(); } catch (e) { $("#hpBody").innerHTML = `<div class="nodata">Historical percentiles could not be loaded (${esc(e.message)}).</div>`; return; }
@@ -2929,7 +2930,7 @@ async function openHist() {
 function closeHist() {
   if ($("#histPage").hidden) return;
   $("#histPage").hidden = true; $("main.wrap").hidden = false;
-  setHash(); mapApi?.refresh();
+  setHash(); renderTabs(); mapApi?.refresh();
 }
 $("#hpBack").onclick = closeHist;
 const pctSort = (a, b) => zoneLabel(a.zone).localeCompare(zoneLabel(b.zone)) || a.name.localeCompare(b.name);
@@ -3152,8 +3153,8 @@ function faSyncNav() { state.zone = faOv.zone; state.fdra = null; renderTabs(); 
 async function openAcc(zone) {
   if (!canUseData()) return;
   faOv.zone = zone || faOv.zone || state.zone || ZONES()[0];
-  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#histPage").hidden = true; $("#faPage").hidden = false; $("#drawer").classList.remove("show");
-  if (BY_ZONE[faOv.zone]) faSyncNav();
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#chPage").hidden = true; $("#histPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#faPage").hidden = false; $("#drawer").classList.remove("show");
+  if (BY_ZONE[faOv.zone]) faSyncNav(); else renderTabs();
   try { history.replaceState(null, "", "#accuracy/" + encodeURIComponent(faOv.zone)); } catch (e) {}
   window.scrollTo(0, 0);
   try { await loadFacc(); } catch (e) {
@@ -3164,7 +3165,7 @@ async function openAcc(zone) {
 function closeAcc() {
   if ($("#faPage").hidden) return;
   $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("main.wrap").hidden = false; faTipHide();
-  setHash(); mapApi?.refresh();
+  setHash(); renderTabs(); mapApi?.refresh();
 }
 $("#faBack").onclick = () => { closeAcc(); go(state.zone, null); };
 
@@ -4120,7 +4121,7 @@ let fdcF = null;
 function openCharts(key) {
   if (!canUseData() || !FDRA[key]) return;
   const f = fdcF = FDRA[key];
-  ["main.wrap", "#accessPage", "#histPage", "#faPage"].forEach(q => { const e = $(q); if (e) e.hidden = true; });
+  ["main.wrap", "#accessPage", "#histPage", "#faPage", "#bpPage"].forEach(q => { const e = $(q); if (e) e.hidden = true; }); renderTabs();
   $("#chPage").hidden = false; $("#drawer").classList.remove("show");
   $("#chTitle").innerHTML = `Weather and Fire Danger Charts<span class="fa-zb">${esc(f.name)} FDRA</span>`;
   $("#chSub").textContent = `${zoneLabel(f.zone)} · observed values and the forecast, with fire danger colors and the 2005–2024 history lines.`;
@@ -4292,7 +4293,7 @@ function bpValid(s) {
 async function openBp(key) {
   if (!canBp()) return;
   closeHist(); closeAcc(); closeCharts();
-  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#bpPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#accessPage").hidden = true; $("#bpPage").hidden = false; renderTabs(); $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#breakpoints"); } catch (e) {}
   window.scrollTo(0, 0);
   const list = META.fdras.filter(f => !f.noData);
@@ -4302,7 +4303,7 @@ async function openBp(key) {
 function closeBp() {
   if (!$("#bpPage") || $("#bpPage").hidden) return;
   $("#bpPage").hidden = true; $("main.wrap").hidden = false;
-  setHash(); mapApi?.refresh();
+  setHash(); renderTabs(); mapApi?.refresh();
 }
 async function bpPick(key) {
   const f = FDRA[key]; $("#bp").innerHTML = `<div class="muted">Loading ${esc(f.name)} history…</div>`;
@@ -5942,7 +5943,7 @@ function accPaintPending() {
 }
 async function openAccess() {
   if (!canManageAnyone()) return;
-  $("main.wrap").hidden = true; $("#histPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#accessPage").hidden = false; $("#drawer").classList.remove("show");
+  $("main.wrap").hidden = true; $("#histPage").hidden = true; $("#chPage").hidden = true; $("#faPage").hidden = true; if ($("#bpPage")) $("#bpPage").hidden = true; $("#accessPage").hidden = false; renderTabs(); $("#drawer").classList.remove("show");
   try { history.replaceState(null, "", "#access"); } catch (e) {}
   window.scrollTo(0, 0);
   const ro = !canGroupAdmin();
