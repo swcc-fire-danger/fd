@@ -3409,6 +3409,20 @@ async function faCalcFill() {
 `;
   $("#faCalcCsv").onclick = faCalcCsv;
 }
+// the charts are drawn at the width they are shown at, so their text is the same size as the rest of the page
+let faCW = 0, faLastW = 0;
+const faChartW = () => Math.max(320, Math.round(faCW || (($("#faBody") || {}).clientWidth || 1160) - 60));
+function faSmooth(P) {
+  if (P.length < 3) return P.map((q, k) => `${k ? "L" : "M"}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join("");
+  const n = P.length, d = [], m = [];
+  for (let k = 0; k < n - 1; k++) d.push((P[k + 1][1] - P[k][1]) / (P[k + 1][0] - P[k][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : 2 / (1 / d[k - 1] + 1 / d[k]);
+  let out = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let k = 0; k < n - 1; k++) { const h = (P[k + 1][0] - P[k][0]) / 3;
+    out += `C${(P[k][0] + h).toFixed(1)},${(P[k][1] + m[k] * h).toFixed(1)} ${(P[k + 1][0] - h).toFixed(1)},${(P[k + 1][1] - m[k + 1] * h).toFixed(1)} ${P[k + 1][0].toFixed(1)},${P[k + 1][1].toFixed(1)}`; }
+  return out;
+}
 async function faRunFill() {
   const box = $("#faRun"); if (!box) return;
   const v = faCalcVar(), p = faPer(), z = faOv.zone, g = faG(v.group);
@@ -3429,28 +3443,34 @@ async function faRunFill() {
   // running percent error: from the From date up to each date
   const run = byD.map(o => { let m = 0, ao = 0; return dates.map(d => { const t = o[d]; if (!t) return null; m += t.m; ao += t.ao; return ao > 0 ? m / ao * 100 : null; }); });   // no forecast that date: no point (a gap), never the old number again
   const shown = faOv.lines.slice().sort((a, b) => a - b), nD = dates.length;
-  const W = 1100, H = 280, L = 44, R = 110, T0 = 14, B = 34;
+  if (box.clientWidth > 0) faCW = box.clientWidth;
+  const W = faChartW(), H = 300, L = 44, R = 130, T0 = 16, B = 34;
   const vals = shown.flatMap(i => run[i].filter(x => x != null)), top = Math.max(20, Math.ceil(Math.max(0, ...vals) / 10) * 10);
   const x = j => L + (nD === 1 ? (W - L - R) / 2 : (W - L - R) * j / (nD - 1)), y = q => T0 + (H - T0 - B) * (1 - Math.min(q, top) / top);
   const step = top > 100 ? 50 : top > 50 ? 20 : top > 30 ? 10 : 5;
-  let grid = ""; for (let t = 0; t <= top; t += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
-  const every = Math.max(1, Math.ceil(nD / 12));
+  let grid = ""; for (let t = 0; t <= top; t += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="${t ? "3 5" : ""}" opacity="${t ? .8 : 1}"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
+  const every = Math.max(1, Math.ceil(nD / Math.max(3, Math.floor((W - L - R) / 72))));
   const xl = dates.map((d, j) => ((nD - 1 - j) % every === 0) ? `<text x="${x(j)}" y="${H - B + 18}" text-anchor="middle">${esc(faFmtDate(d))}</text>` : "").join("");
   const lastJ = i => { for (let j = nD - 1; j >= 0; j--) if (run[i][j] != null) return j; return -1; };
   const ends = shown.filter(i => lastJ(i) >= 0).map(i => ({i, ly: y(run[i][lastJ(i)])})).sort((a, b) => a.ly - b.ly);
   ends.forEach((e, k) => { if (k && e.ly < ends[k - 1].ly + 15) e.ly = ends[k - 1].ly + 15; });
   const over = ends.length ? ends[ends.length - 1].ly - (H - B - 6) : 0;   // keep the names above the date labels
   if (over > 0) { ends.forEach(e => e.ly -= over); for (let k = ends.length - 2; k >= 0; k--) if (ends[k].ly > ends[k + 1].ly - 15) ends[k].ly = ends[k + 1].ly - 15; }
-  const lines = shown.map(i => { let path = "", pen = false;
-    run[i].forEach((q, j) => { if (q == null) { pen = false; return; } path += `${pen ? "L" : "M"}${x(j).toFixed(1)},${y(q).toFixed(1)}`; pen = true; });
+  const defs = `<defs>${shown.map(i => `<linearGradient id="faG${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${FA_LINE[i]}" stop-opacity=".22"/><stop offset="1" stop-color="${FA_LINE[i]}" stop-opacity="0"/></linearGradient>`).join("")}</defs>`;
+  const lines = shown.map(i => { const segs = []; let cur = [];
+    run[i].forEach((q, j) => { if (q == null) { if (cur.length) segs.push(cur); cur = []; return; } cur.push([x(j), y(q)]); }); if (cur.length) segs.push(cur);
+    const path = segs.map(faSmooth).join("");
+    const area = true ? segs.filter(g => g.length > 1).map(g => `<path d="${faSmooth(g)}L${g[g.length - 1][0].toFixed(1)},${y(0)}L${g[0][0].toFixed(1)},${y(0)}Z" fill="url(#faG${i})" stroke="none"/>`).join("") : "";
     const e = ends.find(o => o.i === i), lj = lastJ(i), last = lj < 0 ? null : run[i][lj];
-    const solo = run[i].map((q, j) => q != null && run[i][j - 1] == null && run[i][j + 1] == null && j !== lj ? `<circle cx="${x(j)}" cy="${y(q)}" r="3" fill="${FA_LINE[i]}"/>` : "").join("");   // a lone date between gaps still shows
-    return `<g class="ln" data-ln="${i}"><path d="${path}" fill="none" stroke="${FA_LINE[i]}" stroke-width="2.75" stroke-linejoin="round"/>${solo}${last == null ? "" : `<circle cx="${x(lj)}" cy="${y(last)}" r="4.5" fill="${FA_LINE[i]}" stroke="var(--surface)" stroke-width="1.5"/><text class="el" x="${x(lj) + 10}" y="${e.ly + 4}" style="fill:${FA_LINE[i]};font-weight:700">${faDayName(i)} ${last.toFixed(1)}%</text>`}</g>`; }).join("");
+    const solo = run[i].map((q, j) => q != null && run[i][j - 1] == null && run[i][j + 1] == null && j !== lj ? `<circle cx="${x(j)}" cy="${y(q)}" r="3" fill="${FA_LINE[i]}"/>` : "").join("");
+    const lab = last == null ? "" : `${faDayName(i)} ${last.toFixed(1)}%`, lw = lab.length * 7 + 16;
+    return `<g class="ln" data-ln="${i}">${area}<path d="${path}" fill="none" stroke="${FA_LINE[i]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${solo}${last == null ? "" : `<circle cx="${x(lj)}" cy="${y(last)}" r="5" fill="${FA_LINE[i]}" stroke="var(--surface)" stroke-width="2"/>
+      <rect x="${x(lj) + 10}" y="${e.ly - 10}" width="${lw}" height="20" rx="10" fill="${FA_LINE[i]}"/><text class="el" x="${x(lj) + 10 + lw / 2}" y="${e.ly + 4}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:11.5px">${lab}</text>`}</g>`; }).join("");
   const cw = (W - L - R) / Math.max(1, nD - 1);
   const hits = dates.map((d, j) => `<rect class="hit" x="${x(j) - cw / 2}" y="${T0}" width="${cw}" height="${H - T0 - B}" data-tip="${faTip(`<div class="tt-h">${esc(faLong(p.start))} – ${esc(faLong(d))}</div><div class="tt-s">${esc(v.label)}: percent error for these dates</div>
     <table class="tt-t"><tbody>${shown.map(i => `<tr><td><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</td><td>${run[i][j] == null ? "–" : run[i][j].toFixed(1) + "%"}</td></tr>`).join("")}</tbody></table>`)}"/>`).join("");
   const mid = dates[Math.floor((nD - 1) / 2)], d0 = faLong(p.start), pt = d => `<div>The point on <b>${esc(faLong(d))}</b> = the percent error for <b>${esc(d0)} – ${esc(faLong(d))}</b>.</div>`;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.label)} running percent error">${grid}${xl}${lines}${hits}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(v.label)} running percent error">${defs}${grid}${xl}${lines}${hits}</svg>`;
 }
 function faCalcCsv() {
   const v = faCalcVar(), i = faOv.day, R = faCalcRows || [], p = faPer();
@@ -3589,7 +3609,7 @@ function faTimeHtml(Z) {
   if (first < 0) first = inYr[0] ?? 0;
   const weeks = allCols.slice(first, lastIn), nW = weeks.length, S0c = nW && S0 ? S0.map(l => (l || []).slice(first, lastIn)) : null,
     S = S0c && S0c.some(l => l.some(p => p != null)) ? S0c : null;
-  const W = 1100, H = 280, L = 44, R = 70, T0 = 14, B = 34, shown = faOv.lines.slice().sort((a, b) => a - b);
+  const W = faLastW = faChartW(), H = 280, L = 44, R = 70, T0 = 14, B = 34, shown = faOv.lines.slice().sort((a, b) => a - b);
   const vals = S ? shown.flatMap(i => S[i].filter(x => x != null)) : [];
   const top = Math.max(20, Math.ceil(Math.max(0, ...vals) / 10) * 10);
   const x = i => L + (nW === 1 ? (W - L - R) / 2 : (W - L - R) * i / (nW - 1)), y = p => T0 + (H - T0 - B) * (1 - Math.min(p, top) / top);
@@ -3597,7 +3617,7 @@ function faTimeHtml(Z) {
   let grid = ""; for (let t = 0; t <= top; t += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
   const bands = FA_BINS.map((b, i) => { const lo = i ? FA_BINS[i - 1][0] : 0, hi = Math.min(b[0], top); if (lo >= top) return "";
     return `<rect x="${L}" y="${y(hi)}" width="${W - L - R}" height="${y(lo) - y(hi)}" fill="${b[1]}" opacity=".22"/>`; }).join("");
-  const every = Math.max(1, Math.ceil(nW / 13));
+  const every = Math.max(1, Math.ceil(nW / Math.max(3, Math.floor((W - L - R) / 72))));
   const xl = weeks.map((c, i) => ((nW - 1 - i) % every === 0) ? `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle">${esc(c.lab)}</text>` : "").join("");
   // hover: a small table for the week, one row per day shown
   const wTip = j => faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${esc(weeks[j].tip)} only</div>
@@ -3733,6 +3753,7 @@ function paintAcc() {
     if (faOv.calcOpen) faCalcFill(); else $("#faCalc .cr").textContent = "Show the calculation"; };
   if (faOv.calcOpen) faCalcFill();
   if (faOv.span === "whole") faRunFill();
+  else { const c = $(".fa-time .fa-chart"); if (c && c.clientWidth > 0 && Math.abs(c.clientWidth - faLastW) > 4 && faCW !== c.clientWidth) { faCW = c.clientWidth; paintAcc(); return; } }
   faGridFill();
   $("#faChartVar").onchange = e => { faOv.chartVar = e.target.value; paintAcc(); };
   $("#faCsv").onclick = faCsv;
@@ -5718,6 +5739,9 @@ document.addEventListener("keydown", e => {
   }
 });
 window.addEventListener("resize", closeZoneMenu);
+let faResize; window.addEventListener("resize", () => { clearTimeout(faResize); faResize = setTimeout(() => {
+  const c = $(".fa-time .fa-chart"); if ($("#faPage").hidden || !c || !c.clientWidth || Math.abs(c.clientWidth - faCW) <= 4) return;
+  faCW = c.clientWidth; if (faOv.span === "whole") faRunFill(); else paintAcc(); }, 200); });
 window.addEventListener("scroll", positionMenu, {passive: true});
 $("#zoneTabs").addEventListener("scroll", positionMenu, {passive: true});
 $("#dMin").onclick = e => { e.stopPropagation(); setDrawerMin(!drawerMin); };
