@@ -484,6 +484,7 @@ dialog.acc-dlg[open]{display:flex}
 .ztab[aria-selected="true"]{box-shadow:inset 0 3px 0 var(--accent)}
 .zmenu{position:absolute;z-index:60;min-width:260px;max-width:min(340px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:none}
 .zmenu.show{display:block}
+.ztab.tk .tki{width:16px;height:16px;flex:none}.ztab.tk{border-right:2px solid rgba(255,255,255,.28)}
 .zmenu .mi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:none;background:none;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:14px}
 .zmenu .mi:hover,.zmenu .mi:focus{background:var(--surface-2)}
 .zmenu .mi.cur{background:var(--tab);font-weight:600}
@@ -603,6 +604,7 @@ h4.ol-h{display:flex;align-items:center;justify-content:space-between;gap:8px}h4
   table.bpt td,table.bpt th{white-space:nowrap;padding:4px 8px}
 }
 @media (min-width:1900px){ .wrap{max-width:1800px} #map{height:76vh} }
+@media (min-width:2100px){ .wrap{max-width:min(2300px,92vw)} }
 
 /* ===== brand header, zone bar and footer (same dark design in light and dark mode) ===== */
 :root{--hdr-bg:#011830;--hdr-ink:#ffffff;--hdr-ink-2:#b9c6d6;--bar-bg:#0a2a55;--bar-hover:#123769;--bar-sel:#1b4682;--bar-ink:#eef3fb;--bar-ink-2:#a9bcd8;--brand-accent:#f07a3a}
@@ -2190,7 +2192,10 @@ const STATE_GROUPS = [["Arizona", ["FDZ", "PIFC", "SEZ", "WAZ", "WDZ", "WMZ"]], 
 function renderTabs() {
   const all = worstOf(META.fdras);
   $("#zoneTabs").innerHTML = `<button class="ztab ov" role="tab" data-overview="1" aria-selected="${!state.zone}">
-      <span class="dot" style="background:${all ? all.color : "transparent"}"></span>Southwest Overview</button>` +
+      <span class="dot" style="background:${all ? all.color : "transparent"}"></span>Overview</button>` +
+    (canUseData() || canBp() ? `<button class="ztab tk" role="tab" data-toolkit="1" aria-selected="false" aria-haspopup="menu" aria-expanded="false">
+      <svg class="tki" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span class="tl"><b>Toolkit</b></span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.75 6 6.25l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "") +
     ZONES().map(z => {
       const w = zoneDanger(z), sel = z === state.zone;
       const sub = sel ? (state.fdra ? FDRA[state.fdra].name : "Whole zone") : `${BY_ZONE[z].length} FDRA${BY_ZONE[z].length === 1 ? "" : "s"}`;
@@ -2216,9 +2221,22 @@ function openZoneMenu(z, btn) {
   document.querySelectorAll(".ztab[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", b === btn));
   m.querySelector(".mi")?.focus();
 }
+// Toolkit: the pages that work across the whole Southwest, in one menu (each shown only to people who can open it)
+function openToolkit(btn) {
+  const m = $("#zoneMenu");
+  if (m.dataset.zone === "__tk" && m.classList.contains("show")) return closeZoneMenu();
+  const it = (k, t, d) => `<button role="menuitem" class="mi" data-tk="${k}"><span><b>${t}</b><small>${d}</small></span></button>`;
+  m.innerHTML = `<div class="mhead"><b>Toolkit</b></div>` +
+    (canUseData() ? it("acc", "Forecast Accuracy", "How close the FEMS forecasts were to what was observed") : "") +
+    (canUseData() ? it("hist", "Historical Percentiles", "Percentiles and rankings for every FDRA") : "") +
+    (canBp() ? it("bp", "Breakpoint Check", "Test fire danger breakpoints against 2005–2024 history") : "");
+  m.dataset.zone = "__tk"; m.classList.add("show"); positionMenu();
+  btn.setAttribute("aria-expanded", "true");
+  m.querySelector(".mi")?.focus();
+}
 function positionMenu() {
   const m = $("#zoneMenu"); if (!m.classList.contains("show")) return;
-  const btn = document.querySelector(`.ztab[data-zonetab="${CSS.escape(m.dataset.zone)}"]`); if (!btn) return;
+  const btn = m.dataset.zone === "__tk" ? document.querySelector(".ztab.tk") : document.querySelector(`.ztab[data-zonetab="${CSS.escape(m.dataset.zone)}"]`); if (!btn) return;
   const r = btn.getBoundingClientRect();
   m.style.top = (r.bottom + window.scrollY) + "px";                       // attached to the bottom of the tab
   m.style.minWidth = Math.max(260, r.width) + "px";
@@ -2550,7 +2568,7 @@ function renderView() {
              : `<div class="nodata"><b>No station data yet for this zone.</b><br>The zone summary will be available once station data is added for its FDRAs.</div>`}</section>
       ${canUseData() ? `<section class="panel ccx"><div class="phead"><h2>Forecast Accuracy</h2>
           <div class="pmeta">How close the FEMS forecasts were to what was observed, Day 1 to Day 7, for every station in this zone.</div></div>
-        <div class="cc-actions"><button class="btn primary" type="button" id="faOpen">Open Forecast Accuracy</button></div></section>` : ""}`;
+        <div class="cc-actions"><button class="btn primary" type="button" id="faOpen">Forecast Accuracy</button></div></section>` : ""}`;
     if ($("#faOpen")) $("#faOpen").onclick = () => openAcc(z);
     return;
   }
@@ -2896,7 +2914,7 @@ function paintDataAccess() {
   }
   if (!canBp()) closeBp();
   else if (location.hash === "#breakpoints" && $("#bpPage").hidden) openBp();
-  if (ok !== dataAccessShown) { dataAccessShown = ok; if (META) renderView(); }
+  if (ok !== dataAccessShown) { dataAccessShown = ok; if (META) { renderTabs(); renderView(); } }
   if (ok && location.hash === "#percentiles" && $("#histPage").hidden) openHist();
   if (ok && location.hash.startsWith("#accuracy") && $("#faPage").hidden) openAcc(decodeURIComponent(location.hash.split("/")[1] || ""));
 }
@@ -4138,7 +4156,7 @@ let bp = null;   // this person's settings, in memory only
 let bpShown = null;
 function bpAccess() {   // after sign-in and access load: show or hide the Overview button and the page
   const v = canBp();
-  if (v !== bpShown) { bpShown = v; if (META && !state.zone) renderView(); }
+  if (v !== bpShown) { bpShown = v; if (META) renderTabs(); if (META && !state.zone) renderView(); }
   if (!v) closeBp(); else if (location.hash === "#breakpoints" && $("#bpPage").hidden) openBp();
 }
 
@@ -5656,6 +5674,12 @@ document.addEventListener("click", e => {
     return; }
   const nb = e.target.closest("[data-note]");
   if (nb) { e.stopPropagation(); return openNote(nb.dataset.note); }
+  const tk = e.target.closest("[data-toolkit],[data-tk]");
+  if (tk) { e.stopPropagation(); if (tk.dataset.toolkit) return openToolkit(tk);
+    closeZoneMenu(); const k = tk.dataset.tk;
+    if (k === "acc") return openAcc(state.zone || "");
+    if (k === "hist") return openHist();
+    if (k === "bp") return openBp(); }
   const t = e.target.closest("[data-overview],[data-zonetab],[data-zone],[data-fdra],[data-station],[data-edit]");
   if (!e.target.closest("#zoneMenu,[data-zonetab]")) closeZoneMenu();
   if (!t) return;
