@@ -3196,7 +3196,7 @@ function faCell(s, v, headHtml, isAvg, nst) {
     <div class="tt-x">${b0 > 0 ? `The forecast was <em>higher</em> than observed (over forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).`
       : b0 < 0 ? `The forecast was <em>lower</em> than observed (under forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).` : "The forecast matched the observed average (on target)."}</div>
     ${pct == null ? `<div class="tt-w">Every observed value was 0, so forecast error cannot be calculated.</div>` : n < FA_MIN_DAYS ? `<div class="tt-w">Fewer than ${FA_MIN_DAYS} forecasts: less reliable.</div>` : ""}`);
-  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : Math.round(pct) + "%"})</small></td>`;
+  return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : pct.toFixed(1) + "%"})</small></td>`;
 }
 function faTable(Z, group) {
   Z = faZfor(group);
@@ -3231,9 +3231,9 @@ function faDays(Z) {
   faPrevH = H;
   const cards = S.map((s, i) => { const p = s ? s[1] : null, b = faBin(p), on = i === sel;
     return `<button type="button" class="fa-dc${on ? " on" : ""}" role="radio" aria-checked="${on}" data-faday="${i}" tabindex="${on ? 0 : -1}"
-        aria-label="${esc(`${faDayName(i)}: ${p == null ? "no data" : Math.round(p) + "% error, bias " + faSigned(s[0], v.dec)}`)}">
+        aria-label="${esc(`${faDayName(i)}: ${p == null ? "no data" : p.toFixed(1) + "% error, " + b[3] + ", bias " + faSigned(s[0], v.dec)}`)}">
       <span class="dn">${faDayName(i)}</span>
-      <span class="dp">${p == null ? "–" : Math.round(p) + "<small>%</small>"}</span><span class="de">error</span>
+      <span class="dp">${p == null ? "–" : p.toFixed(1) + "<small>%</small>"}</span><span class="de">${p == null ? "No data" : esc(b[3])}</span>
       <span class="dbar"><i data-h="${H[i]}" style="height:${start[i]}%;background:${b ? b[1] : "transparent"}"></i></span>
       <span class="db">${s ? faHowOff(s[0], v) : "No data"}</span></button>`; }).join("");
   const dots = Array.from({length: n}, (_, i) => `<button type="button" class="fa-dot${i === sel ? " on" : i < sel ? " past" : ""}" data-faday="${i}" tabindex="-1" aria-hidden="true"></button>`).join("");
@@ -3393,7 +3393,7 @@ async function faRunFill() {
   const dates = [...new Set(byD.flatMap(o => Object.keys(o)))].sort();
   if (!dates.length) { box.innerHTML = `<div class="muted" style="padding:30px 0">No forecasts have been compared yet for this selection.</div>`; return; }
   // running percent error: from the From date up to each date
-  const run = byD.map(o => { let m = 0, ao = 0; return dates.map(d => { const t = o[d]; if (t) { m += t.m; ao += t.ao; } return ao > 0 ? m / ao * 100 : null; }); });
+  const run = byD.map(o => { let m = 0, ao = 0; return dates.map(d => { const t = o[d]; if (!t) return null; m += t.m; ao += t.ao; return ao > 0 ? m / ao * 100 : null; }); });   // no forecast that date: no point (a gap), never the old number again
   const shown = faOv.lines.slice().sort((a, b) => a - b), nD = dates.length;
   const W = 1100, H = 280, L = 44, R = 110, T0 = 14, B = 34;
   const vals = shown.flatMap(i => run[i].filter(x => x != null)), top = Math.max(20, Math.ceil(Math.max(0, ...vals) / 10) * 10);
@@ -3402,12 +3402,16 @@ async function faRunFill() {
   let grid = ""; for (let t = 0; t <= top; t += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
   const every = Math.max(1, Math.ceil(nD / 12));
   const xl = dates.map((d, j) => ((nD - 1 - j) % every === 0) ? `<text x="${x(j)}" y="${H - B + 18}" text-anchor="middle">${esc(faFmtDate(d))}</text>` : "").join("");
-  const ends = shown.map(i => ({i, ly: y(run[i][nD - 1] ?? 0), q: run[i][nD - 1]})).sort((a, b) => a.ly - b.ly);
+  const lastJ = i => { for (let j = nD - 1; j >= 0; j--) if (run[i][j] != null) return j; return -1; };
+  const ends = shown.filter(i => lastJ(i) >= 0).map(i => ({i, ly: y(run[i][lastJ(i)])})).sort((a, b) => a.ly - b.ly);
   ends.forEach((e, k) => { if (k && e.ly < ends[k - 1].ly + 15) e.ly = ends[k - 1].ly + 15; });
+  const over = ends.length ? ends[ends.length - 1].ly - (H - B - 6) : 0;   // keep the names above the date labels
+  if (over > 0) { ends.forEach(e => e.ly -= over); for (let k = ends.length - 2; k >= 0; k--) if (ends[k].ly > ends[k + 1].ly - 15) ends[k].ly = ends[k + 1].ly - 15; }
   const lines = shown.map(i => { let path = "", pen = false;
     run[i].forEach((q, j) => { if (q == null) { pen = false; return; } path += `${pen ? "L" : "M"}${x(j).toFixed(1)},${y(q).toFixed(1)}`; pen = true; });
-    const e = ends.find(o => o.i === i), last = run[i][nD - 1];
-    return `<g class="ln" data-ln="${i}"><path d="${path}" fill="none" stroke="${FA_LINE[i]}" stroke-width="2.75" stroke-linejoin="round"/>${last == null ? "" : `<circle cx="${x(nD - 1)}" cy="${y(last)}" r="4.5" fill="${FA_LINE[i]}" stroke="var(--surface)" stroke-width="1.5"/><text class="el" x="${x(nD - 1) + 10}" y="${e.ly + 4}" style="fill:${FA_LINE[i]};font-weight:700">${faDayName(i)} ${last.toFixed(1)}%</text>`}</g>`; }).join("");
+    const e = ends.find(o => o.i === i), lj = lastJ(i), last = lj < 0 ? null : run[i][lj];
+    const solo = run[i].map((q, j) => q != null && run[i][j - 1] == null && run[i][j + 1] == null && j !== lj ? `<circle cx="${x(j)}" cy="${y(q)}" r="3" fill="${FA_LINE[i]}"/>` : "").join("");   // a lone date between gaps still shows
+    return `<g class="ln" data-ln="${i}"><path d="${path}" fill="none" stroke="${FA_LINE[i]}" stroke-width="2.75" stroke-linejoin="round"/>${solo}${last == null ? "" : `<circle cx="${x(lj)}" cy="${y(last)}" r="4.5" fill="${FA_LINE[i]}" stroke="var(--surface)" stroke-width="1.5"/><text class="el" x="${x(lj) + 10}" y="${e.ly + 4}" style="fill:${FA_LINE[i]};font-weight:700">${faDayName(i)} ${last.toFixed(1)}%</text>`}</g>`; }).join("");
   const cw = (W - L - R) / Math.max(1, nD - 1);
   const hits = dates.map((d, j) => `<rect class="hit" x="${x(j) - cw / 2}" y="${T0}" width="${cw}" height="${H - T0 - B}" data-tip="${faTip(`<div class="tt-h">${esc(faLong(p.start))} – ${esc(faLong(d))}</div><div class="tt-s">${esc(v.label)}: percent error for these dates</div>
     <table class="tt-t"><tbody>${shown.map(i => `<tr><td><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</td><td>${run[i][j] == null ? "–" : run[i][j].toFixed(1) + "%"}</td></tr>`).join("")}</tbody></table>`)}"/>`).join("");
@@ -3492,9 +3496,9 @@ async function faGridFill() {
     const k = +el.getAttribute("data-tip"); if (faTips[k] != null) faTips[k] += `<div class="tt-x">${n.toLocaleString()} forecasts. Bias ${faSigned(bias, v.dec)}${esc(faUnit(v))}: ${bias > 0 ? "over forecast" : bias < 0 ? "under forecast" : "on target"} on average.</div>`; });
 }
 function faReadHtml() {
-  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">+2.0<small>(6%)</small></span>
+  return `<div class="fa-card fa-read"><div class="fa-ex"><span class="cell">+2.0<small>(6.2%)</small></span>
       <div><h4>How to read a table cell</h4><ul><li><b>+2.0 is the bias:</b> over forecast by 2.0 on average (the forecast was higher than observed). A minus sign means under forecast.</li>
-      <li><b>(6%) is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
+      <li><b>(6.2%) is the percent error:</b> how far off the forecasts were, compared with the observed values.</li>
       <li>Hover over any cell for the full details. Cells with stripes compared fewer than ${FA_MIN_DAYS} days.</li></ul></div></div></div>`;
 }
 function faNotes() {
@@ -3587,7 +3591,7 @@ function faTimeHtml(Z) {
   const grid2 = !S ? "" : `<div class="fa-grid" style="--w:${nW}"><div class="gh"></div>${weeks.map(c => `<div class="gh">${esc(c.lab)}</div>`).join("")}${
     Array.from({length: FACC.leads}, (_, i) => `<div class="gd"><span class="tt-line" style="background:${FA_LINE[i]}"></span>${faDayName(i)}</div>${S[i].map((p, j) => p == null
       ? `<div class="gc nd" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)} only</div><div class="tt-nd" style="margin-top:6px">No data</div>`)}"></div>`
-      : `<div class="gc" style="background:${faColor(p)}" data-gi="${i}" data-gj="${j}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)} only</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}"><b>${p.toFixed(0)}%</b><small class="gb"></small></div>`).join("")}`).join("")}</div>
+      : `<div class="gc" style="background:${faColor(p)}" data-gi="${i}" data-gj="${j}" data-tip="${faTip(`<div class="tt-h">${tg.head}</div><div class="tt-s">${esc(v.label)}, ${faDayName(i)}, ${esc(weeks[j].tip)} only</div><div class="tt-p"><span class="tt-chip" style="background:${faColor(p)}">${p.toFixed(1)}%</span><span><b>Percent error</b>${esc(faBin(p)[3])}</span></div>`)}"><b>${p.toFixed(1)}%</b><small class="gb"></small></div>`).join("")}`).join("")}</div>
 `;
   if (S && faOv.timeView === "grid") faGridCtx = {v, weeks};
   const isGrid = faOv.timeView === "grid";
