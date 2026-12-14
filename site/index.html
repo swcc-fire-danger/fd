@@ -1454,6 +1454,21 @@ summary.fa-hbar .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;str
 #faPage .fa-time .fa-ctl .fa-var{flex-direction:row;align-items:center;gap:10px}
 #faPage .fa-tper .fa-tval{padding-left:18px;border-left:1px solid var(--fa-svb)}
 @media (max-width:760px){#faPage .fa-time .fa-ctl,#faPage .fa-tper .fa-tval{padding-left:0;border-left:0}}
+
+/* Fire danger and Weather: header bar and table in one card */
+#faPage .fa-tcard{padding:0;overflow:hidden;margin-top:18px}
+#faPage .fa-tcard .fa-hbar{margin:0;border-radius:0}
+#faPage .fa-tcard .cc-wrap{border:0;border-radius:0;box-shadow:none;margin:0}
+#faPage .fa-tcard table.cc thead th{position:static}
+#faPage .fa-tcard thead th.corner{text-align:left;vertical-align:middle}
+#faPage .fa-tcard thead th.corner .cn{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.75}
+#faPage .fa-tcard thead th.corner .cg{display:block;font-size:14px;font-weight:750;margin-top:2px}
+#faPage .fa-tcard thead th.corner .cg small{display:inline;margin-left:8px;font-size:11.5px;font-weight:500;opacity:.8}
+/* silver table head under the navy bar */
+#faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#ffffff,#e9edf3);color:#0a2a55;border-right:1px solid #d5dce6;border-bottom:2px solid #c9d2de}
+#faPage .fa-tcard.tA table.cc thead th small{color:#5a6b85}
+:root[data-theme="dark"] #faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}}
 /* phones: compact, one row per day */
 @media (max-width:560px){
   .fa-dcards{grid-template-columns:1fr;gap:8px}
@@ -3374,7 +3389,9 @@ function faCell(s, v, headHtml, isAvg, nst) {
 function faTable(Z, group) {
   Z = faZfor(group);
   const vars = FACC.vars.filter(v => v.group === group), i = faOv.day;
-  const head = `<thead><tr><th class="l corner">${faOv.st ? "Station" : "FDRA / station"}</th>${vars.map(v => `<th>${esc(v.label)}${v.unit ? `<small>${esc(v.unit)}</small>` : ""}</th>`).join("")}</tr></thead>`;
+  const g0 = Z.groups[faGi(Z)], n0 = g0 ? g0.stations.length : 0;
+  const gInfo = !g0 ? "" : group === "Fire Danger" ? `${g0.key && faOv.fm === "own" ? "FDRA fuel model" : "Fuel model"} ${esc(g0.fuel_model)}` : g0.key ? "" : `${n0} station${n0 === 1 ? "" : "s"}`;
+  const head = `<thead><tr><th class="l corner"><span class="cn">${faOv.st ? "Station" : "FDRA / station"}</span>${g0 ? `<span class="cg">${esc(g0.key ? g0.name + " FDRA" : g0.name)}${gInfo ? `<small>${gInfo}</small>` : ""}</span>` : ""}</th>${vars.map(v => `<th>${esc(v.label)}${v.unit ? `<small>${esc(v.unit)}</small>` : ""}</th>`).join("")}</tr></thead>`;
   const body = [Z.groups[faGi(Z)]].filter(Boolean).map(g => {
     const n = g.stations.length, nst = `${n} station${n === 1 ? "" : "s"}`;
     const info = group === "Fire Danger" ? `${g.key && faOv.fm === "own" ? "FDRA fuel model" : "Fuel model"} ${esc(g.fuel_model)}` : "";
@@ -3383,7 +3400,7 @@ function faTable(Z, group) {
       faCell(g.avg[v.k][i], v, `${esc(g.name)} average<span class="sid">FDRA</span>`, true, n)).join("")}</tr>`;
     rows += g.stations.filter(s => !faOv.st || s.id === faOv.st).map(s =>
       `<tr class="st"><th>${faStHtml(s.id)}</th>${vars.map(v => faCell(s.block[v.k][i], v, faStHtml(s.id))).join("")}</tr>`).join("");
-    return `<tr class="grp"><th colspan="${vars.length + 1}">${esc(g.name)}<small>${g.key ? info : [nst, info].filter(Boolean).join(", ")}</small></th></tr>` + rows;
+    return rows;
   }).join("");
   return `<div class="cc-wrap"><table class="cc fa-t">${head}<tbody>${body}</tbody></table></div>`;
 }
@@ -3865,7 +3882,8 @@ function paintAcc() {
   $("#faBtns").innerHTML = `
     <button class="btn" type="button" id="faCsv" title="Download all 7 forecast days for this zone as a spreadsheet (CSV)">${ICON_DL}Export to Excel (CSV)</button>
     <button class="btn primary" type="button" id="faPdf" title="Print this page or save it as a PDF">${ICON_PR}Print / Save as PDF</button>`;
-  const secHead = t => `<div class="fa-sec2">${faHead(t === "Weather" ? "wx" : "fire", t, `Every station, ${esc(faDayName(faOv.day))} forecast`)}</div>`;
+  const secHead = t => faHead(t === "Weather" ? "wx" : "fire", t, `Every station, ${esc(faDayName(faOv.day))} forecast`);
+  const tCard = (t, g) => `<div class="fa-card fa-tcard tA">${secHead(t)}${faTable(Z, g)}</div>`;
   $("#faBody").innerHTML = `
     <div class="fa-bar">
       ${faPerCtl("")}
@@ -3883,10 +3901,8 @@ function paintAcc() {
     ${faCalcHtml()}
     ${faOverview(Z)}
     ${faTimeHtml(Z)}
-    ${secHead("Fire danger")}
-    ${faTable(Z, "Fire Danger")}
-    ${secHead("Weather")}
-    ${faTable(Z, "Weather")}
+    ${tCard("Fire danger", "Fire Danger")}
+    ${tCard("Weather", "Weather")}
     ${faNotes()}`;
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".fa-dbar i, .fa-dc .dbar i").forEach(b => b.style.height = b.dataset.h + "%")));
   document.querySelectorAll("[data-fazone]").forEach(b => b.onclick = () => { faOv.zone = b.dataset.fazone; faOv.target = ""; faPrevH = null; faSyncNav();
@@ -3924,7 +3940,7 @@ function paintAcc() {
   $("#faCsv").onclick = faCsv;
   $("#faPdf").onclick = () => printHtml(`Forecast Accuracy: ${faPickName()}, ${faDayName(faOv.day)}`,
     `${esc(faPerName())} (${esc(faPeriod())}). Data current as of ${esc(ccProcessed())}.`,
-    `<div class="fa fa-print">${faDays(Z)}${faOv.calcOpen && $("#faCalcBody") ? `<div class="fa-card"><h3>${esc(faCalcTitle())}</h3>${$("#faCalcBody").innerHTML}</div>` : ""}${faOverview(Z)}${faTimeHtml(Z)}${secHead("Fire danger")}${faTable(Z, "Fire Danger")}${secHead("Weather")}${faTable(Z, "Weather")}${faNotes()}</div>`);
+    `<div class="fa fa-print">${faDays(Z)}${faOv.calcOpen && $("#faCalcBody") ? `<div class="fa-card"><h3>${esc(faCalcTitle())}</h3>${$("#faCalcBody").innerHTML}</div>` : ""}${faOverview(Z)}${faTimeHtml(Z)}${tCard("Fire danger", "Fire Danger")}${tCard("Weather", "Weather")}${faNotes()}</div>`);
 }
 function faCsv() {
   const Z = faZ(), Zf = faZfor("Fire Danger"), V = FACC.vars;
