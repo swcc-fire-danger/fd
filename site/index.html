@@ -149,11 +149,25 @@ input[type="text"]:not(.ux-pop *):not(table *):focus,input:not([type]):not(table
 #ccBody .lf-form label{display:flex;flex-direction:column;gap:5px}
 /* season chart: year menu and "Last 90 days" the same height */
 .seg button{min-height:var(--ctl-h);box-sizing:border-box}
-#chartPanel .rating-box.seg{display:inline-flex;align-items:stretch;gap:8px}
+#chartPanel .rating-box.seg{display:inline-flex;align-items:stretch;gap:14px}#chartPanel .rating-box.seg .ux-box{margin:0}#chartPanel .rating-box.seg button[data-range]{margin:0 0 0 14px!important}
 .bp-card h3 .ux-box{margin-left:auto}
 .bp-yrs{display:flex;align-items:center;gap:8px}.bp-yrs .ux-box{flex:1 1 0;min-width:0!important;width:auto}.bp-yrs .ux-box .ux-t b{overflow:visible}
 #chartPanel .rating-box.seg button{border-radius:10px!important;border:1px solid #bccadd!important;background:linear-gradient(180deg,#f9fbfe,#e9eff8);color:#0a2a55;font-weight:650;padding:0 14px}
 #chartPanel .rating-box.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#14396e,#0a2a55);color:#fff;border-color:#0a2a55!important}
+
+/* a menu that is the choice in use (season chart year) looks selected, like the button next to it */
+.ux-box.on{background:linear-gradient(180deg,#14396e,#0a2a55)!important;border-color:#0a2a55!important}
+.ux-box.on .ux-t b{color:#fff}.ux-box.on .ux-ic{background:rgba(255,255,255,.14);box-shadow:none}
+/* large fire form: everything on one line */
+#ccBody .lf-form > label,#ccBody .lf-form > .lf-btns{margin:0}
+/* breakpoint years: room for the year and its arrow */
+.bp-yrs .ux-box{padding-left:12px;justify-content:space-between}.bp-yrs .ux-ic{display:none}.bp-yrs .ux-t b{font-size:14.5px}
+
+/* printing: the same look as the page, the chart that is on screen, and no controls */
+.fa-print{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.fa-print .fa-tper,.fa-print .fa-trow3,.fa-print .fa-hbar .hr,.fa-print .fa-track,.fa-print .fa-track-l,.fa-print .ux-native,.fa-print select,.fa-print input{display:none!important}
+.fa-print .fa-tcard,.fa-print .fa-ov,.fa-print .fa-time,.fa-print .fa-notes,.fa-print .fa-kc,.fa-print .fa-dc{break-inside:avoid}
+.fa-print .fa-run-p svg,.fa-print .fa-chart svg{width:100%;height:auto}
 @media print{.ux-box::after{display:none}.ux-pop{display:none}}
 </style>
 <script>
@@ -1538,7 +1552,7 @@ summary.fa-hbar .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;str
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fa-ov .fa-tile .ic{background:linear-gradient(180deg,#1d2a3d,#16212f);border-color:#2a3a52;color:#9fc0ea}}
 @media (max-width:560px){.fa-ov .fa-tile .ic{display:none}}
 /* depth: soft gradients and shadows instead of flat boxes */
-#faPage .fa-card{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border-color:var(--line);box-shadow:0 1px 2px rgba(10,42,85,.06),0 8px 24px rgba(10,42,85,.07)}
+:is(#faPage,.fa-print) .fa-card{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border-color:var(--line);box-shadow:0 1px 2px rgba(10,42,85,.06),0 8px 24px rgba(10,42,85,.07)}
 .fa-dc{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);box-shadow:0 1px 2px rgba(10,42,85,.06),0 4px 12px rgba(10,42,85,.06)}
 .fa-dc.on{border:3px solid transparent;background:linear-gradient(180deg,#14396e 0%,#0a2a55 100%) padding-box,linear-gradient(135deg,#f9e7a1 0%,#d4af37 30%,#a87f15 55%,#e9c766 80%,#b8901f 100%) border-box;box-shadow:0 0 0 1px rgba(168,127,21,.35),0 12px 26px rgba(10,42,85,.32),0 0 18px rgba(212,175,55,.28)}
 .fa-dc .dbar i{background-image:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 60%,rgba(0,0,0,.06))}
@@ -1548,54 +1562,54 @@ summary.fa-hbar .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;str
 .fa-kc{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--line);box-shadow:0 1px 2px rgba(10,42,85,.05),0 6px 16px rgba(10,42,85,.06)}
 .fa-kc .kic{background:linear-gradient(160deg,#1f4b86 0%,#0a2a55 100%);box-shadow:0 4px 10px rgba(10,42,85,.25)}
 .fa-ov-h{background:linear-gradient(180deg,#14396e 0%,#0a2a55 100%)}
-#faPage .fa-ov{background:var(--surface)}
+:is(#faPage,.fa-print) .fa-ov{background:var(--surface)}
 .fa-ov .fa-tiles{background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%)}
 
 /* silver and white: info boxes get a light top, a silver bottom and a soft lift */
-#faPage{--fa-sv:linear-gradient(180deg,#ffffff 0%,#f6f8fb 45%,#e8ecf2 100%);--fa-sv2:linear-gradient(180deg,#ffffff 0%,#f3f5f9 60%,#e6eaf0 100%);
+:is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#ffffff 0%,#f6f8fb 45%,#e8ecf2 100%);--fa-sv2:linear-gradient(180deg,#ffffff 0%,#f3f5f9 60%,#e6eaf0 100%);
   --fa-svb:#d5dce6;--fa-svsh:inset 0 1px 0 #ffffff,inset 0 -1px 0 rgba(120,135,160,.18),0 1px 2px rgba(16,32,64,.07),0 10px 26px rgba(16,32,64,.10);
   --fa-svsh2:inset 0 1px 0 #ffffff,inset 0 -2px 0 rgba(120,135,160,.14),0 1px 2px rgba(16,32,64,.08),0 6px 14px rgba(16,32,64,.10)}
-:root[data-theme="dark"] #faPage{--fa-sv:linear-gradient(180deg,#1c2738 0%,#162030 100%);--fa-sv2:linear-gradient(180deg,#1e2a3c 0%,#172233 100%);--fa-svb:#2a3a52;
+:root[data-theme="dark"] :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#1c2738 0%,#162030 100%);--fa-sv2:linear-gradient(180deg,#1e2a3c 0%,#172233 100%);--fa-svb:#2a3a52;
   --fa-svsh:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);--fa-svsh2:inset 0 1px 0 rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.3)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #faPage{--fa-sv:linear-gradient(180deg,#1c2738 0%,#162030 100%);--fa-sv2:linear-gradient(180deg,#1e2a3c 0%,#172233 100%);--fa-svb:#2a3a52;
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#1c2738 0%,#162030 100%);--fa-sv2:linear-gradient(180deg,#1e2a3c 0%,#172233 100%);--fa-svb:#2a3a52;
   --fa-svsh:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);--fa-svsh2:inset 0 1px 0 rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.3)}}
-#faPage .fa-card{background:var(--fa-sv);border-color:var(--fa-svb);box-shadow:var(--fa-svsh)}
-#faPage .fa-dc:not(.on){background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
-#faPage .fa-dc:not(.on):hover{box-shadow:var(--fa-svsh2),0 10px 22px rgba(16,32,64,.14)}
-#faPage .fa-kc{background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
-#faPage .fa-ov .fa-tiles{background:var(--fa-sv)}
-#faPage .fa-track-l span{background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
-#faPage .fa-bar,#faPage .fa-pick{background:var(--fa-sv2);border:1px solid var(--fa-svb);border-radius:12px;box-shadow:var(--fa-svsh2)}
-#faPage .fa-tper .fa-per,#faPage .fa-tper>div:first-child{border-color:var(--fa-svb)}
-#faPage .cc-wrap{border:1px solid var(--fa-svb);border-radius:12px;box-shadow:var(--fa-svsh2);overflow:auto}
-#faPage .fa-sec2 .fa-hbar{border-radius:12px}
-#faPage .fa-tper{background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2);border-radius:12px;align-items:center}
-#faPage .fa-tper .fa-tval{flex-direction:row;align-items:center;gap:8px}
-#faPage .fa-tper{flex-wrap:nowrap}#faPage .fa-tper .fa-perf{flex:1 1 0;min-width:0}#faPage .fa-tper .fa-dt{flex:1 1 140px;min-width:120px}
-@media (max-width:1100px){#faPage .fa-tper{flex-wrap:wrap}}
+:is(#faPage,.fa-print) .fa-card{background:var(--fa-sv);border-color:var(--fa-svb);box-shadow:var(--fa-svsh)}
+:is(#faPage,.fa-print) .fa-dc:not(.on){background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
+:is(#faPage,.fa-print) .fa-dc:not(.on):hover{box-shadow:var(--fa-svsh2),0 10px 22px rgba(16,32,64,.14)}
+:is(#faPage,.fa-print) .fa-kc{background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
+:is(#faPage,.fa-print) .fa-ov .fa-tiles{background:var(--fa-sv)}
+:is(#faPage,.fa-print) .fa-track-l span{background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
+:is(#faPage,.fa-print) .fa-bar,:is(#faPage,.fa-print) .fa-pick{background:var(--fa-sv2);border:1px solid var(--fa-svb);border-radius:12px;box-shadow:var(--fa-svsh2)}
+:is(#faPage,.fa-print) .fa-tper .fa-per,:is(#faPage,.fa-print) .fa-tper>div:first-child{border-color:var(--fa-svb)}
+:is(#faPage,.fa-print) .cc-wrap{border:1px solid var(--fa-svb);border-radius:12px;box-shadow:var(--fa-svsh2);overflow:auto}
+:is(#faPage,.fa-print) .fa-sec2 .fa-hbar{border-radius:12px}
+:is(#faPage,.fa-print) .fa-tper{background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2);border-radius:12px;align-items:center}
+:is(#faPage,.fa-print) .fa-tper .fa-tval{flex-direction:row;align-items:center;gap:8px}
+:is(#faPage,.fa-print) .fa-tper{flex-wrap:nowrap}:is(#faPage,.fa-print) .fa-tper .fa-perf{flex:1 1 0;min-width:0}:is(#faPage,.fa-print) .fa-tper .fa-dt{flex:1 1 140px;min-width:120px}
+@media (max-width:1100px){:is(#faPage,.fa-print) .fa-tper{flex-wrap:wrap}}
 /* chart controls: labels sit beside their buttons, so both sides of each row line up */
-#faPage .fa-time .fa-trow3{align-items:center;padding:0 13px;margin:16px 0 14px;gap:12px 24px}#faPage .fa-time .fa-lines{gap:10px}#faPage .fa-time .fa-lines-l{margin-right:8px}
-#faPage .fa-time .fa-ctl{align-items:center;gap:10px 18px;padding-left:18px;border-left:1px solid var(--fa-svb)}
-#faPage .fa-time .fa-ctl .fa-var{flex-direction:row;align-items:center;gap:10px}
-#faPage .fa-tper .fa-tval{padding-left:18px;border-left:1px solid var(--fa-svb)}
-@media (max-width:760px){#faPage .fa-time .fa-ctl,#faPage .fa-tper .fa-tval{padding-left:0;border-left:0}}
+:is(#faPage,.fa-print) .fa-time .fa-trow3{align-items:center;padding:0 13px;margin:16px 0 14px;gap:12px 24px}:is(#faPage,.fa-print) .fa-time .fa-lines{gap:10px}:is(#faPage,.fa-print) .fa-time .fa-lines-l{margin-right:8px}
+:is(#faPage,.fa-print) .fa-time .fa-ctl{align-items:center;gap:10px 18px;padding-left:18px;border-left:1px solid var(--fa-svb)}
+:is(#faPage,.fa-print) .fa-time .fa-ctl .fa-var{flex-direction:row;align-items:center;gap:10px}
+:is(#faPage,.fa-print) .fa-tper .fa-tval{padding-left:18px;border-left:1px solid var(--fa-svb)}
+@media (max-width:760px){:is(#faPage,.fa-print) .fa-time .fa-ctl,:is(#faPage,.fa-print) .fa-tper .fa-tval{padding-left:0;border-left:0}}
 
 /* Fire danger and Weather: header bar and table in one card */
-#faPage .fa-tcard{padding:0;overflow:hidden;margin-top:18px}
-#faPage .fa-tcard .fa-hbar{margin:0;border-radius:0}
-#faPage .fa-tcard .cc-wrap{border:0;border-radius:0;box-shadow:none;margin:0}
-#faPage .fa-tcard table.cc thead th{position:static}
-#faPage .fa-tcard thead th.corner{text-align:left;vertical-align:middle}
-#faPage .fa-tcard thead th.corner .cn{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.75}
-#faPage .fa-tcard thead th.corner .cg{display:block;font-size:14px;font-weight:750;margin-top:2px}
-#faPage .fa-tcard thead th.corner .cg small{display:inline;margin-left:8px;font-size:11.5px;font-weight:500;opacity:.8}
+:is(#faPage,.fa-print) .fa-tcard{padding:0;overflow:hidden;margin-top:18px}
+:is(#faPage,.fa-print) .fa-tcard .fa-hbar{margin:0;border-radius:0}
+:is(#faPage,.fa-print) .fa-tcard .cc-wrap{border:0;border-radius:0;box-shadow:none;margin:0}
+:is(#faPage,.fa-print) .fa-tcard table.cc thead th{position:static}
+:is(#faPage,.fa-print) .fa-tcard thead th.corner{text-align:left;vertical-align:middle}
+:is(#faPage,.fa-print) .fa-tcard thead th.corner .cn{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.75}
+:is(#faPage,.fa-print) .fa-tcard thead th.corner .cg{display:block;font-size:14px;font-weight:750;margin-top:2px}
+:is(#faPage,.fa-print) .fa-tcard thead th.corner .cg small{display:inline;margin-left:8px;font-size:11.5px;font-weight:500;opacity:.8}
 /* silver table head under the navy bar */
-#faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#ffffff,#e9edf3);color:#0a2a55;border-right:1px solid #d5dce6;border-bottom:2px solid #c9d2de}
-#faPage .fa-tcard.tA table.cc thead th small{color:#5a6b85}
-:root[data-theme="dark"] #faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}}
-#faPage .fa-notes{margin-top:18px}
-#faPage .fa-notes ul{line-height:1.7}
+:is(#faPage,.fa-print) .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#ffffff,#e9edf3);color:#0a2a55;border-right:1px solid #d5dce6;border-bottom:2px solid #c9d2de}
+:is(#faPage,.fa-print) .fa-tcard.tA table.cc thead th small{color:#5a6b85}
+:root[data-theme="dark"] :is(#faPage,.fa-print) .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#faPage,.fa-print) .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}}
+:is(#faPage,.fa-print) .fa-notes{margin-top:18px}
+:is(#faPage,.fa-print) .fa-notes ul{line-height:1.7}
 .fa-src{margin-top:12px;padding:12px 16px;border-radius:10px;border:1px solid #e8d48f;border-left:5px solid #d4af37;background:linear-gradient(180deg,#fffbea,#fbf1cf);color:#0a2a55;font-size:13.5px}
 :root[data-theme="dark"] .fa-src{background:linear-gradient(180deg,#2b2614,#221e10);color:#f3e3a8;border-color:#5a4c1e}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fa-src{background:linear-gradient(180deg,#2b2614,#221e10);color:#f3e3a8;border-color:#5a4c1e}}
@@ -3571,7 +3585,7 @@ function faDays(Z) {
         <ul><li><b>Over forecast:</b> forecasts tended to be higher than the observed values.</li>
           <li><b>Under forecast:</b> forecasts tended to be lower than the observed values.</li>
           <li><b>No bias:</b> forecasts showed no consistent tendency to be high or low.</li></ul></div></div>
-    </div></div></div>`;
+    </div></div>`;
 }
 const FA_IC = {
   err: '<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="4.5"/><circle cx="11" cy="13" r="1.2"/><path d="M11 13l8-8M16.5 4.5V7h2.5M19 7l2-2"/></svg>',
@@ -4065,7 +4079,7 @@ function paintAcc() {
   $("#faCsv").onclick = faCsv;
   $("#faPdf").onclick = () => printHtml(`Forecast Accuracy: ${faPickName()}, ${faDayName(faOv.day)}`,
     `${esc(faPerName())} (${esc(faPeriod())}). Data current as of ${esc(ccProcessed())}.`,
-    `<div class="fa fa-print">${faDays(Z)}${faOv.calcOpen && $("#faCalcBody") ? `<div class="fa-card"><h3>${esc(faCalcTitle())}</h3>${$("#faCalcBody").innerHTML}</div>` : ""}${faOverview(Z)}${faTimeHtml(Z)}${tCard("Fire danger", "Fire Danger")}${tCard("Weather", "Weather")}${faNotes()}</div>`);
+    `<div class="fa fa-print">${faDays(Z)}${faOv.calcOpen && $("#faCalcBody") ? `<div class="fa-card"><h3>${esc(faCalcTitle())}</h3>${$("#faCalcBody").innerHTML}</div>` : ""}${faOverview(Z)}${faTimeHtml(Z).replace(/<div id="faRun">[\s\S]*?<\/div><\/div>/, `<div class="fa-run-p">${($("#faRun") || {}).innerHTML || ""}</div>`)}${tCard("Fire danger", "Fire Danger")}${tCard("Weather", "Weather")}${faNotes()}</div>`);
 }
 function faCsv() {
   const Z = faZ(), Zf = faZfor("Fire Danger"), V = FACC.vars;
@@ -6009,6 +6023,7 @@ document.addEventListener("change", e => { if (e.target.id === "chartYear") pick
 document.addEventListener("mousedown", e => { if (e.target.id === "chartYear" && chartRange !== "year") pickChartYear(e.target.value); });
 document.addEventListener("click", e => {
   const rb = e.target.closest("[data-range]");
+  if (rb && rb.getAttribute("aria-pressed") === "true") { pickChartYear(); return; }   // pressing "Last 90 days" again goes back to the year
   if (rb) { chartRange = rb.dataset.range; document.querySelectorAll("button[data-range]").forEach(b => b.setAttribute("aria-pressed", b.dataset.range === chartRange)); $("#chartYear")?.classList.remove("on"); const f = FDRA[state.fdra]; if (f && CHART_CACHE[f.slug]) drawCharts(f, CHART_CACHE[f.slug]); return; }
   const ab = e.target.closest("[data-avgn]");
   if (ab) { const w = ab.dataset.avgfor; AVG[w] = {key: avgKey(w), n: +ab.dataset.avgn};
@@ -6957,11 +6972,13 @@ async function runLinkAction() {
   /* ---------- dropdowns ---------- */
   function syncSel(el) { const u = el._ux; if (!u) return;
     const o = el.options[el.selectedIndex]; u.box.querySelector("b").textContent = o ? o.textContent : "";
-    u.box.disabled = el.disabled; }
+    u.box.disabled = el.disabled; u.box.classList.toggle("on", el.classList.contains("on")); }
   function enhanceSelect(el) {
     if (el._ux || el.multiple || el.closest("#printArea")) return;
     el.dataset.ux = "1";
     const box = makeBox(el, "sel"); el._ux = {box}; syncSel(el);
+    // pages that listen for a press on the menu itself (the season chart year) still hear it
+    box.addEventListener("mousedown", () => el.dispatchEvent(new MouseEvent("mousedown", {bubbles: true})));
     box.addEventListener("click", () => openList(el));
     box.addEventListener("keydown", e => { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openList(el); } });
     el.addEventListener("change", () => syncSel(el));
