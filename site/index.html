@@ -152,8 +152,8 @@ input[type="text"]:not(.ux-pop *):not(table *):focus,input:not([type]):not(table
 #chartPanel .rating-box.seg{display:inline-flex;align-items:stretch;gap:14px}#chartPanel .rating-box.seg .ux-box{margin:0}#chartPanel .rating-box.seg button[data-range]{margin:0 0 0 14px!important}
 .bp-card h3 .ux-box{margin-left:auto}
 .bp-yrs{display:flex;align-items:center;gap:8px}.bp-yrs .ux-box{flex:1 1 0;min-width:0!important;width:auto}.bp-yrs .ux-box .ux-t b{overflow:visible}
-#chartPanel .rating-box.seg button{border-radius:10px!important;border:1px solid #bccadd!important;background:linear-gradient(180deg,#f9fbfe,#e9eff8);color:#0a2a55;font-weight:650;padding:0 14px}
-#chartPanel .rating-box.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#14396e,#0a2a55);color:#fff;border-color:#0a2a55!important}
+#chartPanel .rating-box.seg button[data-range]{border-radius:10px!important;border:1px solid #bccadd!important;background:linear-gradient(180deg,#f9fbfe,#e9eff8);color:#0a2a55;font-weight:650;padding:0 14px}
+#chartPanel .rating-box.seg button[data-range][aria-pressed="true"]{background:linear-gradient(180deg,#14396e,#0a2a55);color:#fff;border-color:#0a2a55!important}
 
 /* a menu that is the choice in use (season chart year) looks selected, like the button next to it */
 .ux-box.on{background:linear-gradient(180deg,#14396e,#0a2a55)!important;border-color:#0a2a55!important}
@@ -168,6 +168,37 @@ input[type="text"]:not(.ux-pop *):not(table *):focus,input:not([type]):not(table
 .fa-print .fa-tper,.fa-print .fa-trow3,.fa-print .fa-hbar .hr,.fa-print .fa-track,.fa-print .fa-track-l,.fa-print .ux-native,.fa-print select,.fa-print input{display:none!important}
 .fa-print .fa-tcard,.fa-print .fa-ov,.fa-print .fa-time,.fa-print .fa-notes,.fa-print .fa-kc,.fa-print .fa-dc{break-inside:avoid}
 .fa-print .fa-run-p svg,.fa-print .fa-chart svg{width:100%;height:auto}
+
+/* dark mode: charcoal panels, lighter slate boxes with a clear edge, so dropdowns and fields stand out */
+:root[data-theme="dark"] .ux-box,:root[data-theme="dark"] .ux-box.sm{background:linear-gradient(180deg,#3d475a 0%,#343d4e 100%)!important;border-color:#6b7a96!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 3px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .ux-box:hover:not(:disabled){border-color:#7d8ba6!important;background:linear-gradient(180deg,#3a4353,#30384a)!important}
+:root[data-theme="dark"] .ux-box .ux-t b{color:#f3f6fb}:root[data-theme="dark"] .ux-box .ux-t small{color:#b3bfd1}
+:root[data-theme="dark"] .ux-box.on{background:linear-gradient(180deg,#1f4b86,#14396e)!important;border-color:#3d6aa8!important}
+:root[data-theme="dark"] input[type="text"]:not(.ux-pop *):not(table *),:root[data-theme="dark"] input:not([type]):not(table *),:root[data-theme="dark"] input[type="number"]:not(table *):not(.bp-side *),:root[data-theme="dark"] input[type="search"]:not(.ux-pop *){
+  color:#f3f6fb;border-color:#6b7a96;background:linear-gradient(90deg,#0a2a55,#1f4b86 60%,#d4af37) left bottom/100% 3px no-repeat,linear-gradient(180deg,#3d475a,#343d4e)}
+:root[data-theme="dark"] .ux-pop{background:#232831;border-color:#3d4554}
+:root[data-theme="dark"] .ux-o{color:#e8edf5}
+:root[data-theme="dark"] .ux-o:hover:not(.on):not(.dis),:root[data-theme="dark"] .ux-o.act:not(.on){background:#2f4a72}
+:root[data-theme="dark"] .ux-o.on{background:#1f4b86;color:#fff}
+:root[data-theme="dark"] .ux-g{background:linear-gradient(180deg,#2c323d,#262b34);color:#f3f6fb;box-shadow:0 1px 0 #3d4554}
+:root[data-theme="dark"] #chartPanel .rating-box.seg button[data-range]{background:linear-gradient(180deg,#3d475a,#343d4e);color:#f3f6fb;border-color:#6b7a96!important}
+:root[data-theme="dark"] #chartPanel .rating-box.seg button[data-range][aria-pressed="true"]{background:linear-gradient(180deg,#1f4b86,#14396e);border-color:#3d6aa8!important}
+@media (prefers-color-scheme: dark){
+/* dark mode: charcoal panels, lighter slate boxes with a clear edge, so dropdowns and fields stand out */
+:root:not([data-theme="light"]) .ux-box,:root:not([data-theme="light"]) .ux-box.sm{background:linear-gradient(180deg,#3d475a 0%,#343d4e 100%)!important;border-color:#6b7a96!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 3px rgba(0,0,0,.4)}
+:root:not([data-theme="light"]) .ux-box:hover:not(:disabled){border-color:#7d8ba6!important;background:linear-gradient(180deg,#3a4353,#30384a)!important}
+:root:not([data-theme="light"]) .ux-box .ux-t b{color:#f3f6fb}:root:not([data-theme="light"]) .ux-box .ux-t small{color:#b3bfd1}
+:root:not([data-theme="light"]) .ux-box.on{background:linear-gradient(180deg,#1f4b86,#14396e)!important;border-color:#3d6aa8!important}
+:root:not([data-theme="light"]) input[type="text"]:not(.ux-pop *):not(table *),:root:not([data-theme="light"]) input:not([type]):not(table *),:root:not([data-theme="light"]) input[type="number"]:not(table *):not(.bp-side *),:root:not([data-theme="light"]) input[type="search"]:not(.ux-pop *){
+  color:#f3f6fb;border-color:#6b7a96;background:linear-gradient(90deg,#0a2a55,#1f4b86 60%,#d4af37) left bottom/100% 3px no-repeat,linear-gradient(180deg,#3d475a,#343d4e)}
+:root:not([data-theme="light"]) .ux-pop{background:#232831;border-color:#3d4554}
+:root:not([data-theme="light"]) .ux-o{color:#e8edf5}
+:root:not([data-theme="light"]) .ux-o:hover:not(.on):not(.dis),:root:not([data-theme="light"]) .ux-o.act:not(.on){background:#2f4a72}
+:root:not([data-theme="light"]) .ux-o.on{background:#1f4b86;color:#fff}
+:root:not([data-theme="light"]) .ux-g{background:linear-gradient(180deg,#2c323d,#262b34);color:#f3f6fb;box-shadow:0 1px 0 #3d4554}
+:root:not([data-theme="light"]) #chartPanel .rating-box.seg button[data-range]{background:linear-gradient(180deg,#3d475a,#343d4e);color:#f3f6fb;border-color:#6b7a96!important}
+:root:not([data-theme="light"]) #chartPanel .rating-box.seg button[data-range][aria-pressed="true"]{background:linear-gradient(180deg,#1f4b86,#14396e);border-color:#3d6aa8!important}
+}
 @media print{.ux-box::after{display:none}.ux-pop{display:none}}
 </style>
 <script>
@@ -1569,9 +1600,9 @@ summary.fa-hbar .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;str
 :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#ffffff 0%,#f6f8fb 45%,#e8ecf2 100%);--fa-sv2:linear-gradient(180deg,#ffffff 0%,#f3f5f9 60%,#e6eaf0 100%);
   --fa-svb:#d5dce6;--fa-svsh:inset 0 1px 0 #ffffff,inset 0 -1px 0 rgba(120,135,160,.18),0 1px 2px rgba(16,32,64,.07),0 10px 26px rgba(16,32,64,.10);
   --fa-svsh2:inset 0 1px 0 #ffffff,inset 0 -2px 0 rgba(120,135,160,.14),0 1px 2px rgba(16,32,64,.08),0 6px 14px rgba(16,32,64,.10)}
-:root[data-theme="dark"] :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#1c2738 0%,#162030 100%);--fa-sv2:linear-gradient(180deg,#1e2a3c 0%,#172233 100%);--fa-svb:#2a3a52;
+:root[data-theme="dark"] :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#22262e 0%,#1b1e24 100%);--fa-sv2:linear-gradient(180deg,#272b34 0%,#20232a 100%);--fa-svb:#363c48;
   --fa-svsh:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);--fa-svsh2:inset 0 1px 0 rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.3)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#1c2738 0%,#162030 100%);--fa-sv2:linear-gradient(180deg,#1e2a3c 0%,#172233 100%);--fa-svb:#2a3a52;
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(#faPage,.fa-print){--fa-sv:linear-gradient(180deg,#22262e 0%,#1b1e24 100%);--fa-sv2:linear-gradient(180deg,#272b34 0%,#20232a 100%);--fa-svb:#363c48;
   --fa-svsh:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);--fa-svsh2:inset 0 1px 0 rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.3)}}
 :is(#faPage,.fa-print) .fa-card{background:var(--fa-sv);border-color:var(--fa-svb);box-shadow:var(--fa-svsh)}
 :is(#faPage,.fa-print) .fa-dc:not(.on){background:var(--fa-sv2);border-color:var(--fa-svb);box-shadow:var(--fa-svsh2)}
