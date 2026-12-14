@@ -1469,6 +1469,11 @@ summary.fa-hbar .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;str
 #faPage .fa-tcard.tA table.cc thead th small{color:#5a6b85}
 :root[data-theme="dark"] #faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #faPage .fa-tcard.tA table.cc thead th{background:linear-gradient(180deg,#22314a,#1a2639);color:#dbe6f5;border-color:#2a3a52}}
+#faPage .fa-notes{margin-top:18px}
+#faPage .fa-notes ul{line-height:1.7}
+.fa-src{margin-top:12px;padding:12px 16px;border-radius:10px;border:1px solid #e8d48f;border-left:5px solid #d4af37;background:linear-gradient(180deg,#fffbea,#fbf1cf);color:#0a2a55;font-size:13.5px}
+:root[data-theme="dark"] .fa-src{background:linear-gradient(180deg,#2b2614,#221e10);color:#f3e3a8;border-color:#5a4c1e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fa-src{background:linear-gradient(180deg,#2b2614,#221e10);color:#f3e3a8;border-color:#5a4c1e}}
 /* phones: compact, one row per day */
 @media (max-width:560px){
   .fa-dcards{grid-template-columns:1fr;gap:8px}
@@ -3740,19 +3745,13 @@ function faReadHtml() {
       <li>Hover over any cell for the full details. Cells with stripes compared fewer than ${FA_MIN_DAYS} days.</li></ul></div></div></div>`;
 }
 function faNotes() {
-  return `<div class="cc-notes"><div class="t">How it is calculated</div><ul>
-    <li>Each FEMS forecast covers 7 days. <b>Day 1</b> is the forecast for the same day it was made, <b>Day 2</b> the forecast made 1 day ahead, and so on to <b>Day 7</b> (made 6 days ahead).</li>
-    <li>Only days that are already over are compared. The newest one is ${esc(faFull(faNewest()))}; today is added tomorrow, when its observed values are complete.</li>
-    <li><b>Percent error</b> measures how far off the forecasts were from the observations: Sum miss size ÷ Sum O × 100, over the Period selected (${esc(faPeriod())}). Sums are used so a day with an observed value of 0 (for example, no precipitation) does not break the calculation.</li>
-    <li><b>Bias</b> measures the direction of the difference between the forecast and the observation: Sum miss ÷ Number of forecasts. <b>Over forecast</b>: forecasts tended to be higher than the observed values. <b>Under forecast</b>: forecasts tended to be lower than the observed values. <b>No bias</b>: forecasts showed no consistent tendency to be high or low.</li>
-    <li><b>FDRA averages</b> combine all the days of the FDRA's reporting stations: every station's forecasts are added together, then the same formulas are used. Pick one station to see only that station.</li>
-    <li><b>How it is calculated</b> (under the day cards) lists every forecast of the day selected, next to what was observed, then adds them up step by step.</li>
-    <li><b>Fuel model:</b> with "FDRA's own", ERC, BI, SC, IC and fuel moisture use each FDRA's fuel model and other stations use Y. Choosing V, W, X, Y or Z shows every station in that fuel model. Weather values are the same for every fuel model.</li>
-    <li>Stations listed: each FDRA's reporting stations, then other stations located inside the zone. WDZ also lists the Arizona Strip stations that are outside every zone.</li>
-    <li><b>Periods:</b> the last 7, 30 or 90 days, each calendar year (January 1 to December 31), or any From and To dates. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faFull(faFirst()))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
-    <li><b>The chart:</b> with <b>Whole period</b>, the point on a date shows the percent error from the first day of the Period through that date, so the last point is the same as the card. With <b>By week</b> or <b>By month</b>, each point shows that week or month only. Weeks with fewer than 3 comparisons are left out.</li>
-    <li>Percent error is usually high for precipitation because most days have little or none.</li>
-    <li>Forecast and observed values come from the Fire Environment Mapping System (FEMS). The forecast is saved once a day, just after midnight.</li></ul></div>`;
+  return `<div class="cc-notes fa-notes"><div class="t">Key terms and data source</div><ul>
+    <li>Each FEMS forecast covers 7 days. <b>Day 1</b> is the forecast for the same day it was issued. <b>Day 7</b> is the forecast issued 6 days before the day it is for.</li>
+    <li>A day is compared only after it is over. Today's forecast is added tomorrow.</li>
+    <li><b>FDRA average</b> uses all the stations in the selected FDRA together. To see one station, pick it in the Station list.</li>
+    <li><b>${esc(faCalcTitle())}:</b> open the section under the cards to see where the card numbers come from.</li>
+    <li><b>Fuel model:</b> "FDRA's own" uses the fuel model assigned to each FDRA. Picking V, W, X, Y or Z shows all the stations in that fuel model.</li></ul>
+    <div class="fa-src"><b>All forecast and observed values come from the Fire Environment Mapping System (FEMS).</b></div></div>`;
 }
 // graph over time: percent error week by week (all saved data) for the zone, one FDRA or one station
 function faTargets(Z) {
