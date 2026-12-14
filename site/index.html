@@ -1169,7 +1169,7 @@ table.lf-t th.lf-nm .lf-ask{white-space:nowrap}
 .fa-calc{padding:0;overflow:hidden}
 .fa-calc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
 .fa-calc>summary::-webkit-details-marker{display:none}
-.fa-calc>summary:hover{background:var(--surface-2)}
+.fa-calc>summary:not(.fa-hbar):hover{background:var(--surface-2)}
 .fa-calc>summary:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .fa-calc .cv{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--cc-pri);color:#fff;transition:transform .2s}
 .fa-calc .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
@@ -1385,10 +1385,11 @@ table.cc.fa-t td.few{background-image:repeating-linear-gradient(135deg,transpare
 summary.fa-hbar{margin:0;cursor:pointer;list-style:none;border-radius:12px}
 .fa-calc[open] summary.fa-hbar{border-radius:12px 12px 0 0}
 summary.fa-hbar::-webkit-details-marker{display:none}
-summary.fa-hbar:hover{filter:brightness(1.08)}
+summary.fa-hbar:hover{filter:brightness(1.12)}
+summary.fa-hbar:hover .cr{text-decoration:underline;text-underline-offset:3px}
 summary.fa-hbar .cr{font-size:12.5px;font-weight:700;color:#f3d77a}
-summary.fa-hbar .cv{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;transition:transform .2s}
-summary.fa-hbar .cv svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+summary.fa-hbar .cv{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(180deg,#f3d77a,#d4af37);color:#0a2a55;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+summary.fa-hbar .cv svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .fa-calc[open] summary.fa-hbar .cv{transform:rotate(90deg)}
 .fa-ov .fa-hbar{margin:0;border-radius:0}
 .fa-sec2{margin:22px 0 10px}.fa-sec2 .fa-hbar{margin:0;border-radius:12px}
@@ -3297,7 +3298,7 @@ const faStName = id => titleCase((FACC.stations[id] || {name: id}).name);
 const faStText = id => `${faStName(id)} (${id})`;
 const faStHtml = id => `${esc(faStName(id))}<span class="sid">${esc(id)}</span>`;
 const faDir = (bias, d) => { const b = Number((bias ?? 0).toFixed(d));
-  return b > 0 ? ["Over forecast", "On average, the forecast ran over the observed", "up"] : b < 0 ? ["Under forecast", "On average, the forecast ran under the observed", "down"]
+  return b > 0 ? ["Over forecast", "Forecasts tended to be higher than the observed values", "up"] : b < 0 ? ["Under forecast", "Forecasts tended to be lower than the observed values", "down"]
     : ["No bias", "On average, no difference between the forecast and observed", "flat"]; };
 // sets the top zone menu to the zone shown on this page
 function faSyncNav() { state.zone = faOv.zone; state.fdra = null; renderTabs(); }
@@ -3357,15 +3358,17 @@ const FA_LONG = {fm100: "100-hr fuel moisture", fm1000: "1000-hr fuel moisture",
 function faCell(s, v, headHtml, isAvg, nst) {
   if (!s) return `<td class="na">–</td>`;
   const [bias, pct, n, fAvg, oAvg] = s, d = v.dec, u = faUnit(v), b = faBin(pct), day = faDayName(faOv.day);
-  const b0 = Number(bias.toFixed(d)), mx = Math.max(Math.abs(fAvg), Math.abs(oAvg)) || 1;
-  const bar = (lab, x, cls) => `<span>${lab}</span><span class="tt-bar"><i class="${cls}" style="width:${Math.max(2, Math.abs(x) / mx * 100)}%"></i></span><b>${faNum(x, d)}${esc(u)}</b>`;
-  const tip = faTip(`<div class="tt-h">${headHtml}</div><div class="tt-s">${esc(FA_LONG[v.k] || v.label)}, ${day}</div>
-    <div class="tt-n">Averages based on ${n.toLocaleString()} ${day} forecasts${isAvg ? ` from ${nst} stations` : ""}.</div>
-    <div class="tt-p"><span class="tt-chip" style="background:${b ? b[1] : "#ddd"}">${pct == null ? "–" : pct.toFixed(1) + "%"}</span><span><b>Forecast error</b>${b ? esc(b[3]) : "Not available"}</span></div>
-    <div class="tt-bars">${bar("Forecast", fAvg, "f")}${bar("Observed", oAvg, "o")}</div>
-    <div class="tt-x">${b0 > 0 ? `The forecast was <em>higher</em> than observed (over forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).`
-      : b0 < 0 ? `The forecast was <em>lower</em> than observed (under forecast by ${Math.abs(b0).toFixed(d)}${esc(u)}).` : "The forecast matched the observed average (on target)."}</div>
-    ${pct == null ? `<div class="tt-w">Every observed value was 0, so forecast error cannot be calculated.</div>` : n < FA_MIN_DAYS ? `<div class="tt-w">Fewer than ${FA_MIN_DAYS} forecasts: less reliable.</div>` : ""}`);
+  const b0 = Number(bias.toFixed(d));
+  const P = faPer(), when = P.start === P.end ? faFull(P.start) : `${faFull(P.start)} – ${faFull(P.end)}`;
+  const tip = faTip(`<div class="tt-h">${headHtml}</div><div class="tt-s">${esc(FA_LONG[v.k] || v.label)} · ${day} · ${esc(when)}</div>
+    <div class="tt-p"><span class="tt-chip" style="background:${b ? b[1] : "#ddd"}">${pct == null ? "–" : pct.toFixed(1) + "%"}</span><span><b>Percent error</b>${b ? esc(b[3]) : "Not available"}</span></div>
+    <div class="tt-rows">
+      <div class="tt-r"><span class="k">Bias</span><span class="v"><b>${faSigned(bias, d)}${esc(u)}</b><em>${b0 > 0 ? "Over forecast" : b0 < 0 ? "Under forecast" : "No bias"}</em></span></div>
+      <div class="tt-r"><span class="k">Average forecast</span><span class="v"><b>${faNum(fAvg, d)}${esc(u)}</b></span></div>
+      <div class="tt-r"><span class="k">Average observed</span><span class="v"><b>${faNum(oAvg, d)}${esc(u)}</b></span></div>
+      <div class="tt-r"><span class="k">Forecasts compared</span><span class="v"><b>${n.toLocaleString()}</b><em>${day} forecasts${isAvg ? ` from ${nst} station${nst === 1 ? "" : "s"}` : ""}</em></span></div>
+    </div>
+    ${pct == null ? `<div class="tt-w">Every observed value was 0, so the percent error cannot be calculated.</div>` : n < FA_MIN_DAYS ? `<div class="tt-w">Fewer than ${FA_MIN_DAYS} forecasts were compared, so this number is less reliable.</div>` : ""}`);
   return `<td class="${n < FA_MIN_DAYS ? "few" : ""}" style="background:${b ? b[1] : "var(--surface)"}" data-tip="${tip}"><b>${faSigned(bias, d)}</b><small>(${pct == null ? "–" : pct.toFixed(1) + "%"})</small></td>`;
 }
 function faTable(Z, group) {
@@ -3467,7 +3470,6 @@ function faOverview(Z) {
   const st = (o, cls, ic, lab) => !o ? `<div class="fa-tile ${cls}"><span class="ic">${ic}</span><span class="tl">${lab}</span><span class="tv sm">–</span></div>` :
     `<div class="fa-tile ${cls}"><span class="ic">${ic}</span><span class="tl">${lab}</span><span class="tv sm">${faStHtml(o.id)}</span>
       <span class="ts"><span class="pc" style="background:${faColor(o.r[1])}">${o.r[1].toFixed(1)}%</span>percent error</span></div>`;
-  const cmpD1 = i > 0 && d1 && d1[1] != null && pct != null ? `Day 1 was ${d1[1].toFixed(1)}%` : "Lower is better";
   const one = !!faOv.st || St.length < 2;   // one station: no most / least accurate station
   return `<div class="fa-card fa-ov" data-day="${i}">${head}<div class="fa-tiles${one ? " four" : ""}">
     <div class="fa-tile"><span class="ic">${FA_IC.days}</span><span class="tl">Number of forecasts</span><span class="tv">${n.toLocaleString()}</span>
@@ -3723,15 +3725,15 @@ function faReadHtml() {
 function faNotes() {
   return `<div class="cc-notes"><div class="t">How it is calculated</div><ul>
     <li>Each FEMS forecast covers 7 days. <b>Day 1</b> is the forecast for the same day it was made, <b>Day 2</b> the forecast made 1 day ahead, and so on to <b>Day 7</b> (made 6 days ahead).</li>
-    <li>Only days that are already over are compared. The newest one is ${esc(faLong(faNewest()))}; today is added tomorrow, when its observed values are complete.</li>
-    <li><b>Bias</b> = average of (forecast − observed) over the period selected (${esc(faPerName())}: ${faPeriod()}). A plus sign means over forecast (the forecast was higher than observed); a minus sign means under forecast (lower than observed).</li>
-    <li><b>Percent error</b> = total size of the misses ÷ total observed × 100 over the same days. Totals are used so a day with an observed value of 0 (for example, no precipitation) does not break the calculation.</li>
+    <li>Only days that are already over are compared. The newest one is ${esc(faFull(faNewest()))}; today is added tomorrow, when its observed values are complete.</li>
+    <li><b>Percent error</b> measures how far off the forecasts were from the observations: Sum miss size ÷ Sum O × 100, over the Period selected (${esc(faPeriod())}). Sums are used so a day with an observed value of 0 (for example, no precipitation) does not break the calculation.</li>
+    <li><b>Bias</b> measures the direction of the difference between the forecast and the observation: Sum miss ÷ Number of forecasts. <b>Over forecast</b>: forecasts tended to be higher than the observed values. <b>Under forecast</b>: forecasts tended to be lower than the observed values. <b>No bias</b>: forecasts showed no consistent tendency to be high or low.</li>
     <li><b>FDRA averages</b> combine all the days of the FDRA's reporting stations: every station's forecasts are added together, then the same formulas are used. Pick one station to see only that station.</li>
     <li><b>How it is calculated</b> (under the day cards) lists every forecast of the day selected, next to what was observed, then adds them up step by step.</li>
     <li><b>Fuel model:</b> with "FDRA's own", ERC, BI, SC, IC and fuel moisture use each FDRA's fuel model and other stations use Y. Choosing V, W, X, Y or Z shows every station in that fuel model. Weather values are the same for every fuel model.</li>
     <li>Stations listed: each FDRA's reporting stations, then other stations located inside the zone. WDZ also lists the Arizona Strip stations that are outside every zone.</li>
-    <li><b>Periods:</b> the last 7, 30 or 90 days, each calendar year (January 1 to December 31), or any From and To dates. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faLong(faFirst()))}, ${esc(faFirst().slice(0, 4))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
-    <li>The graph over time shows percent error for each 7-day period (whole weeks, the newest ending on the newest compared day) or each month, inside the period picked at the top. Weeks with fewer than 3 comparisons are left out.</li>
+    <li><b>Periods:</b> the last 7, 30 or 90 days, each calendar year (January 1 to December 31), or any From and To dates. A new year is added by itself on January 2. Forecasts have been saved since ${esc(faFull(faFirst()))}. Fire danger values are compared from the first day their observed values were saved. Day 7 forecasts were saved starting November 5, 2026, so the first Day 7 forecast compared is for November 11. Forecasts were not saved on September 23, October 24, 27 and 29, and November 1 to 4, so some weeks have no value for some days.</li>
+    <li><b>The chart:</b> with <b>Whole period</b>, the point on a date shows the percent error from the first day of the Period through that date, so the last point is the same as the card. With <b>By week</b> or <b>By month</b>, each point shows that week or month only. Weeks with fewer than 3 comparisons are left out.</li>
     <li>Percent error is usually high for precipitation because most days have little or none.</li>
     <li>Forecast and observed values come from the Fire Environment Mapping System (FEMS). The forecast is saved once a day, just after midnight.</li></ul></div>`;
 }
